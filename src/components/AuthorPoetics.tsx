@@ -12,7 +12,7 @@ interface PoeticAxis {
 
 const AUTHOR_AXES: PoeticAxis[] = [
   {
-    num: '03',
+    num: 'I',
     title: 'Narrativa psicológica',
     lead: 'Creo que cada personaje se construye con verdad y con identidad.',
     paragraphs: [
@@ -23,7 +23,7 @@ const AUTHOR_AXES: PoeticAxis[] = [
     ],
   },
   {
-    num: '04',
+    num: 'II',
     title: 'Ficción y realidad',
     lead: 'Cuando escribí «Giselle», una novela inspirada en hechos reales, me limité a relatar acontecimientos que escuché, que alguien me contó.',
     paragraphs: [
@@ -34,7 +34,7 @@ const AUTHOR_AXES: PoeticAxis[] = [
     ],
   },
   {
-    num: '05',
+    num: 'III',
     title: 'Dilemas humanos',
     lead: 'Creo que los dilemas humanos que enfrentamos a lo largo de nuestra vida obedecen a tres factores: el deseo, la moral y aquello que la sociedad acepta.',
     paragraphs: [
@@ -46,11 +46,11 @@ const AUTHOR_AXES: PoeticAxis[] = [
 ];
 
 /**
- * Muestra los 3 ejes literarios reales de Carmen Ibáñez (puntos 03, 04 y 05)
+ * Muestra los 3 ejes literarios reales de Carmen Ibáñez (I, II y III)
  * con vista sintética por defecto y despliegue limpio del texto completo al hacer clic.
  */
 export default function AuthorPoetics() {
-  const [openNum, setOpenNum] = useState<string | null>('03');
+  const [openNum, setOpenNum] = useState<string | null>('I');
 
   return (
     <div style={{ borderTop: '1px solid var(--rule-light)' }}>

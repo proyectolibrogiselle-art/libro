@@ -649,7 +649,7 @@ export default async function HomePage() {
             <div className="reflexiones-panel">
               <div>
                 <span className="folio-kicker" style={{ color: '#8C652E', display: 'block', marginBottom: '10px' }}>
-                  10 · Cuaderno abierto
+                  Cuaderno abierto
                 </span>
                 <h3
                   className="serif-delicate"
