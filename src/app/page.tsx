@@ -896,7 +896,7 @@ export default async function HomePage() {
       <section id="sello-literario" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '72px 28px', width: '100%' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header">
-            <span className="folio-header-index">Proyecto independiente</span>
+            <span className="folio-header-index">07 / Proyecto independiente</span>
             <span className="folio-header-meta">Identidad editorial</span>
           </div>
 
@@ -961,11 +961,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 9. 07 / CONTACTO */}
+      {/* 9. 08 / CONTACTO */}
       <section id="contacto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header">
-            <span className="folio-header-index">07 / Correspondencia</span>
+            <span className="folio-header-index">08 / Correspondencia</span>
             <span className="folio-header-meta">contacto@carmenibanez.cl</span>
           </div>
 
