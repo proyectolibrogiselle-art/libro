@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { z, ZodError } from 'zod';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { requireAdminUser } from '@/lib/supabase/server-auth';
 import { BooksService } from '@/lib/supabase/books.service';
 import {
   AuthorsService,
@@ -10,9 +12,21 @@ import {
   BookClubService,
 } from '@/lib/supabase/modules.service';
 
-function checkAdminAuth(req: NextRequest): boolean {
-  const token = req.headers.get('x-cms-auth');
-  return token === 'ci-editorial-session-authenticated';
+const uuidSchema = z.string().uuid('ID inválido');
+
+/** Revalida las rutas públicas y del panel tras cambios editoriales. */
+function revalidateEditorialRoutes(slug?: string) {
+  try {
+    revalidatePath('/');
+    revalidatePath('/giselle');
+    revalidatePath('/zona-editorial-privada-ci');
+    if (slug) {
+      revalidatePath(`/subdomains/${slug}`);
+      revalidatePath(`/${slug}`);
+    }
+  } catch (revalErr) {
+    console.warn('[AdminAPI] Error revalidando rutas:', revalErr);
+  }
 }
 
 export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura';
@@ -23,79 +37,38 @@ interface RouteProps {
   }>;
 }
 
-// GET /api/admin/[module] - Listar registros para visualización
-export async function GET(req: NextRequest, { params }: RouteProps) {
+function unauthorizedResponse(error: string, status: 401 | 403) {
+  return NextResponse.json({ success: false, error }, { status });
+}
+
+function formatSafeError(err: unknown, fallbackMessage: string) {
+  if (err instanceof ZodError) {
+    const firstIssue = err.issues[0]?.message || 'Datos de formulario inválidos.';
+    return { status: 400, message: firstIssue };
+  }
+  return { status: 500, message: fallbackMessage };
+}
+
+// GET /api/admin/[module] - Listar registros solo para administrador autenticado
+export async function GET(_req: NextRequest, { params }: RouteProps) {
+  const auth = await requireAdminUser();
+  if (!auth.authorized) {
+    return unauthorizedResponse(auth.error, auth.status);
+  }
+
   const { module } = await params;
-  const admin = getSupabaseAdminClient();
 
   try {
+    const admin = getSupabaseAdminClient();
     let query;
+
     switch (module) {
-      case 'books': {
-        const booksResult = await admin.from('books').select('*').order('created_at', { ascending: false });
-        let booksData = booksResult.data || [];
-
-        // Garantizar persistencia física real de "Giselle" en public.books
-        const hasGiselle = booksData.some((b: any) => b.slug === 'giselle');
-        if (!hasGiselle) {
-          try {
-            await admin.from('books').upsert({
-              id: 'd9b1c720-3b6a-4f51-8b22-e7df12908f91',
-              title: 'Giselle',
-              slug: 'giselle',
-              synopsis:
-                'Hay mujeres que nacen dispuestas a aceptar el mundo que les tocó vivir. Giselle no es una de ellas. En una época marcada por las apariencias, las convenciones familiares y aquello que se esperaba de una mujer, Giselle intenta construir su vida bajo sus propias reglas. Amores, decisiones, deseos, pérdidas y contradicciones irán trazando un camino en el que cada elección tendrá consecuencias. A su alrededor, otras historias también avanzan: familias que se forman, relaciones que se transforman y personajes que aman, juzgan, perdonan o abandonan. Giselle es una novela sobre la libertad, el amor, la dependencia y las decisiones que pueden acompañarnos durante toda una vida. Pero, sobre todo, es la historia de una mujer que quiso vivir sin pedir permiso.',
-              subtitle:
-                'Una inmersión literaria nocturna en los pasillos de la culpa, el deseo y la búsqueda irrevocable de autonomía.',
-              hero_quote:
-                'Hay mujeres que nacen dispuestas a aceptar el mundo que les tocó vivir. Giselle no es una de ellas.',
-              status: 'published',
-              cover_url: '/images/giselle-2.jpg',
-            }, { onConflict: 'slug' });
-
-            const recheck = await admin.from('books').select('*').order('created_at', { ascending: false });
-            booksData = recheck.data || booksData;
-          } catch (seedErr) {
-            console.warn('[AdminAPI GET] No se pudo auto-sembrar Giselle:', seedErr);
-          }
-        }
-        return NextResponse.json({ success: true, data: booksData });
-      }
-      case 'autores': {
-        const autoresResult = await admin.from('autores').select('*').order('created_at', { ascending: false });
-        let autoresData = autoresResult.data || [];
-
-        // Garantizar persistencia física real del registro oficial de Carmen Ibáñez en public.autores
-        if (autoresData.length === 0) {
-          const nowIso = new Date().toISOString();
-          const canonicalAuthor = {
-            id: 'c0a80101-0000-4000-a000-000000000001',
-            name: 'Carmen Ibáñez',
-            bio_short: 'Autora y escritora chilena.',
-            bio_long:
-              'Carmen Ibáñez es una autora chilena que encuentra en la escritura una forma de explorar las emociones, las decisiones y las contradicciones que marcan la vida de las personas, especialmente el universo femenino. Su narrativa pone especial atención en los vínculos, el amor, la familia, la libertad, la culpa y aquellas elecciones capaces de cambiar una vida completa. Escribe desde la observación de las emociones y de aquello que muchas veces permanece oculto detrás de las apariencias.',
-            profile_image_url: '/images/giselle-portada.png',
-            twitter_url: '',
-            instagram_url: '',
-            facebook_url: '',
-            created_at: nowIso,
-            updated_at: nowIso,
-          };
-          try {
-            await admin.from('autores').upsert(canonicalAuthor, { onConflict: 'id' });
-            const recheck = await admin.from('autores').select('*').order('created_at', { ascending: false });
-            if (recheck.data && recheck.data.length > 0) {
-              autoresData = recheck.data;
-            } else {
-              autoresData = [canonicalAuthor];
-            }
-          } catch (seedErr) {
-            console.warn('[AdminAPI GET] No se pudo auto-sembrar Carmen Ibáñez:', seedErr);
-            autoresData = [canonicalAuthor];
-          }
-        }
-        return NextResponse.json({ success: true, data: autoresData });
-      }
+      case 'books':
+        query = admin.from('books').select('*').order('created_at', { ascending: false });
+        break;
+      case 'autores':
+        query = admin.from('autores').select('*').order('created_at', { ascending: false });
+        break;
       case 'noticias':
         query = admin.from('noticias').select('*').order('published_at', { ascending: false });
         break;
@@ -113,25 +86,26 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
     }
 
     const { data, error } = await query;
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error(`[AdminAPI GET] Error Supabase en ${module}:`, error.message);
+      return NextResponse.json({ success: false, error: 'Error al consultar registros.' }, { status: 500 });
+    }
 
     return NextResponse.json({ success: true, data: data || [] });
-  } catch (error: any) {
-    console.error(`[AdminAPI GET] Error en módulo ${module}:`, error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    console.error(`[AdminAPI GET] Excepción en ${module}:`, error);
+    return NextResponse.json({ success: false, error: 'Error interno al consultar registros.' }, { status: 500 });
   }
 }
 
 // POST /api/admin/[module] - Crear o actualizar registro
 export async function POST(req: NextRequest, { params }: RouteProps) {
-  const { module } = await params;
-
-  if (!checkAdminAuth(req)) {
-    return NextResponse.json(
-      { success: false, error: 'Acceso no autorizado a la Zona Editorial Privada' },
-      { status: 401 }
-    );
+  const auth = await requireAdminUser();
+  if (!auth.authorized) {
+    return unauthorizedResponse(auth.error, auth.status);
   }
+
+  const { module } = await params;
 
   try {
     const body = await req.json();
@@ -139,65 +113,57 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
     switch (module) {
       case 'books': {
         const result = await BooksService.createBook(body);
+        revalidateEditorialRoutes(result.slug);
         return NextResponse.json({ success: true, data: result });
       }
       case 'autores': {
         const result = await AuthorsService.upsertAuthor(body, body.id);
-        try {
-          revalidatePath('/');
-          revalidatePath('/zona-editorial-privada-ci');
-        } catch (revalErr) {
-          console.warn('[AdminAPI POST] Error revalidando rutas:', revalErr);
-        }
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'noticias': {
         const result = await NewsService.createNews(body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'eventos': {
         const result = await EventsService.createEvent(body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'galeria': {
         const result = await GalleryService.createGalleryItem(body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'club_lectura': {
         const result = await BookClubService.createClub(body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       default:
-        return NextResponse.json(
-          { success: false, error: `Módulo desconocido: ${module}` },
-          { status: 404 }
-        );
+        return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
     }
-  } catch (error: any) {
-    console.error(`[AdminAPI POST] Error procesando módulo ${module}:`, error);
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 400 }
-    );
+  } catch (error) {
+    console.error(`[AdminAPI POST] Error en ${module}:`, error);
+    const { status, message } = formatSafeError(error, 'Error al guardar el registro.');
+    return NextResponse.json({ success: false, error: message }, { status });
   }
 }
 
 // DELETE /api/admin/[module]?id=UUID - Eliminar registro
 export async function DELETE(req: NextRequest, { params }: RouteProps) {
-  const { module } = await params;
-
-  if (!checkAdminAuth(req)) {
-    return NextResponse.json(
-      { success: false, error: 'Acceso no autorizado a la Zona Editorial Privada' },
-      { status: 401 }
-    );
+  const auth = await requireAdminUser();
+  if (!auth.authorized) {
+    return unauthorizedResponse(auth.error, auth.status);
   }
 
+  const { module } = await params;
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get('id');
+  const idParsed = uuidSchema.safeParse(searchParams.get('id'));
 
-  if (!id) {
-    return NextResponse.json({ success: false, error: 'Falta el parámetro ID' }, { status: 400 });
+  if (!idParsed.success) {
+    return NextResponse.json({ success: false, error: 'ID de registro inválido' }, { status: 400 });
   }
 
   try {
@@ -216,90 +182,78 @@ export async function DELETE(req: NextRequest, { params }: RouteProps) {
       return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
     }
 
-    const validTable: ValidTableName = tableName;
-    const { error } = await admin.from(validTable).delete().eq('id', id);
-    if (error) throw new Error(error.message);
+    const { error } = await admin.from(tableName).delete().eq('id', idParsed.data);
+    if (error) {
+      console.error(`[AdminAPI DELETE] Error Supabase en ${module}:`, error.message);
+      return NextResponse.json({ success: false, error: 'No se pudo eliminar el registro.' }, { status: 500 });
+    }
 
+    revalidateEditorialRoutes();
     return NextResponse.json({ success: true, message: 'Registro eliminado' });
-  } catch (error: any) {
-    console.error(`[AdminAPI DELETE] Error en módulo ${module}:`, error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    console.error(`[AdminAPI DELETE] Excepción en ${module}:`, error);
+    return NextResponse.json({ success: false, error: 'Error interno al eliminar.' }, { status: 500 });
   }
 }
 
 // PUT /api/admin/[module] - Actualizar registro existente
 export async function PUT(req: NextRequest, { params }: RouteProps) {
-  const { module } = await params;
-
-  if (!checkAdminAuth(req)) {
-    return NextResponse.json(
-      { success: false, error: 'Acceso no autorizado a la Zona Editorial Privada' },
-      { status: 401 }
-    );
+  const auth = await requireAdminUser();
+  if (!auth.authorized) {
+    return unauthorizedResponse(auth.error, auth.status);
   }
+
+  const { module } = await params;
 
   try {
     const body = await req.json();
-    const id = body.id;
+    const idParsed = uuidSchema.safeParse(body?.id);
 
-    if (!id) {
-      return NextResponse.json({ success: false, error: 'Falta el ID del registro para actualizar' }, { status: 400 });
+    if (!idParsed.success) {
+      return NextResponse.json({ success: false, error: 'ID de registro inválido' }, { status: 400 });
     }
+
+    const id = idParsed.data;
 
     switch (module) {
       case 'books': {
-        const result = await BooksService.updateBook(body);
-        try {
-          revalidatePath('/');
-          revalidatePath('/zona-editorial-privada-ci');
-          if (result.slug) {
-            revalidatePath(`/subdomains/${result.slug}`);
-          }
-        } catch (revalErr) {
-          console.warn('[AdminAPI PUT] Error revalidando rutas de libros:', revalErr);
-        }
+        const result = await BooksService.updateBook({ ...body, id });
+        revalidateEditorialRoutes(result.slug);
         return NextResponse.json({ success: true, data: result });
       }
       case 'autores': {
         const result = await AuthorsService.upsertAuthor(body, id);
-        try {
-          revalidatePath('/');
-          revalidatePath('/zona-editorial-privada-ci');
-        } catch (revalErr) {
-          console.warn('[AdminAPI PUT] Error revalidando rutas:', revalErr);
-        }
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'noticias': {
         const result = await NewsService.updateNews(id, body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'eventos': {
         const result = await EventsService.updateEvent(id, body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'galeria': {
         const result = await GalleryService.updateGalleryItem(id, body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       case 'club_lectura': {
         const result = await BookClubService.updateClub(id, body);
+        revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
       default:
-        return NextResponse.json(
-          { success: false, error: `Módulo desconocido: ${module}` },
-          { status: 404 }
-        );
+        return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error(`[AdminAPI PUT] Error actualizando módulo ${module}:`, error);
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 400 }
-    );
+    const { status, message } = formatSafeError(error, 'Error al actualizar el registro.');
+    return NextResponse.json({ success: false, error: message }, { status });
   }
 }
 
 export const PATCH = PUT;
-

@@ -2,7 +2,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { BooksService } from '@/lib/supabase/books.service';
+import { BookClubService } from '@/lib/supabase/modules.service';
 import { Book } from '@/types/book';
+import NewsletterNovedadesForm from '@/components/NewsletterNovedadesForm';
+import BrandMonogram from '@/components/BrandMonogram';
+import QrShareModal from '@/components/QrShareModal';
+import EditorialReveal from '@/components/EditorialReveal';
+import GiselleActReader from '@/components/GiselleActReader';
+import Book3DStage from '@/components/Book3DStage';
+import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
+import { ShoppingBagIcon, ArrowRightIcon } from '@/components/Icons';
+import { getBookPurchaseInfo } from '@/lib/purchase';
 
 interface SubdomainPageProps {
   params: Promise<{
@@ -26,7 +36,7 @@ export async function generateMetadata({ params }: SubdomainPageProps): Promise<
     book?.hero_quote ||
     book?.synopsis?.slice(0, 160) ||
     'Novela oficial de Carmen Ibáñez.';
-  const coverImage = book?.cover_url || '/images/giselle-2.jpg';
+  const coverImage = book?.cover_url || '/images/giselle-oficial.jpg';
 
   return {
     title: `${title} — Novela de Carmen Ibáñez`,
@@ -49,20 +59,19 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
     console.warn(`[Subdomain] Error cargando libro '${slug}':`, err);
   }
 
-  // Datos editoriales oficiales y definitivos de 'Giselle'
   if (!book && slug.toLowerCase() === 'giselle') {
     book = {
       id: 'd9b1c720-3b6a-4f51-8b22-e7df12908f91',
       title: 'Giselle',
       slug: 'giselle',
       synopsis:
-        'Hay mujeres que nacen dispuestas a aceptar el mundo que les tocó vivir. Giselle no es una de ellas. En una época marcada por las apariencias, las convenciones familiares y aquello que se esperaba de una mujer, Giselle intenta construir su vida bajo sus propias reglas. Amores, decisiones, deseos, pérdidas y contradicciones irán trazando un camino en el que cada elección tendrá consecuencias. A su alrededor, otras historias también avanzan: familias que se forman, relaciones que se transforman y personajes que aman, juzgan, perdonan o abandonan. Giselle es una novela sobre la libertad, el amor, la dependencia y las decisiones que pueden acompañarnos durante toda una vida. Pero, sobre todo, es la historia de una mujer que quiso vivir sin pedir permiso.',
+        'Giselle es una mujer de carácter fuerte que ha aprendido a utilizar su belleza para alcanzar la solvencia económica y el reconocimiento social. Goza del poder que ejerce sobre los hombres y se vale de artimañas para conseguir sus objetivos.\n\nDesea y abraza la libertad de vivir su sexualidad y tomar sus propias decisiones, pero, paradójicamente, las mentiras que sostienen su vida terminan condicionando esa misma libertad.\n\nJulieta enfrenta el desprecio de una sociedad que condena sus decisiones sin necesariamente comprender sus circunstancias.\n\nNorma, desde el amor, la abnegación y la entrega incondicional, responde a lo que la sociedad espera de una mujer, dejando de lado sus propios sueños.\n\nTres mujeres, tres maneras de enfrentar la vida y una sociedad que las juzga desde sus propios códigos morales.\n\n¿Cuánto de lo que decidimos responde realmente a nuestra libertad?',
       subtitle:
-        'Una inmersión literaria nocturna en los pasillos de la culpa, el deseo y la búsqueda irrevocable de autonomía.',
+        'Tres mujeres, tres maneras de enfrentar la vida y una sociedad que las juzga desde sus propios códigos morales. Una novela psicológica inspirada en hechos reales.',
       hero_quote:
-        'Hay mujeres que nacen dispuestas a aceptar el mundo que les tocó vivir. Giselle no es una de ellas.',
+        '¿Puede una mujer ser libre cuando su libertad depende del poder que ejerce sobre otros?',
       status: 'published',
-      cover_url: '/images/giselle-2.jpg',
+      cover_url: '/images/giselle-oficial.jpg',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -73,679 +82,394 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
   }
 
   const isGiselle = slug.toLowerCase() === 'giselle';
-  const coverImage = book.cover_url || '/images/giselle-2.jpg';
-  const heroQuote = book.hero_quote || (isGiselle ? 'Hay mujeres que nacen dispuestas a aceptar el mundo que les tocó vivir. Giselle no es una de ellas.' : null);
-  const subtitle = book.subtitle || (isGiselle ? 'Una inmersión literaria nocturna en los pasillos de la culpa, el deseo y la búsqueda irrevocable de autonomía.' : null);
+  const coverImage = book.cover_url || '/images/giselle-oficial.jpg';
+  const heroQuote =
+    book.hero_quote ||
+    (isGiselle
+      ? '¿Puede una mujer ser libre cuando su libertad depende del poder que ejerce sobre otros?'
+      : null);
+  const subtitle =
+    book.subtitle ||
+    (isGiselle
+      ? 'Tres mujeres, tres maneras de enfrentar la vida y una sociedad que las juzga desde sus propios códigos morales.'
+      : null);
   const synopsis = book.synopsis;
+  const purchase = getBookPurchaseInfo(book.title);
+
+  let clubs: Awaited<ReturnType<typeof BookClubService.getAllClubs>> = [];
+  try {
+    clubs = await BookClubService.getAllClubs();
+  } catch {
+    // Fallback silencioso
+  }
+  const activeClub = clubs.find((c) => c.status === 'active') || clubs[0] || null;
+  const clubHeading =
+    activeClub?.name && !activeClub.name.toLowerCase().includes('club lectura giselle')
+      ? activeClub.name
+      : 'Club de lectura';
+  const clubDescription =
+    activeClub?.description &&
+    !activeClub.description.toLowerCase().includes('reemplazar el texto actual')
+      ? activeClub.description
+      : 'Me gustaría que este club de lectura fuera un espacio de encuentro, conversación y debate, donde mis lectoras puedan expresar libremente sus opiniones y compartir sus distintas interpretaciones de mis novelas.\n\nMe interesa conocer qué emociones despiertan mis personajes, qué conductas cuestionan y en qué aspectos de sus historias logran reconocerse.\n\nNo espero que todas compartamos una misma opinión. Creo que la riqueza de la literatura también está en la diversidad de interpretaciones que puede generar una misma historia.\n\nLas invito a compartir sus experiencias, a debatir y, sobre todo, a disfrutar de la literatura.';
 
   return (
-    <div
-      style={{
-        backgroundColor: '#0A0A0A',
-        color: '#EAEAEA',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-        backgroundImage: `
-          radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 60%),
-          radial-gradient(circle at 10% 40%, rgba(255, 255, 255, 0.02) 0%, transparent 40%),
-          radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 40%)
-        `,
-        backgroundAttachment: 'fixed',
-      }}
-    >
-      {/* 1. NAVEGACIÓN CINEMATOGRÁFICA OSCURA */}
-      <nav
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 50,
-          backgroundColor: 'rgba(10, 10, 10, 0.92)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          padding: '16px 32px',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1240px',
-            margin: '0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          {/* Retorno al Sitio de la Autora */}
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', overflowX: 'clip', backgroundColor: '#09090B', color: '#F7F3EA' }}>
+      {/* 1. BARRA SUPERIOR NOCTURNA CON LOGO TRANSPARENTE REAL */}
+      <nav className="giselle-nav">
+        <div className="giselle-nav-inner">
           <Link
             href="/"
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               gap: '10px',
-              textDecoration: 'none',
-              color: '#A0A0A0',
+              color: '#F7F3EA',
               fontSize: '0.86rem',
-              letterSpacing: '0.03em',
+              fontWeight: 500,
+              justifySelf: 'start',
             }}
             className="montserrat-body"
           >
-            <span style={{ fontSize: '1rem' }}>←</span>
-            <span>Carmen Ibáñez (Inicio)</span>
+            <BrandMonogram size={44} variant="raw" />
+            <span>← Inicio</span>
           </Link>
 
-          {/* Marca de la Novela */}
           <span
-            className="cinzel-decorative"
+            className="serif-delicate giselle-nav-brand"
             style={{
-              fontSize: '1.25rem',
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              color: '#FFFFFF',
+              fontSize: '1.5rem',
+              fontStyle: 'italic',
+              fontWeight: 500,
+              color: '#E2C694',
             }}
           >
             {book.title}
           </span>
 
-          {/* Acciones Rápidas */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+          <div className="giselle-nav-links" style={{ justifySelf: 'end' }}>
             <a
               href="#sinopsis"
-              className="montserrat-body"
-              style={{ fontSize: '0.84rem', color: '#B0B0B0' }}
+              className="folio-kicker giselle-nav-anchor"
+              style={{ color: '#C8C0B2' }}
             >
-              Sinopsis
+              Libreto
             </a>
             <a
               href="#avances"
-              className="montserrat-body"
-              style={{ fontSize: '0.84rem', color: '#B0B0B0' }}
+              className="folio-kicker giselle-nav-anchor"
+              style={{ color: '#C8C0B2' }}
             >
-              Avances
+              Novedades
             </a>
             <a
-              href="#club-lectura"
-              className="btn-ivory"
+              href={purchase.href}
+              target={purchase.isExternalLink ? '_blank' : undefined}
+              rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
+              className="btn-ivory giselle-nav-buy"
               style={{
-                padding: '8px 18px',
-                fontSize: '0.8rem',
+                padding: '9px 18px',
+                fontSize: '0.78rem',
               }}
             >
-              Club de lectura
+              Comprar · {purchase.price}
             </a>
           </div>
         </div>
       </nav>
+      <div className="giselle-nav-spacer" aria-hidden="true" />
 
-      {/* 2. HERO DEL LIBRO: LUXURY DARK CINEMATOGRÁFICO EN BLANCO Y NEGRO */}
-      <section
-        style={{
-          padding: '70px 24px 100px',
-          maxWidth: '1240px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
+      {/* 2. HERO ESCÉNICO NOCTURNO (TELÓN 16:9 + PARTÍCULAS CANVAS + LIBRO 3D INTERACTIVO) */}
+      <section data-cinema-section="true" data-cinema-hero="true" className="cinema-hero-stage" style={{ padding: '48px 24px 68px', width: '100%' }}>
         <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-            gap: '64px',
-            alignItems: 'center',
-          }}
-        >
-          {/* Zona Destacada: Portada de la Novela (La escena nocturna bajo la lluvia con el taxi y el hotel) */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              position: 'relative',
-            }}
-          >
-            <div
-              style={{
-                position: 'relative',
-                borderRadius: '12px',
-                padding: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                boxShadow: '0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 50px rgba(255, 255, 255, 0.03)',
-              }}
-            >
-              <img
-                src={coverImage}
-                alt="Portada oficial de Giselle — Carmen Ibáñez"
-                style={{
-                  width: '100%',
-                  maxWidth: '430px',
-                  height: 'auto',
-                  borderRadius: '8px',
-                  display: 'block',
-                  filter: 'contrast(105%)',
-                }}
+          className="cinema-hero-backdrop"
+          style={{ backgroundImage: "url('/images/atmosfera-espejo-hd.jpg')" }}
+          aria-hidden="true"
+        />
+        <div className="cinema-hero-vignette" aria-hidden="true" />
+        <NoirAtmosphereCanvas intensity="cinema" />
+
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="giselle-hero-grid">
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
+              <Book3DStage
+                coverUrl={coverImage}
+                title={book.title}
+                author="Carmen Ibáñez"
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '24px',
-                  right: '24px',
-                  backgroundColor: 'rgba(10, 10, 10, 0.85)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  padding: '4px 14px',
-                  borderRadius: '9999px',
-                }}
+              <span
+                className="folio-kicker desktop-only-hint"
+                style={{ color: '#9E9482', marginTop: '18px', fontSize: '0.68rem' }}
               >
-                <span style={{ fontSize: '0.72rem', letterSpacing: '0.06em', color: '#EAEAEA' }}>
-                  Edición oficial
+                Objeto interactivo · Mueve el cursor
+              </span>
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+                <span style={{ display: 'inline-block', width: '28px', height: '1px', backgroundColor: '#C7A36B' }} />
+                <span className="folio-kicker" style={{ color: '#E2C694' }}>
+                  Novela · Narrativa psicológica
                 </span>
               </div>
-            </div>
-          </div>
 
-          {/* Información Principal del Hero */}
-          <div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '6px 16px',
-                borderRadius: '9999px',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                marginBottom: '24px',
-              }}
-            >
-              <span style={{ fontSize: '0.72rem', color: '#D4D4D4', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                Novela · Ficción dramática
-              </span>
-            </div>
+              <h1
+                className="serif-delicate"
+                style={{
+                  fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
+                  fontWeight: 500,
+                  fontStyle: 'italic',
+                  lineHeight: 0.96,
+                  marginBottom: '14px',
+                  color: '#F7F3EA',
+                }}
+              >
+                {book.title}
+              </h1>
 
-            <h1
-              className="cinzel-decorative"
-              style={{
-                fontSize: 'clamp(3.2rem, 6vw, 4.8rem)',
-                fontWeight: 700,
-                lineHeight: 1.08,
-                letterSpacing: '0.04em',
-                marginBottom: '16px',
-                display: 'inline-block',
-              }}
-            >
-              {book.title.split('').map((char, index) => {
-                // Retrasos aleatorios orgánicos (G-I-S-E-L-L-E) para el encendido realista de faroles de gas de época
-                const delays = [0.12, 0.65, 0.28, 0.88, 0.42, 0.74, 0.35, 0.52, 0.94];
-                const delay = delays[index % delays.length];
+              <p
+                className="montserrat-body"
+                style={{
+                  fontSize: '0.92rem',
+                  color: '#C7A36B',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  marginBottom: '28px',
+                }}
+              >
+                Carmen Ibáñez · Estreno 7 de diciembre de 2026
+              </p>
 
-                return (
-                  <span
-                    key={index}
-                    className="streetlamp-letter"
+              {heroQuote && (
+                <blockquote
+                  style={{
+                    borderLeft: '1.5px solid #C7A36B',
+                    paddingLeft: '20px',
+                    marginBottom: '24px',
+                  }}
+                >
+                  <p
+                    className="serif-delicate"
                     style={{
-                      animationDelay: `${delay}s`,
+                      fontSize: '1.52rem',
+                      fontStyle: 'italic',
+                      color: '#F7F3EA',
+                      lineHeight: 1.4,
+                      margin: 0,
                     }}
                   >
-                    {char === ' ' ? '\u00A0' : char}
-                  </span>
-                );
-              })}
-            </h1>
+                    &ldquo;{heroQuote}&rdquo;
+                  </p>
+                </blockquote>
+              )}
 
-            <p
-              className="cinzel-heading"
-              style={{
-                fontSize: '1.2rem',
-                color: '#A0A0A0',
-                letterSpacing: '0.06em',
-                marginBottom: '28px',
-              }}
-            >
-              Una novela de Carmen Ibáñez
-            </p>
-
-            {heroQuote && (
-              <blockquote
-                style={{
-                  borderLeft: '2px solid rgba(255, 255, 255, 0.3)',
-                  paddingLeft: '20px',
-                  marginBottom: '36px',
-                }}
-              >
+              {subtitle && (
                 <p
+                  className="montserrat-body"
+                  style={{
+                    fontSize: '1rem',
+                    lineHeight: 1.82,
+                    color: '#D5CEC0',
+                    marginBottom: '34px',
+                    maxWidth: '50ch',
+                  }}
+                >
+                  {subtitle}
+                </p>
+              )}
+
+              <div className="cta-row-inline" style={{ marginBottom: '18px' }}>
+                <a
+                  href={purchase.href}
+                  target={purchase.isExternalLink ? '_blank' : undefined}
+                  rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
+                  className="btn-ivory"
+                  data-magnetic="true"
+                  data-cursor="RESERVAR"
+                >
+                  <ShoppingBagIcon size={16} />
+                  <span>Reservar ejemplar · {purchase.price}</span>
+                </a>
+                <a href="#sinopsis" className="btn-dark-outline" data-cursor="LEER">
+                  <span>Entrar al libreto</span>
+                  <ArrowRightIcon size={15} />
+                </a>
+              </div>
+
+              <p className="montserrat-body" style={{ fontSize: '0.84rem', color: '#9E9482', margin: '0 0 24px' }}>
+                {purchase.helperText}
+              </p>
+
+              {/* Sello editorial de procedencia */}
+              <div className="edition-provenance-grid" aria-label="Ficha de la edición">
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                    Edición
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                    Primera · 2026
+                  </span>
+                </div>
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                    Formato
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                    Impreso · Solapas
+                  </span>
+                </div>
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                    Género
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                    Novela psicológica
+                  </span>
+                </div>
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                    Origen
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                    Santiago, Chile
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. LIBRETO NOCTURNO POR ACTOS (SINOPSIS + CAPÍTULO VII + 3 EJES) */}
+      <section id="sinopsis" data-cinema-section="true" className="editorial-band-dark" style={{ padding: '68px 24px', borderTop: '1px solid var(--rule-dark)', scrollMarginTop: '78px' }}>
+        <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
+          <div className="folio-header folio-header-dark">
+            <span className="folio-header-index">01 / Libreto de la obra</span>
+            <span className="folio-header-meta">Lectura nocturna</span>
+          </div>
+
+          <EditorialReveal>
+            <GiselleActReader bookTitle={book.title} synopsis={synopsis} />
+          </EditorialReveal>
+
+          <EditorialReveal delayMs={100}>
+            <div style={{ marginTop: '64px', borderTop: '1px solid var(--rule-dark)', paddingTop: '44px' }}>
+              <span className="folio-kicker" style={{ color: '#C7A36B', display: 'block', marginBottom: '26px' }}>
+                Temáticas centrales de {book.title}
+              </span>
+
+              <div className="giselle-themes-list">
+                {[
+                  {
+                    num: '01',
+                    title: 'La libertad femenina',
+                    desc: 'Giselle ejerce su libertad sexual y su libertad de actuar, pero ambas están condicionadas por las mentiras que debe sostener para encajar en el mundo al que desea pertenecer. Paradójicamente, su libertad acaba cuando comienza su deseo de ascender socialmente.',
+                  },
+                  {
+                    num: '02',
+                    title: 'La belleza como instrumento de poder',
+                    desc: 'Giselle utiliza la belleza a su favor, convirtiéndola en un instrumento de poder sobre los hombres. Sin embargo, ese mismo recurso termina condicionándola, pues con sus actos perpetúa tanto la dependencia económica respecto del hombre como los cánones de belleza impuestos por la sociedad.',
+                  },
+                  {
+                    num: '03',
+                    title: 'La dependencia afectiva y económica',
+                    desc: 'Aún hoy encontramos mujeres que mantienen relaciones de pareja únicamente por la dependencia económica. Un condicionamiento que limita su autonomía y las lleva a tomar decisiones cuyas consecuencias no solo las afectan a ellas, sino también a sus hijos.',
+                  },
+                  {
+                    num: '04',
+                    title: 'La moral y el juicio social',
+                    desc: 'El juicio social al que es sometida una mujer dista mucho del que enfrenta un hombre ante una misma conducta. El machismo está presente en ambos sexos, pues responde a patrones culturales que hemos aprendido y perpetuado como sociedad. Sin embargo, hoy las mujeres cuestionamos cada vez más los criterios morales bajo los cuales hemos sido juzgadas.',
+                  },
+                  {
+                    num: '05',
+                    title: 'Las decisiones y sus consecuencias',
+                    desc: 'Me cuesta atribuir responsabilidades individuales sin considerar las circunstancias personales, económicas y culturales que, de alguna forma, moldean nuestras decisiones. Sin embargo, creo que comprender las decisiones de una persona a partir de su historia de vida no necesariamente justifica sus actos.',
+                  },
+                ].map((axis) => (
+                  <div key={axis.num} className="giselle-theme-item">
+                    <span className="folio-kicker" style={{ color: '#C7A36B' }}>
+                      {axis.num}
+                    </span>
+                    <div>
+                      <p className="serif-delicate" style={{ fontSize: '1.42rem', fontWeight: 500, color: '#F7F3EA', marginBottom: '8px' }}>
+                        {axis.title}
+                      </p>
+                      <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#C8C0B2', lineHeight: 1.76, margin: 0 }}>
+                        {axis.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* 4. CLUB DE LECTURA Y COMUNIDAD (CIERRE NOCTURNO COHERENTE) */}
+      <section id="avances" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '68px 24px', width: '100%', scrollMarginTop: '78px' }}>
+        <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
+          <div className="folio-header folio-header-dark">
+            <span className="folio-header-index">02 / Comunidad</span>
+            <span className="folio-header-meta">Encuentro y conversación</span>
+          </div>
+
+          <EditorialReveal>
+            <div id="club-lectura" className="giselle-club-grid">
+              <div>
+                <h2
+                  data-type-reveal="true"
                   className="serif-delicate"
                   style={{
-                    fontSize: '1.35rem',
-                    fontStyle: 'italic',
-                    color: '#FFFFFF',
-                    lineHeight: 1.5,
-                    margin: 0,
+                    fontSize: 'clamp(2.3rem, 4vw, 3.2rem)',
+                    fontWeight: 500,
+                    color: '#F7F3EA',
+                    marginBottom: '16px',
+                    lineHeight: 1.12,
                   }}
                 >
-                  &ldquo;{heroQuote}&rdquo;
+                  {clubHeading}
+                </h2>
+                <p
+                  className="montserrat-body"
+                  style={{
+                    fontSize: '0.98rem',
+                    color: '#C8C0B2',
+                    lineHeight: 1.84,
+                    marginBottom: '22px',
+                    maxWidth: '54ch',
+                    whiteSpace: 'pre-line',
+                  }}
+                >
+                  {clubDescription}
                 </p>
-              </blockquote>
-            )}
-
-            {subtitle && (
-              <p
-                className="montserrat-body"
-                style={{
-                  fontSize: '0.98rem',
-                  lineHeight: 1.85,
-                  color: '#B0B0B0',
-                  marginBottom: '40px',
-                  maxWidth: '540px',
-                }}
-              >
-                {subtitle}
-              </p>
-            )}
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
-              <a href="#sinopsis" className="btn-ivory">
-                Leer sinopsis completa →
-              </a>
-              <a href="#club-lectura" className="btn-dark-outline">
-                Unirse al Club de Lectura
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. SECCIÓN: SINOPSIS REAL INTEGRADA */}
-      <section
-        id="sinopsis"
-        style={{
-          backgroundColor: '#0E0E0E',
-          padding: '120px 24px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '900px',
-            margin: '0 auto',
-          }}
-        >
-          <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-            <span
-              className="cinzel-heading"
-              style={{
-                fontSize: '0.78rem',
-                color: '#8A8A8A',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                display: 'block',
-                marginBottom: '12px',
-              }}
-            >
-              Argumento oficial
-            </span>
-            <h2
-              className="serif-delicate"
-              style={{
-                fontSize: 'clamp(2.4rem, 4vw, 3.4rem)',
-                fontWeight: 500,
-                lineHeight: 1.2,
-                color: '#FFFFFF',
-              }}
-            >
-              Sinopsis de la obra
-            </h2>
-          </div>
-
-          <div
-            className="glass-noir-card"
-            style={{
-              padding: '52px 48px',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-            }}
-          >
-            {/* Texto Real Oficial Íntegro */}
-            <p
-              className="montserrat-body"
-              style={{
-                fontSize: '1.14rem',
-                lineHeight: 2.15,
-                color: '#D8D8D8',
-                textAlign: 'justify',
-                marginBottom: '32px',
-                fontWeight: 300,
-                whiteSpace: 'pre-line',
-              }}
-            >
-              {synopsis}
-            </p>
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '36px 0 20px',
-              }}
-            >
-              <div
-                style={{
-                  height: '1px',
-                  width: '80px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                }}
-              />
-              <span style={{ margin: '0 16px', color: '#888888', fontSize: '0.9rem' }}>✦</span>
-              <div
-                style={{
-                  height: '1px',
-                  width: '80px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                }}
-              />
-            </div>
-
-            <p
-              className="serif-delicate"
-              style={{
-                textAlign: 'center',
-                fontSize: '1.35rem',
-                fontStyle: 'italic',
-                color: '#FFFFFF',
-                margin: 0,
-              }}
-            >
-              &ldquo;Quiso vivir sin pedir permiso.&rdquo;
-            </p>
-          </div>
-
-          {/* Ejes Temáticos de Giselle */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: '24px',
-              marginTop: '48px',
-            }}
-          >
-            <div
-              style={{
-                padding: '24px',
-                borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-              }}
-            >
-              <p className="cinzel-heading" style={{ fontSize: '0.88rem', color: '#FFFFFF', marginBottom: '8px' }}>
-                La libertad
-              </p>
-              <p className="montserrat-body" style={{ fontSize: '0.84rem', color: '#999999', lineHeight: 1.7, margin: 0 }}>
-                La resistencia frente a los mandatos impuestos y la valentía de construir un destino propio.
-              </p>
-            </div>
-
-            <div
-              style={{
-                padding: '24px',
-                borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-              }}
-            >
-              <p className="cinzel-heading" style={{ fontSize: '0.88rem', color: '#FFFFFF', marginBottom: '8px' }}>
-                Amor y dependencia
-              </p>
-              <p className="montserrat-body" style={{ fontSize: '0.84rem', color: '#999999', lineHeight: 1.7, margin: 0 }}>
-                Las complejidades afectivas donde la devoción y la necesidad de autonomía entran en pugna.
-              </p>
-            </div>
-
-            <div
-              style={{
-                padding: '24px',
-                borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-              }}
-            >
-              <p className="cinzel-heading" style={{ fontSize: '0.88rem', color: '#FFFFFF', marginBottom: '8px' }}>
-                Elecciones de vida
-              </p>
-              <p className="montserrat-body" style={{ fontSize: '0.84rem', color: '#999999', lineHeight: 1.7, margin: 0 }}>
-                Decisiones individuales que arrastran consecuencias irrevocables para una vida entera.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. SECCIÓN DE AVANCES EXCLUSIVOS & CLUB DE LECTURA */}
-      <section
-        id="avances"
-        style={{
-          padding: '120px 24px',
-          maxWidth: '1000px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-          <span
-            className="cinzel-heading"
-            style={{
-              fontSize: '0.78rem',
-              color: '#8A8A8A',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              display: 'block',
-              marginBottom: '12px',
-            }}
-          >
-            Comunidad literaria
-          </span>
-          <h2
-            className="serif-delicate"
-            style={{
-              fontSize: 'clamp(2.4rem, 4vw, 3.4rem)',
-              fontWeight: 500,
-              lineHeight: 1.2,
-              color: '#FFFFFF',
-            }}
-          >
-            Avances y club de lectura
-          </h2>
-        </div>
-
-        {/* Tarjeta de Cristal Oscuro con Desenfoque (Glassmorphism Dark) */}
-        <div
-          id="club-lectura"
-          className="glass-noir-card"
-          style={{
-            padding: '54px 44px',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '40px',
-              alignItems: 'center',
-            }}
-          >
-            <div>
-              <span
-                style={{
-                  fontSize: '0.72rem',
-                  color: '#A0A0A0',
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  display: 'block',
-                  marginBottom: '12px',
-                }}
-              >
-                Acceso prioritario
-              </span>
-              <h3
-                className="cinzel-heading"
-                style={{
-                  fontSize: '1.6rem',
-                  fontWeight: 600,
-                  color: '#FFFFFF',
-                  marginBottom: '14px',
-                  lineHeight: 1.3,
-                }}
-              >
-                Club de lectura de {book.title}
-              </h3>
-              <p
-                className="montserrat-body"
-                style={{
-                  fontSize: '0.94rem',
-                  color: '#B0B0B0',
-                  lineHeight: 1.8,
-                  marginBottom: '20px',
-                }}
-              >
-                Inscríbete para recibir los fragmentos de apertura antes de la salida comercial, acceder a notas exclusivas del manuscrito de Carmen Ibáñez y formar parte del conversatorio digital de lanzamiento.
-              </p>
-              <ul
-                style={{
-                  listStyle: 'none',
-                  padding: 0,
-                  margin: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                }}
-              >
-                <li className="montserrat-body" style={{ fontSize: '0.84rem', color: '#D4D4D4', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>✓</span> Lectura anticipada de los primeros capítulos
-                </li>
-                <li className="montserrat-body" style={{ fontSize: '0.84rem', color: '#D4D4D4', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>✓</span> Invitaciones a encuentros privados con la autora
-                </li>
-                <li className="montserrat-body" style={{ fontSize: '0.84rem', color: '#D4D4D4', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>✓</span> Notificación de preventa numerada y firmada
-                </li>
-              </ul>
-            </div>
-
-            {/* Formulario de Suscripción al Club */}
-            <form
-              action="#"
-              method="POST"
-              style={{
-                backgroundColor: 'rgba(0, 0, 0, 0.45)',
-                padding: '36px 30px',
-                borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '18px',
-              }}
-            >
-              <div>
-                <label
-                  htmlFor="club-nombre"
-                  className="montserrat-body"
-                  style={{ fontSize: '0.82rem', color: '#D4D4D4', display: 'block', marginBottom: '8px' }}
-                >
-                  Nombre completo
-                </label>
-                <input
-                  type="text"
-                  id="club-nombre"
-                  name="nombre"
-                  required
-                  placeholder="Tu nombre"
-                  style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '6px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.18)',
-                    color: '#FFFFFF',
-                    fontSize: '0.9rem',
-                    outline: 'none',
-                    fontFamily: 'inherit',
-                  }}
-                />
+                <p className="folio-kicker" style={{ color: '#C7A36B', margin: 0 }}>
+                  Espacio abierto de lectoras · Carmen Ibáñez
+                </p>
               </div>
 
-              <div>
-                <label
-                  htmlFor="club-correo"
-                  className="montserrat-body"
-                  style={{ fontSize: '0.82rem', color: '#D4D4D4', display: 'block', marginBottom: '8px' }}
-                >
-                  Correo electrónico
-                </label>
-                <input
-                  type="email"
-                  id="club-correo"
-                  name="correo"
-                  required
-                  placeholder="tucorreo@ejemplo.com"
-                  style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '6px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.18)',
-                    color: '#FFFFFF',
-                    fontSize: '0.9rem',
-                    outline: 'none',
-                    fontFamily: 'inherit',
-                  }}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn-ivory"
-                style={{
-                  padding: '13px',
-                  fontSize: '0.9rem',
-                  marginTop: '6px',
-                  width: '100%',
-                }}
-              >
-                Unirme al club de lectura →
-              </button>
-
-              <p
-                className="montserrat-body"
-                style={{
-                  fontSize: '0.74rem',
-                  color: '#737373',
-                  textAlign: 'center',
-                  margin: 0,
-                }}
-              >
-                Respetamos tu privacidad. Solo comunicaciones literarias exclusivas.
-              </p>
-            </form>
-          </div>
+              <NewsletterNovedadesForm bookTitle={book.title} theme="dark" />
+            </div>
+          </EditorialReveal>
         </div>
       </section>
 
-      {/* 5. FOOTER DEL SUBDOMINIO */}
+      {/* 5. FOOTER NOCTURNO CON LOGO DORADO TRANSPARENTE */}
       <footer
         style={{
           marginTop: 'auto',
-          backgroundColor: '#050505',
-          color: '#8A8A8A',
-          padding: '60px 24px 36px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          backgroundColor: '#070709',
+          color: '#F7F3EA',
+          padding: '64px 24px 38px',
+          borderTop: '1px solid var(--rule-dark)',
+          position: 'relative',
+          zIndex: 25,
+          boxShadow: '0 -28px 68px rgba(0, 0, 0, 0.55)',
         }}
       >
         <div
           style={{
-            maxWidth: '1240px',
+            maxWidth: '1220px',
             margin: '0 auto',
             display: 'flex',
             flexDirection: 'column',
@@ -753,65 +477,61 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
             textAlign: 'center',
           }}
         >
+          <BrandMonogram size={80} variant="raw" />
+
           <span
-            className="cinzel-decorative"
+            className="serif-delicate"
             style={{
-              fontSize: '1.4rem',
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              color: '#FFFFFF',
-              marginBottom: '8px',
+              fontSize: '1.9rem',
+              fontStyle: 'italic',
+              fontWeight: 500,
+              color: '#F7F3EA',
+              marginTop: '12px',
+              marginBottom: '4px',
             }}
           >
             {book.title}
           </span>
 
           <p
-            className="serif-delicate"
+            className="montserrat-body"
             style={{
-              fontSize: '1rem',
-              fontStyle: 'italic',
-              color: '#A8A8A8',
-              marginBottom: '28px',
+              fontSize: '0.86rem',
+              color: '#C7A36B',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              marginBottom: '26px',
             }}
           >
             Una novela de Carmen Ibáñez
           </p>
 
-          <div style={{ marginBottom: '32px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '24px', alignItems: 'center', marginBottom: '28px' }}>
             <Link
               href="/"
-              className="montserrat-body"
+              className="montserrat-body petrol-footer-link"
               style={{
-                fontSize: '0.86rem',
-                color: '#D4D4D4',
-                textDecoration: 'underline',
-                textUnderlineOffset: '4px',
+                borderBottom: '1px solid rgba(200, 192, 178, 0.35)',
+                paddingBottom: '4px',
+                whiteSpace: 'nowrap',
               }}
             >
-              ← Regresar al sitio principal de la autora (carmenibanez.cl)
+              ← Regresar a carmenibanez.cl
             </Link>
+            <QrShareModal variant="dark" />
           </div>
 
           <div
             style={{
               width: '100%',
-              maxWidth: '400px',
               height: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              marginBottom: '24px',
+              backgroundColor: 'var(--rule-dark)',
+              marginBottom: '22px',
             }}
           />
 
-          <p
-            className="montserrat-body"
-            style={{
-              fontSize: '0.76rem',
-              color: '#666666',
-              margin: 0,
-            }}
-          >
-            © 2026 Carmen Ibáñez. Micro-sitio literario de {book.title}. Todos los derechos reservados.
+          <p className="montserrat-body" style={{ fontSize: '0.8rem', color: '#A89F91', margin: 0 }}>
+            © 2026 Carmen Ibáñez · Micro-sitio literario de {book.title}.
           </p>
         </div>
       </footer>

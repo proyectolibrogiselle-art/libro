@@ -279,3 +279,46 @@ export function SpinnerIcon({ size = 16, className = '', ...props }: IconProps) 
     </svg>
   );
 }
+
+export function ThreadsIcon({ size = 18, className = '', ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M19 12a7 7 0 1 0-2.5 5.4" />
+      <path d="M15.5 11.5c0-2.2-1.5-3.5-3.5-3.5-2.1 0-3.5 1.4-3.5 3.5s1.4 3.5 3.5 3.5c1.5 0 2.7-.8 3.2-2.1.3-.8.3-1.9.3-2.9v3.2c0 1.4.9 2.3 2.1 2.3 1.4 0 2.4-1.3 2.4-3.5" />
+    </svg>
+  );
+}
+
+export function ShoppingBagIcon({ size = 16, className = '', ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <path d="M16 10a4 4 0 0 1-8 0" />
+    </svg>
+  );
+}

@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRightIcon, InstagramIcon, LinkedInIcon } from '@/components/Icons';
+import { ArrowRightIcon, InstagramIcon, LinkedInIcon, ThreadsIcon } from '@/components/Icons';
+import BrandMonogram from '@/components/BrandMonogram';
 
 interface NavItem {
   label: string;
@@ -10,12 +11,11 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Inicio', href: '#inicio' },
   { label: 'La Autora', href: '#la-autora' },
-  { label: 'Manifiesto', href: '#manifiesto' },
-  { label: 'Publicaciones', href: '#publicaciones' },
-  { label: 'Noticias', href: '#noticias' },
-  { label: 'Eventos', href: '#eventos' },
+  { label: 'Giselle', href: '#publicaciones' },
+  { label: 'Antonia', href: '#en-proceso' },
+  { label: 'Prensa', href: '#noticias' },
+  { label: 'Lanzamiento', href: '#eventos' },
   { label: 'Galería', href: '#galeria' },
   { label: 'Contacto', href: '#contacto' },
 ];
@@ -29,6 +29,13 @@ const SOCIAL_LINKS = [
     icon: InstagramIcon,
   },
   {
+    name: 'Threads',
+    href: 'https://www.threads.com/@carmenibaez22',
+    ariaLabel: 'Perfil oficial de Threads de Carmen Ibáñez',
+    title: 'Threads oficial de Carmen Ibáñez (abre en pestaña nueva)',
+    icon: ThreadsIcon,
+  },
+  {
     name: 'LinkedIn',
     href: 'https://www.linkedin.com/in/angela-soto-ib%C3%B1aez-27a86698',
     ariaLabel: 'Perfil profesional de LinkedIn de Carmen Ibáñez',
@@ -39,6 +46,51 @@ const SOCIAL_LINKS = [
 
 export default function HeaderNav() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>('');
+
+  // Detectar scroll para compactar la barra y marcar exactamente la sección visible
+  useEffect(() => {
+    const sectionIds = NAV_ITEMS.map((item) => item.href.replace('#', ''));
+
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 32);
+
+      if (y < 140) {
+        setActiveHref('');
+        return;
+      }
+
+      const nearBottom =
+        window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveHref('#contacto');
+        return;
+      }
+
+      let current = '';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const flowEl = el.parentElement?.classList.contains('pin-spacer')
+          ? el.parentElement
+          : el;
+        if (flowEl.getBoundingClientRect().top <= 165) {
+          current = `#${id}`;
+        }
+      }
+      setActiveHref(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, []);
 
   // Cerrar menú con tecla Escape para máxima accesibilidad
   useEffect(() => {
@@ -69,34 +121,32 @@ export default function HeaderNav() {
   };
 
   return (
-    <header className="main-header-nav">
-      <div className="main-header-container">
-        {/* Monograma oficial de Carmen Ibáñez */}
-        <Link href="/" className="nav-brand-link" onClick={handleLinkClick}>
-          <img
-            src="/images/logo-ci.png"
-            alt="Monograma Carmen Ibáñez"
-            className="nav-brand-logo"
-          />
-          <span className="cinzel-heading nav-brand-title">
-            Carmen Ibáñez
-          </span>
-        </Link>
+    <>
+      <div className="main-header-spacer" aria-hidden="true" />
+      <header className={`main-header-nav ${isScrolled ? 'is-scrolled' : ''}`}>
+        <div className="main-header-container">
+          {/* Monograma oficial real transparente de Carmen Ibáñez */}
+          <Link href="/" className="nav-brand-link" onClick={handleLinkClick}>
+            <BrandMonogram size={46} className="nav-brand-logo" />
+            <span className="serif-delicate nav-brand-title">
+              Carmen Ibáñez
+            </span>
+          </Link>
 
-        {/* Menú de Escritorio: Arquitectónico, limpio y ligero */}
-        <nav
-          aria-label="Navegación principal de escritorio"
-          className="nav-desktop-links"
-        >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="montserrat-body nav-desktop-link"
-            >
-              {item.label}
-            </a>
-          ))}
+          {/* Menú de Escritorio: Arquitectónico, limpio y ligero */}
+          <nav
+            aria-label="Navegación principal de escritorio"
+            className="nav-desktop-links"
+          >
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`montserrat-body nav-desktop-link ${activeHref === item.href ? 'is-active' : ''}`}
+              >
+                {item.label}
+              </a>
+            ))}
 
           {/* Redes Sociales en Escritorio: Inmediatamente después de Contacto */}
           <div className="nav-desktop-socials" aria-label="Redes sociales oficiales">
@@ -145,7 +195,7 @@ export default function HeaderNav() {
             <a
               key={item.href}
               href={item.href}
-              className="montserrat-body nav-mobile-link"
+              className={`montserrat-body nav-mobile-link ${activeHref === item.href ? 'is-active' : ''}`}
               onClick={handleLinkClick}
               tabIndex={isOpen ? 0 : -1}
             >
@@ -180,7 +230,8 @@ export default function HeaderNav() {
             </div>
           </div>
         </nav>
-      </div>
-    </header>
+        </div>
+      </header>
+    </>
   );
 }

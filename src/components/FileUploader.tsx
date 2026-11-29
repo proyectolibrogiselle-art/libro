@@ -18,6 +18,11 @@ export function FileUploader({ bucket, label, value, onUploaded }: FileUploaderP
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 5 * 1024 * 1024) {
+      setError('La imagen no debe superar los 5 MB.');
+      return;
+    }
+
     setError(null);
     setUploading(true);
 
@@ -28,6 +33,7 @@ export function FileUploader({ bucket, label, value, onUploaded }: FileUploaderP
 
       const res = await fetch('/api/upload', {
         method: 'POST',
+        credentials: 'same-origin',
         body: formData,
       });
 
@@ -64,7 +70,7 @@ export function FileUploader({ bucket, label, value, onUploaded }: FileUploaderP
       >
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/avif"
           onChange={handleFileChange}
           disabled={uploading}
           style={{

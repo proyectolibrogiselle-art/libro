@@ -18,4 +18,4 @@ git remote add origin %REMOTE_URL%
 
 git add .
 git commit -m "auto-sync: actualización continua" 2>nul
-git push -u origin main --force
+git push -u origin main

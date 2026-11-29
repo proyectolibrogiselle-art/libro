@@ -17,12 +17,12 @@ const ALLOWED_HOSTNAMES = new Set([
  */
 export async function POST(req: NextRequest) {
   try {
-    // 1. Obtener IP confiable desde cabeceras de infraestructura Vercel
-    const forwardedFor = req.headers.get('x-forwarded-for');
-    const realIp = req.headers.get('x-real-ip');
-    const clientIp = forwardedFor
-      ? forwardedFor.split(',')[0].trim()
-      : realIp || '127.0.0.1';
+    // 1. Obtener IP confiable priorizando cabeceras fijadas por Vercel (evita spoofing directo)
+    const realIp = req.headers.get('x-real-ip')?.trim();
+    const vercelIp = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+    const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    const clientIp = realIp || vercelIp || forwardedFor || '127.0.0.1';
+    const isProd = process.env.NODE_ENV === 'production';
 
     // 2. Extracción y parseo seguro del cuerpo JSON
     let body: unknown;
@@ -123,9 +123,18 @@ export async function POST(req: NextRequest) {
           { status: 502 }
         );
       }
+    } else if (isProd) {
+      console.error('[Contact API] TURNSTILE_SECRET_KEY faltante en producción.');
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Servicio de verificación temporalmente no disponible. Escríbenos a contacto@carmenibanez.cl.',
+        },
+        { status: 503 }
+      );
     } else {
       console.warn(
-        '[Contact API] TURNSTILE_SECRET_KEY no configurada en las variables de entorno. Omitiendo validación en servidor.'
+        '[Contact API] TURNSTILE_SECRET_KEY no configurada en desarrollo local.'
       );
     }
 
@@ -134,7 +143,17 @@ export async function POST(req: NextRequest) {
       process.env.CONTACT_RATE_LIMIT_SECRET ||
       process.env.TURNSTILE_SECRET_KEY ||
       process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      'carmenibanez-rate-limit-salt';
+      (!isProd ? 'carmenibanez-dev-rate-limit-salt' : '');
+
+    if (!hmacSecret) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Configuración de seguridad incompleta en el servidor.',
+        },
+        { status: 503 }
+      );
+    }
 
     const ipHash = crypto
       .createHmac('sha256', hmacSecret)
@@ -155,7 +174,15 @@ export async function POST(req: NextRequest) {
 
       if (rpcError) {
         console.error('[Contact API] Error al ejecutar RPC de rate limit en Supabase:', rpcError.message);
-        // Continuamos de forma resiliente si la tabla aún está en proceso de migración
+        if (isProd) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: 'No fue posible verificar el límite de envíos en este momento. Inténtalo más tarde.',
+            },
+            { status: 503 }
+          );
+        }
       } else if (limitResult && typeof limitResult === 'object') {
         const parsed = limitResult as {
           allowed?: boolean;
@@ -178,6 +205,15 @@ export async function POST(req: NextRequest) {
       }
     } catch (dbErr) {
       console.warn('[Contact API] Error de conexión con Supabase para rate limiting:', dbErr);
+      if (isProd) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'No fue posible procesar el control de seguridad. Escríbenos directo a contacto@carmenibanez.cl.',
+          },
+          { status: 503 }
+        );
+      }
     }
 
     // 8. Solicitud autorizada con éxito: No se guarda el mensaje ni se envía desde el servidor

@@ -1,3 +1,4 @@
+export * from './url';
 export * from './book.schema';
 export * from './author.schema';
 export * from './news.schema';

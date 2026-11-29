@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/zona-editorial-privada-ci'],
+      disallow: ['/api/'],
     },
     sitemap: 'https://carmenibanez.cl/sitemap.xml',
   };

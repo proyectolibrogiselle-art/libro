@@ -7,12 +7,19 @@ import { Book } from '@/types/book';
 import { Author, EventItem, GalleryItem, News } from '@/types/entities';
 import PublicationsCarousel from '@/components/PublicationsCarousel';
 import GalleryMarquee from '@/components/GalleryMarquee';
+import NewsSection from '@/components/NewsSection';
+import BrandMonogram from '@/components/BrandMonogram';
+import EditorialReveal from '@/components/EditorialReveal';
+import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
+import ParallaxFrame from '@/components/ParallaxFrame';
+import AuthorPoetics from '@/components/AuthorPoetics';
+import QrShareModal from '@/components/QrShareModal';
+import { getBookPurchaseInfo } from '@/lib/purchase';
+import { isSafeHttpUrl } from '@/schemas/url';
 import {
-  CalendarIcon,
   PinIcon,
   ArrowRightIcon,
-  BookIcon,
-  QuillIcon
+  ShoppingBagIcon,
 } from '@/components/Icons';
 
 // Revalidación periódica (ISR)
@@ -55,64 +62,60 @@ export default async function HomePage() {
     console.warn('Conexión con Supabase (galería) en curso, usando fallback:', err);
   }
 
-  // Obra emblemática oficial con imagen real y sinopsis aprobada
   const displayBooks: Book[] = books.length > 0 ? books : [
     {
       id: 'd9b1c720-3b6a-4f51-8b22-e7df12908f91',
       title: 'Giselle',
       slug: 'giselle',
+      subtitle:
+        'Tres mujeres, tres maneras de enfrentar la vida y una sociedad que las juzga desde sus propios códigos morales.',
+      hero_quote:
+        '¿Puede una mujer ser libre cuando su libertad depende del poder que ejerce sobre otros?',
       synopsis:
-        'Hay mujeres que nacen dispuestas a aceptar el mundo que les tocó vivir. Giselle no es una de ellas. En una época marcada por las apariencias, las convenciones familiares y aquello que se esperaba de una mujer, Giselle intenta construir su vida bajo sus propias reglas. Amores, decisiones, deseos, pérdidas y contradicciones irán trazando un camino en el que cada elección tendrá consecuencias.',
+        'Giselle es una mujer de carácter fuerte que ha aprendido a utilizar su belleza para alcanzar la solvencia económica y el reconocimiento social. Goza del poder que ejerce sobre los hombres y se vale de artimañas para conseguir sus objetivos.\n\nDesea y abraza la libertad de vivir su sexualidad y tomar sus propias decisiones, pero, paradójicamente, las mentiras que sostienen su vida terminan condicionando esa misma libertad.',
       status: 'published',
-      cover_url: '/images/giselle-2.jpg',
+      cover_url: '/images/giselle-oficial.jpg',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
   ];
 
-  // Fallbacks editoriales para Eventos si aún no hay registros creados en Supabase
   const displayEvents: EventItem[] = eventsList.length > 0 ? eventsList : [
     {
-      id: 'evento-1',
-      title: 'Presentación Oficial de Giselle',
-      description: 'Lanzamiento editorial íntimo y conversatorio sobre la libertad femenina y las decisiones de vida.',
-      event_date: '2026-10-18T19:00:00Z',
-      location: 'Salón de Honor, Centro Cultural Gabriela Mistral (GAM), Santiago',
+      id: 'evento-lanzamiento-2026',
+      title: 'Lanzamiento oficial de la novela «Giselle»',
+      description:
+        'Presentación oficial de la primera novela de Carmen Ibáñez. Horario: 19:00 a 22:00 horas · Capacidad: 50 personas · Modalidad: evento privado con invitación. Valor del libro: $19.990 CLP.',
+      event_date: '2026-12-07T19:00:00-03:00',
+      location: 'Auditorio Torre 2, nivel -1 · Av. Apoquindo 4800, Las Condes, Santiago',
       registration_url: '#contacto',
-      image_url: '/images/giselle-portada.png',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'evento-2',
-      title: 'Firma de Ejemplares y Diálogo con Lectoras',
-      description: 'Espacio de dedicatorias personales y lectura comentada de los primeros capítulos de la novela.',
-      event_date: '2026-11-05T18:30:00Z',
-      location: 'Librería Metáfora, Providencia, Santiago',
-      registration_url: '#contacto',
-      image_url: '/images/giselle-2.jpg',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'evento-3',
-      title: 'Feria Internacional del Libro de Santiago (FILSA)',
-      description: 'Mesa redonda: "El universo femenino en la narrativa contemporánea chilena".',
-      event_date: '2026-11-22T17:00:00Z',
-      location: 'Estación Mapocho, Santiago',
-      registration_url: '#contacto',
-      image_url: null,
+      image_url: '/images/autora-agenda-hd.jpg',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
   ];
 
-  // Fallbacks de alta estética para Galería Visual si aún no hay registros en Supabase
+  const fallbackNews: News[] = [
+    {
+      id: 'news-lanzamiento-dic',
+      title: 'Giselle: presentación de mi primera novela este 7 de diciembre',
+      slug: 'presentacion-giselle-7-diciembre',
+      content:
+        'El próximo 7 de diciembre, de 19:00 a 22:00 horas, presentaré Giselle, mi primera novela psicológica en el Auditorio Torre 2 (Av. Apoquindo 4800, Las Condes). Durante la jornada podrán adquirir su ejemplar ($19.990) y llevarlo dedicado.',
+      image_url: null,
+      published_at: '2026-11-26T12:00:00Z',
+      created_at: '2026-11-26T12:00:00Z',
+      updated_at: '2026-11-26T12:00:00Z',
+    },
+  ];
+
+  const displayNews: News[] = newsList.length > 0 ? newsList : fallbackNews;
+
   const displayGallery: GalleryItem[] = galleryList.length > 0 ? galleryList : [
     {
       id: 'gal-1',
-      title: 'Retrato de Autor: Mirada Literaria',
-      description: 'Sesión oficial en tonalidad platino para la presentación de la obra.',
+      title: 'Carmen Ibáñez — Retrato oficial',
+      description: 'Sesión editorial de presentación de la autora.',
       image_url: '/images/giselle-portada.png',
       category: 'Inspiración',
       created_at: new Date().toISOString(),
@@ -120,1213 +123,917 @@ export default async function HomePage() {
     },
     {
       id: 'gal-2',
-      title: 'La Esencia de Giselle',
-      description: 'Composición tipográfica y portada original de la novela.',
-      image_url: '/images/giselle-2.jpg',
-      category: 'Inspiración',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'gal-3',
-      title: 'Atmósferas y Escenarios de Época',
-      description: 'Luces nocturnas, arquitectura clásica y claroscuros que inspiraron el mundo de Giselle.',
-      image_url: '/images/giselle-portada.png',
+      title: 'Edición oficial «Giselle»',
+      description: 'Portada de la obra debut de Carmen Ibáñez.',
+      image_url: '/images/giselle-oficial.jpg',
       category: 'Eventos',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
   ];
 
-  const authorPhoto = author?.profile_image_url || '/images/giselle-portada.png';
+  // Retrato B/N editado para Hero; fotografía de estudio limpia del lanzamiento en Agenda
+  const heroArtPortrait = '/images/hero-carmen-bw.jpg';
+  const launchPortrait = '/images/autora-agenda-hd.jpg';
+  const authorName = (author?.name || 'Carmen Ibáñez').trim();
+  const nameParts = authorName.split(/\s+/);
+  const authorFirst = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : authorName;
+  const authorLast = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+  const purchase = getBookPurchaseInfo('Giselle');
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-      }}
-    >
-      {/* 1. NAVEGACIÓN PRINCIPAL: AZUL PETRÓLEO / PLATINO */}
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {/* 1. NAVEGACIÓN PRINCIPAL */}
       <HeaderNav />
 
-      {/* 2. HERO EDITORIAL: TEXTO A LA IZQUIERDA + FOTOGRAFÍA A LA DERECHA */}
+      {/* 2. HERO ARQUITECTÓNICO ASIMÉTRICO + ATMÓSFERA EN CANVAS */}
       <section
         id="inicio"
-        style={{
-          padding: '0 24px',
-          maxWidth: '1240px',
-          margin: '0 auto',
-          width: '100%',
-        }}
+        data-cinema-section="true"
+        data-cinema-hero="true"
+        className="editorial-band-dark"
+        style={{ padding: '0 28px', width: '100%', position: 'relative', overflow: 'hidden' }}
       >
-        <div className="hero-editorial-container">
-          {/* Columna Izquierda: Identidad y Proclama Literaria */}
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            {/* Badge Cobre Discreto */}
-            <div style={{ marginBottom: '22px' }}>
-              <span className="petrol-badge-copper">
-                Autora chilena · Narrativa contemporánea
-              </span>
-            </div>
+        <NoirAtmosphereCanvas intensity="subtle" />
+        <div style={{ maxWidth: '1220px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
+          <div className="hero-editorial-container">
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '22px' }}>
+                <span style={{ display: 'inline-block', width: '28px', height: '1px', backgroundColor: 'var(--accent-platinum)' }} />
+                <span className="folio-kicker" style={{ color: 'var(--accent-platinum)' }}>
+                  Autora chilena · Narrativa psicológica
+                </span>
+              </div>
 
-            {/* Nombre Monumental */}
-            <h1
-              className="cinzel-decorative"
-              style={{
-                fontSize: 'clamp(2.8rem, 5.2vw, 4.4rem)',
-                fontWeight: 700,
-                lineHeight: 1.1,
-                letterSpacing: '0.04em',
-                marginBottom: '16px',
-                color: 'var(--text-primary)',
-              }}
-            >
-              {author?.name || 'Carmen Ibáñez'}
-            </h1>
+              <h1
+                className="serif-delicate"
+                style={{
+                  fontSize: 'clamp(3.3rem, 6.2vw, 5.4rem)',
+                  fontWeight: 500,
+                  lineHeight: 0.98,
+                  marginBottom: '18px',
+                  color: '#F7F3EA',
+                }}
+              >
+                {authorFirst}{' '}
+                {authorLast && <em style={{ fontStyle: 'italic', color: '#E2C694' }}>{authorLast}</em>}
+              </h1>
 
-            {/* Lema Poético */}
-            <p
-              className="serif-delicate"
-              style={{
-                fontSize: 'clamp(1.4rem, 2.4vw, 2.05rem)',
-                fontStyle: 'italic',
-                color: 'var(--text-primary)',
-                lineHeight: 1.4,
-                marginBottom: '26px',
-                fontWeight: 500,
-              }}
-            >
-              &ldquo;Historias que también viven en nosotras&rdquo;
-            </p>
-
-            {/* Filete Platino Sutil */}
-            <div
-              style={{
-                width: '80px',
-                height: '1.5px',
-                backgroundColor: 'var(--border-platinum-strong)',
-                marginBottom: '26px',
-              }}
-            />
-
-            {/* Párrafo Introductorio */}
-            <p
-              className="montserrat-body"
-              style={{
-                fontSize: '1.02rem',
-                lineHeight: 1.9,
-                color: 'var(--text-secondary)',
-                maxWidth: '560px',
-                marginBottom: '38px',
-              }}
-            >
-              Una exploración literaria íntima de los vínculos, las emociones ocultas y aquellas elecciones capaces de transformar el destino de las personas.
-            </p>
-
-            {/* Botones de Acción */}
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '16px',
-                alignItems: 'center',
-                marginBottom: '44px',
-              }}
-            >
-              <Link href="/giselle" className="btn-copper">
-                <span>Ingresar a la obra Giselle</span>
-                <ArrowRightIcon size={16} />
-              </Link>
-              <a href="#la-autora" className="btn-platinum-outline">
-                <span>Conocer su trayectoria</span>
-              </a>
-            </div>
-
-            {/* Cita en Bloque con Borde Platino */}
-            <div
-              style={{
-                borderLeft: '2px solid var(--accent-copper)',
-                paddingLeft: '20px',
-                maxWidth: '540px',
-              }}
-            >
               <p
                 className="serif-delicate"
                 style={{
-                  fontSize: '1.08rem',
+                  fontSize: 'clamp(1.4rem, 2.2vw, 1.95rem)',
                   fontStyle: 'italic',
-                  color: 'var(--text-primary)',
-                  lineHeight: 1.65,
-                  margin: 0,
+                  color: 'var(--accent-platinum-bright)',
+                  lineHeight: 1.35,
+                  marginBottom: '22px',
+                  fontWeight: 400,
                 }}
               >
-                &ldquo;Escribe desde la observación de las emociones y de aquello que muchas veces permanece oculto detrás de las apariencias.&rdquo;
+                &ldquo;Escribo sobre vidas reales.&rdquo;
               </p>
-            </div>
-          </div>
 
-          {/* Columna Derecha: Fotografía Protagonista con Marco Fino Platino */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div className="hero-portrait-frame-petrol">
-              {/* Esquinas Platino */}
-              <span className="petrol-corner-mark petrol-corner-tl" />
-              <span className="petrol-corner-mark petrol-corner-tr" />
-              <span className="petrol-corner-mark petrol-corner-bl" />
-              <span className="petrol-corner-mark petrol-corner-br" />
+              <p
+                className="montserrat-body"
+                style={{
+                  fontSize: '1.02rem',
+                  lineHeight: 1.82,
+                  color: 'var(--text-secondary)',
+                  maxWidth: '48ch',
+                  marginBottom: '34px',
+                }}
+              >
+                Con mis novelas transitarán por un túnel de emociones. No escribo novelas rosas y no esperen finales perfectos.
+              </p>
 
-              <div className="hero-portrait-inner-petrol">
-                <img
-                  src={authorPhoto}
-                  alt={`${author?.name || 'Carmen Ibáñez'} — Retrato oficial de la autora`}
-                  className="hero-portrait-img-petrol"
-                />
+              {/* Acciones alineadas en horizontal con imán sutil */}
+              <div className="cta-row-inline" style={{ marginBottom: '44px' }}>
+                <a
+                  href={purchase.href}
+                  target={purchase.isExternalLink ? '_blank' : undefined}
+                  rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
+                  className="btn-copper"
+                  data-magnetic="true"
+                  data-cursor="RESERVAR"
+                >
+                  <ShoppingBagIcon size={16} />
+                  <span>Reservar «Giselle» · {purchase.price}</span>
+                </a>
+                <Link href="/giselle" className="btn-platinum-outline" data-cursor="EXPLORAR">
+                  <span>Explorar la novela</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
               </div>
 
-              {/* Pie de Foto Editorial Platino */}
+              {/* Pie arquitectónico de metadatos */}
               <div
                 style={{
-                  padding: '16px 12px 6px',
                   display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderTop: '1px solid var(--border-platinum)',
-                  marginTop: '10px',
+                  flexWrap: 'wrap',
+                  gap: '16px 36px',
+                  paddingTop: '20px',
+                  borderTop: '1px solid var(--rule-dark)',
                 }}
               >
-                <span
-                  className="cinzel-heading"
-                  style={{
-                    fontSize: '0.82rem',
-                    letterSpacing: '0.08em',
-                    color: 'var(--text-primary)',
-                    fontWeight: 600,
-                  }}
-                >
-                  Carmen Ibáñez
-                </span>
-                <span
-                  className="montserrat-body"
-                  style={{
-                    fontSize: '0.72rem',
-                    color: 'var(--accent-copper)',
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                    fontWeight: 600,
-                  }}
-                >
-                  Retrato Oficial
-                </span>
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
+                    Lanzamiento
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.88rem', color: '#F7F3EA' }}>
+                    07 Dic 2026
+                  </span>
+                </div>
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
+                    Lugar
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.88rem', color: '#F7F3EA' }}>
+                    Santiago, Chile
+                  </span>
+                </div>
+                <div>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
+                    Obra debut
+                  </span>
+                  <span className="montserrat-body" style={{ fontSize: '0.88rem', color: '#F7F3EA' }}>
+                    Giselle (Primera edición)
+                  </span>
+                </div>
               </div>
+            </div>
+
+            {/* Fotografía artística B/N con parallax GSAP y marginalia vertical */}
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px' }}>
+              <div className="portrait-editorial-wrap" data-cursor="CARMEN">
+                <ParallaxFrame speed={5} className="portrait-editorial-frame">
+                  <img
+                    src={heroArtPortrait}
+                    alt={`${author?.name || 'Carmen Ibáñez'} — Retrato editorial en blanco y negro`}
+                    className="portrait-editorial-img cinema-ken-burns"
+                  />
+                </ParallaxFrame>
+              </div>
+              <span className="editorial-vertical-tag" aria-hidden="true">
+                MONOGRAFÍA · VOL. I · CHILE 2026
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. SECCIÓN: LA AUTORA (AZUL SECUNDARIO + SUPERFICIES PLATINO) */}
-      <section
-        id="la-autora"
-        style={{
-          padding: '110px 24px',
-          borderTop: '1px solid var(--border-platinum)',
-          borderBottom: '1px solid var(--border-platinum)',
-          backgroundColor: 'var(--petrol-secondary)',
-        }}
-      >
+      {/* 3. 01 / LA AUTORA — GRILLA SUIZA SOBRE PAPEL ALGODÓN */}
+      <section id="la-autora" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header">
+            <span className="folio-header-index">01 / Semblanza literaria</span>
+            <span className="folio-header-meta">Identidad y oficio de escribir</span>
+          </div>
+
+          <EditorialReveal>
+            <div className="editorial-author-spread">
+            <div>
+              <h2
+                data-type-reveal="true"
+                className="serif-delicate"
+                style={{
+                  fontSize: 'clamp(2.5rem, 4.2vw, 3.6rem)',
+                  fontWeight: 500,
+                  lineHeight: 1.06,
+                  color: '#171513',
+                  marginBottom: '12px',
+                }}
+              >
+                Sobre <em style={{ fontStyle: 'italic', color: '#8C652E' }}>Carmen Ibáñez</em>
+              </h2>
+              <p
+                className="montserrat-body"
+                style={{
+                  fontSize: '0.96rem',
+                  color: '#7F756A',
+                  marginBottom: '32px',
+                  maxWidth: '42ch',
+                  lineHeight: 1.7,
+                }}
+              >
+                Carmen Ibáñez es más que mi seudónimo. Es una identidad, un proyecto literario y una apuesta por la independencia creativa.
+              </p>
+
+              <AuthorPoetics />
+            </div>
+
+            <div className="editorial-author-prose">
+              <p
+                className="montserrat-body editorial-dropcap"
+                style={{
+                  fontSize: '1.03rem',
+                  lineHeight: 1.9,
+                  color: '#1E1B18',
+                  maxWidth: '62ch',
+                  marginBottom: '28px',
+                  whiteSpace: 'pre-line',
+                }}
+              >
+                {author?.bio_long ||
+                  'Carmen Ibáñez es una parte de mí, una parte muy importante de mi identidad. Escogí mi segundo nombre y mi segundo apellido porque tanto mi infancia como mi vida han estado profundamente ligadas a mi familia materna. Y precisamente mi primera novela, «Giselle», forma parte de esa historia familiar.\n\nEl arte ha sido parte de mi vida desde que tengo uso de razón. Durante gran parte de mi educación secundaria participé en el taller de teatro, donde, además de actuar, colaboraba en la creación de los libretos. Más adelante estudié teatro y allí pude experimentar, crear y dejar volar mi imaginación.\n\nFinalmente, decidí realizar cursos de literatura para adquirir herramientas que me permitieran desarrollar de manera más profesional el oficio de escribir.\n\nEscribir es una forma de expresar y dar forma a mis ideas. No es fácil hacerlo, porque, de cierta manera, entregas al lector una parte muy personal de ti.\n\nMe interesa explorar la psicología de mis personajes, especialmente la de las mujeres. Primero, porque es un mundo al que pertenezco y, segundo, porque en él se encierran tantas preguntas cuyas respuestas muchas veces debemos medir para poder encajar en la sociedad.\n\nConstruyo mis personajes femeninos explorando los distintos escenarios que conforman su mundo, desde mis conocimientos y mis propias experiencias. Y, sobre todo, escribo con una prosa sencilla y libre.\n\nEscribo sobre vidas reales.\n\nLo que busco es que mis lectoras disfruten, gocen y sufran cada página. Con mis novelas transitarán por un túnel de emociones. No escribo novelas rosas y no esperen finales perfectos.\n\nSolo espero que cada una de ellas rescate aquello que le pertenezca dentro del mundo que les presento.'}
+              </p>
+
+              <div
+                style={{
+                  width: '48px',
+                  height: '1px',
+                  backgroundColor: '#8C652E',
+                  marginBottom: '20px',
+                }}
+              />
+
+              <p
+                className="serif-delicate"
+                style={{
+                  fontSize: '1.42rem',
+                  fontStyle: 'italic',
+                  lineHeight: 1.5,
+                  color: '#6E4E21',
+                  maxWidth: '48ch',
+                  margin: 0,
+                }}
+              >
+                {author?.bio_short || 'Escritora y fundadora del sello literario Carmen Ibáñez.'}
+              </p>
+            </div>
+          </div>
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* 4. MANIFIESTO CONTEMPLATIVO CON LOGO TRANSPARENTE REAL */}
+      <section id="manifiesto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '64px 28px', width: '100%' }}>
         <div
           style={{
-            maxWidth: '1080px',
+            maxWidth: '880px',
             margin: '0 auto',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
           }}
         >
-          <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-            <span
-              className="petrol-badge-platinum"
-              style={{ marginBottom: '14px' }}
-            >
-              Semblanza literaria
-            </span>
-            <h2
-              className="serif-delicate"
-              style={{
-                fontSize: 'clamp(2.4rem, 4vw, 3.2rem)',
-                fontWeight: 600,
-                lineHeight: 1.2,
-                color: 'var(--text-primary)',
-                marginBottom: '12px',
-              }}
-            >
-              Sobre Carmen Ibáñez
-            </h2>
-            <p
-              className="serif-delicate"
-              style={{
-                fontSize: '1.15rem',
-                fontStyle: 'italic',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              Voz literaria de la narrativa contemporánea chilena
-            </p>
-          </div>
+          <BrandMonogram size={108} variant="raw" />
 
-          {/* Biografía en Tarjeta Petrol Surface */}
-          <div
-            className="petrol-card"
-            style={{
-              padding: '48px 44px',
-              marginBottom: '48px',
-            }}
-          >
-            <p
-              className="montserrat-body"
-              style={{
-                fontSize: '1.02rem',
-                lineHeight: 2.0,
-                color: 'var(--text-primary)',
-                marginBottom: '24px',
-              }}
-            >
-              {author?.bio_long ||
-                'Carmen Ibáñez es una escritora y autora cuya obra se sumerge en las profundidades de la experiencia humana, las complejidades de los lazos afectivos y la búsqueda irrevocable de autonomía femenina. Con una mirada aguda, sensible y sin concesiones, su literatura explora aquellos momentos bisagra en los que una decisión íntima altera para siempre el rumbo de una vida.'}
-            </p>
-            <p
-              className="montserrat-body"
-              style={{
-                fontSize: '1.02rem',
-                lineHeight: 2.0,
-                color: 'var(--text-secondary)',
-                margin: 0,
-              }}
-            >
-              {author?.bio_short ||
-                'A través de su primera novela, Giselle, consolida una propuesta narrativa de atmósferas envolventes, donde las expectativas familiares, los amores silenciosos y los dilemas morales se entrelazan con la fuerza de una prosa elegante y evocadora.'}
-            </p>
-          </div>
-
-          {/* Grilla con los 3 Pilares Temáticos */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '28px',
-            }}
-          >
-            <div
-              className="petrol-card"
-              style={{
-                padding: '32px 28px',
-              }}
-            >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-copper)',
-                  color: '#FAF7F2',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '18px',
-                }}
-              >
-                <QuillIcon size={20} />
-              </div>
-              <h3
-                className="cinzel-heading"
-                style={{
-                  fontSize: '1.08rem',
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                  marginBottom: '10px',
-                }}
-              >
-                Narrativa íntima
-              </h3>
-              <p
-                className="montserrat-body"
-                style={{
-                  fontSize: '0.92rem',
-                  lineHeight: 1.75,
-                  color: 'var(--text-secondary)',
-                  margin: 0,
-                }}
-              >
-                Exploración psicológica de los afectos, los silencios compartidos y las tensiones que habitan los vínculos humanos más cercanos.
-              </p>
-            </div>
-
-            <div
-              className="petrol-card"
-              style={{
-                padding: '32px 28px',
-              }}
-            >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-copper)',
-                  color: '#FAF7F2',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '18px',
-                }}
-              >
-                <BookIcon size={20} />
-              </div>
-              <h3
-                className="cinzel-heading"
-                style={{
-                  fontSize: '1.08rem',
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                  marginBottom: '10px',
-                }}
-              >
-                Ficción y realidad
-              </h3>
-              <p
-                className="montserrat-body"
-                style={{
-                  fontSize: '0.92rem',
-                  lineHeight: 1.75,
-                  color: 'var(--text-secondary)',
-                  margin: 0,
-                }}
-              >
-                Tramas tejidas con el pulso de las vivencias reales, ancladas en épocas de transformación cultural y arquitecturas con memoria.
-              </p>
-            </div>
-
-            <div
-              className="petrol-card"
-              style={{
-                padding: '32px 28px',
-              }}
-            >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-copper)',
-                  color: '#FAF7F2',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '18px',
-                }}
-              >
-                <span style={{ fontSize: '1.1rem', color: '#FAF7F2' }}>✦</span>
-              </div>
-              <h3
-                className="cinzel-heading"
-                style={{
-                  fontSize: '1.08rem',
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                  marginBottom: '10px',
-                }}
-              >
-                Dilemas humanos
-              </h3>
-              <p
-                className="montserrat-body"
-                style={{
-                  fontSize: '0.92rem',
-                  lineHeight: 1.75,
-                  color: 'var(--text-secondary)',
-                  margin: 0,
-                }}
-              >
-                Elecciones trascendentales donde la libertad, el perdón y el anhelo de autenticidad se enfrentan a los mandatos sociales.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. SECCIÓN: MANIFIESTO EDITORIAL (LÍNEAS PLATINO Y COMPOSICIÓN MINIMALISTA) */}
-      <section
-        id="manifiesto"
-        style={{
-          padding: '130px 24px',
-          maxWidth: '920px',
-          margin: '0 auto',
-          width: '100%',
-          textAlign: 'center',
-        }}
-      >
-        <div
-          style={{
-            padding: '56px 48px',
-            borderTop: '1.5px solid var(--border-platinum-strong)',
-            borderBottom: '1.5px solid var(--border-platinum-strong)',
-            position: 'relative',
-          }}
-        >
-          <span
-            style={{
-              position: 'absolute',
-              top: '-12px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              backgroundColor: 'var(--petrol-deep)',
-              padding: '0 18px',
-              color: 'var(--accent-copper)',
-              fontSize: '1rem',
-            }}
-          >
-            ✦
-          </span>
-
-          <span
-            className="cinzel-heading"
-            style={{
-              fontSize: '0.78rem',
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              color: 'var(--accent-platinum)',
-              display: 'block',
-              marginBottom: '24px',
-              fontWeight: 600,
-            }}
-          >
-            Manifiesto Literario
+          <span className="folio-kicker" style={{ color: '#8C652E', marginTop: '16px', marginBottom: '20px' }}>
+            Manifiesto literario
           </span>
 
           <blockquote
+            data-type-reveal="true"
             className="serif-delicate"
             style={{
-              fontSize: 'clamp(1.6rem, 3.2vw, 2.4rem)',
+              fontSize: 'clamp(1.65rem, 3vw, 2.35rem)',
               fontStyle: 'italic',
-              color: 'var(--text-primary)',
-              lineHeight: 1.5,
-              margin: '0 auto 28px',
-              maxWidth: '720px',
+              color: '#171513',
+              lineHeight: 1.38,
+              margin: '0 auto 24px',
+              maxWidth: '34ch',
+              fontWeight: 400,
             }}
           >
-            &ldquo;Escribir no es inventar vidas ajenas, sino encender una lámpara en los rincones donde todas nos reconocemos.&rdquo;
+            &ldquo;La literatura debe poseer un lenguaje universal que nos permita emocionarnos, encontrarnos, cuestionar y cuestionarnos, nutrirnos y expandir nuestra mente.&rdquo;
           </blockquote>
 
-          <div
-            style={{
-              width: '60px',
-              height: '1px',
-              backgroundColor: 'var(--border-platinum)',
-              margin: '0 auto 20px',
-            }}
-          />
-
           <p
-            className="cinzel-heading"
+            className="montserrat-body"
             style={{
-              fontSize: '0.92rem',
-              color: 'var(--text-secondary)',
-              letterSpacing: '0.06em',
-              margin: 0,
+              fontSize: '0.98rem',
+              lineHeight: 1.85,
+              color: '#4D453D',
+              maxWidth: '58ch',
+              margin: '0 auto 26px',
             }}
           >
+            Creo que, cuando decidimos entrar en este mundo, tenemos el deber de transmitir fielmente al lector aquello que queremos expresar. Escribir, para mí, es una forma de liberación. Es por eso que me permito abordar temáticas incómodas, tabúes y conductas cuestionables. Prefiero presentar la complejidad del ser humano y dejar que el lector emita su propio juicio.
+          </p>
+
+          <p className="folio-kicker" style={{ color: '#7F756A', margin: 0 }}>
             Carmen Ibáñez
           </p>
-
-          <span
-            style={{
-              position: 'absolute',
-              bottom: '-12px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              backgroundColor: 'var(--petrol-deep)',
-              padding: '0 18px',
-              color: 'var(--accent-copper)',
-              fontSize: '1rem',
-            }}
-          >
-            ✦
-          </span>
         </div>
       </section>
 
-      {/* 5. SECCIÓN: PUBLICACIONES (COVER FLOW 3D AZUL PETRÓLEO / PLATINO) */}
-      <section
-        id="publicaciones"
-        style={{
-          padding: '110px 24px',
-          maxWidth: '1240px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <span
-            className="petrol-badge-platinum"
-            style={{ marginBottom: '14px' }}
-          >
-            Catálogo de Obras
-          </span>
+      {/* 5. 02 / PUBLICACIONES (VITRINA OSCURA DE ALTA EDICIÓN) */}
+      <section id="publicaciones" data-cinema-section="true" className="editorial-band-dark" style={{ padding: '68px 28px 60px', width: '100%' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header folio-header-dark">
+            <span className="folio-header-index">02 / Publicaciones</span>
+            <span className="folio-header-meta">Primera edición · 2026</span>
+          </div>
+
+          <EditorialReveal>
+            <PublicationsCarousel books={displayBooks} />
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* 5B. INTERLUDIO CINEMATOGRÁFICO WIDESCREEN (FOTOGRAMA CAPÍTULO VII A SANGRE COMPLETA) */}
+      <section data-cinema-section="true" className="cinema-widescreen-band" aria-label="Adelanto Capítulo VII de Giselle">
+        <img
+          src="/images/atmosfera-espejo-hd.jpg"
+          alt="Atmósfera nocturna de Giselle — Capítulo VII"
+          className="cinema-widescreen-media"
+        />
+        <div className="cinema-widescreen-scrim" aria-hidden="true" />
+        <NoirAtmosphereCanvas intensity="subtle" />
+
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: '1220px', margin: '0 auto', padding: '62px 28px', width: '100%' }}>
+          <EditorialReveal>
+            <div style={{ maxWidth: '640px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '20px' }}>
+                <span style={{ display: 'inline-block', width: '32px', height: '1px', backgroundColor: '#C7A36B' }} />
+                <span className="folio-kicker" style={{ color: '#E2C694' }}>
+                  Escena · Capítulo VII · En aquel bar
+                </span>
+              </div>
+
+              <blockquote
+                className="serif-delicate"
+                style={{
+                  fontSize: 'clamp(1.65rem, 3.1vw, 2.45rem)',
+                  fontStyle: 'italic',
+                  color: '#F7F3EA',
+                  lineHeight: 1.42,
+                  margin: '0 0 30px',
+                }}
+              >
+                &ldquo;Lo que ninguno de los dos imaginó fue que esa misma noche volverían a encontrarse en aquel bar. Ahí, entre el humo de los cigarrillos y las luces tenues. Era una imagen sacada de un cuadro.&rdquo;
+              </blockquote>
+
+              <Link href="/giselle#sinopsis" className="btn-platinum-outline">
+                <span>Entrar al universo nocturno de Giselle</span>
+                <ArrowRightIcon size={15} />
+              </Link>
+            </div>
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* 5C. 03 / EN PROCESO DE ESCRITURA — «ANTONIA» (PRÓXIMA NOVELA) */}
+      <section id="en-proceso" data-cinema-section="true" className="editorial-antonia-band" style={{ padding: '72px 28px', width: '100%' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header folio-header-dark">
+            <span className="folio-header-index">03 / En proceso de escritura</span>
+            <span className="folio-header-meta">Próxima novela · Narrativa psicológica y misterio</span>
+          </div>
+
+          <EditorialReveal>
+            <div className="antonia-atelier-grid">
+              <div>
+                <div style={{ overflow: 'hidden', borderRadius: '4px', border: '1px solid rgba(247, 243, 234, 0.16)', boxShadow: '0 26px 64px rgba(0, 0, 0, 0.55)' }}>
+                  <img
+                    src="/images/antonia-casona.jpg"
+                    alt="Atmósfera de Antonia — Antigua casona bajo tarde lluviosa"
+                    style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover', display: 'block' }}
+                  />
+                </div>
+
+                <div className="antonia-triptych-grid" aria-label="Atmósferas visuales de Antonia">
+                  <figure className="antonia-triptych-card" style={{ margin: 0 }}>
+                    <img
+                      src="/images/antonia-ventana.jpg"
+                      alt="La incertidumbre — Ventanal empañado por la lluvia"
+                      className="antonia-triptych-img"
+                    />
+                    <figcaption className="folio-kicker" style={{ color: '#C8C0B2', fontSize: '0.62rem' }}>
+                      La incertidumbre.
+                    </figcaption>
+                  </figure>
+                  <figure className="antonia-triptych-card" style={{ margin: 0 }}>
+                    <img
+                      src="/images/antonia-piano.jpg"
+                      alt="Los secretos — Salón antiguo con piano en penumbra"
+                      className="antonia-triptych-img"
+                    />
+                    <figcaption className="folio-kicker" style={{ color: '#C8C0B2', fontSize: '0.62rem' }}>
+                      Los secretos.
+                    </figcaption>
+                  </figure>
+                  <figure className="antonia-triptych-card" style={{ margin: 0 }}>
+                    <img
+                      src="/images/antonia-camino.jpg"
+                      alt="Lo desconocido — Camino rural entre bruma y cerros"
+                      className="antonia-triptych-img"
+                    />
+                    <figcaption className="folio-kicker" style={{ color: '#C8C0B2', fontSize: '0.62rem' }}>
+                      Lo desconocido.
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                  <span style={{ display: 'inline-block', width: '28px', height: '1px', backgroundColor: '#C7A36B' }} />
+                  <span className="folio-kicker" style={{ color: '#E2C694' }}>
+                    Próxima novela · Sin fecha anunciada
+                  </span>
+                </div>
+
+                <h2
+                  data-type-reveal="true"
+                  className="serif-delicate"
+                  style={{
+                    fontSize: 'clamp(2.9rem, 5vw, 4.3rem)',
+                    fontWeight: 500,
+                    fontStyle: 'italic',
+                    lineHeight: 0.98,
+                    color: '#F7F3EA',
+                    marginBottom: '10px',
+                  }}
+                >
+                  Antonia
+                </h2>
+
+                <p
+                  className="montserrat-body"
+                  style={{
+                    fontSize: '0.88rem',
+                    color: '#A89F91',
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    marginBottom: '26px',
+                  }}
+                >
+                  Actualmente en proceso de escritura
+                </p>
+
+                <div
+                  className="montserrat-body"
+                  style={{
+                    fontSize: '1rem',
+                    lineHeight: 1.88,
+                    color: '#DDD5C7',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                    maxWidth: '54ch',
+                    marginBottom: '30px',
+                  }}
+                >
+                  <p style={{ margin: 0 }}>
+                    En &laquo;Antonia&raquo; me interesa explorar lo que siente una mujer que, durante su infancia, vivió un hecho terrible que en su vida adulta la sumerge en el miedo y la soledad.
+                  </p>
+                  <p style={{ margin: 0 }}>
+                    Antonia se aleja completamente de Giselle. Es una mujer callada, tímida, introspectiva, llena de miedos y profundamente protectora.
+                  </p>
+                  <p style={{ margin: 0 }}>
+                    A través de ella busco explorar las consecuencias psicológicas de una infancia traumática, el peso de la culpa y la manera en que nuestros recuerdos pueden condicionar nuestra existencia.
+                  </p>
+                  <p style={{ margin: 0 }}>
+                    Una novela psicológica en la que el misterio, la culpa y la memoria se entrelazan.
+                  </p>
+                </div>
+
+                <blockquote
+                  style={{
+                    borderLeft: '1.5px solid #C7A36B',
+                    paddingLeft: '20px',
+                    margin: '0 0 18px',
+                  }}
+                >
+                  <p
+                    className="serif-delicate"
+                    style={{
+                      fontSize: '1.46rem',
+                      fontStyle: 'italic',
+                      color: '#E2C694',
+                      lineHeight: 1.44,
+                      margin: '0 0 8px',
+                    }}
+                  >
+                    &ldquo;La culpa puede condicionar toda nuestra existencia cuando no logramos comprender las circunstancias en las que actuamos.&rdquo;
+                  </p>
+                  <footer className="folio-kicker" style={{ color: '#9E9482' }}>
+                    Carmen Ibáñez
+                  </footer>
+                </blockquote>
+              </div>
+            </div>
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* 6. 04 / NOTICIAS, PRENSA Y REFLEXIONES */}
+      <section id="noticias" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header">
+            <span className="folio-header-index">04 / Prensa y reflexiones</span>
+            <span className="folio-header-meta">Actualidad editorial</span>
+          </div>
+
           <h2
+            data-type-reveal="true"
             className="serif-delicate"
             style={{
-              fontSize: 'clamp(2.4rem, 4vw, 3.2rem)',
-              fontWeight: 600,
-              lineHeight: 1.2,
-              color: 'var(--text-primary)',
-              marginBottom: '14px',
+              fontSize: 'clamp(2.4rem, 4vw, 3.4rem)',
+              fontWeight: 500,
+              lineHeight: 1.1,
+              color: '#171513',
+              marginBottom: '40px',
             }}
           >
-            Publicaciones
+            Noticias y <em style={{ fontStyle: 'italic', color: '#8C652E' }}>artículos</em>
           </h2>
-          <p
-            className="montserrat-body"
-            style={{
-              color: 'var(--text-secondary)',
-              fontSize: '1rem',
-              maxWidth: '580px',
-              margin: '0 auto',
-            }}
-          >
-            Cada novela constituye un universo narrativo independiente alojado en su propio micro-sitio inmersivo.
-          </p>
-        </div>
 
-        {/* Componente Interactivo Cover Flow 3D */}
-        <PublicationsCarousel books={displayBooks} />
+          <EditorialReveal>
+            <NewsSection newsList={displayNews} />
+          </EditorialReveal>
+
+          <EditorialReveal delayMs={90}>
+            <div className="reflexiones-panel">
+              <div>
+                <span className="folio-kicker" style={{ color: '#8C652E', display: 'block', marginBottom: '10px' }}>
+                  10 · Cuaderno abierto
+                </span>
+                <h3
+                  className="serif-delicate"
+                  style={{
+                    fontSize: 'clamp(1.85rem, 3vw, 2.4rem)',
+                    fontWeight: 500,
+                    lineHeight: 1.15,
+                    color: '#171513',
+                    margin: 0,
+                  }}
+                >
+                  Reflexiones <em style={{ fontStyle: 'italic', color: '#8C652E' }}>de autora</em>
+                </h3>
+              </div>
+
+              <div
+                className="montserrat-body"
+                style={{
+                  fontSize: '0.98rem',
+                  color: '#3A332C',
+                  lineHeight: 1.85,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '14px',
+                }}
+              >
+                <p style={{ margin: 0 }}>
+                  A través de mis vivencias y de los años de experiencia, he aprendido a cuestionar aquello que como sociedad hemos normalizado.
+                </p>
+                <p style={{ margin: 0 }}>
+                  En este espacio busco compartir mi manera de interpretar el mundo y cómo esa mirada ha ido cambiando con el paso de los años.
+                </p>
+                <p style={{ margin: 0 }}>
+                  No pretendo imponer mi pensamiento, sino compartir mis reflexiones y abrir un espacio que nos permita cuestionar nuestras propias convicciones.
+                </p>
+                <span className="folio-kicker" style={{ color: '#7F756A', marginTop: '4px' }}>
+                  Carmen Ibáñez
+                </span>
+              </div>
+            </div>
+          </EditorialReveal>
+        </div>
       </section>
 
-      {/* 6. SECCIÓN: NOTICIAS Y PRENSA */}
-      <section
-        id="noticias"
-        style={{
-          padding: '110px 24px',
-          borderTop: '1px solid var(--border-platinum)',
-          borderBottom: '1px solid var(--border-platinum)',
-          backgroundColor: 'var(--petrol-secondary)',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1240px',
-            margin: '0 auto',
-          }}
-        >
-          <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-            <span
-              className="petrol-badge-platinum"
-              style={{ marginBottom: '14px' }}
-            >
-              Actualidad editorial
-            </span>
-            <h2
-              className="serif-delicate"
-              style={{
-                fontSize: 'clamp(2.4rem, 4vw, 3.2rem)',
-                fontWeight: 600,
-                lineHeight: 1.2,
-                color: 'var(--text-primary)',
-              }}
-            >
-              Noticias y Prensa
-            </h2>
+      {/* 7. 05 / EVENTOS Y FIRMAS — AGENDA ARQUITECTÓNICA */}
+      <section id="eventos" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header">
+            <span className="folio-header-index">05 / Agenda</span>
+            <span className="folio-header-meta">Presentaciones presenciales</span>
           </div>
 
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '32px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '20px',
+              marginBottom: '44px',
             }}
           >
-            {newsList.length > 0 ? (
-              newsList.map((item) => (
-                <article
-                  key={item.id}
-                  className="petrol-card"
-                  style={{
-                    padding: '36px 30px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '0.74rem',
-                        color: 'var(--accent-copper)',
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        marginBottom: '14px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <CalendarIcon size={14} />
-                      {new Date(item.published_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })}
-                    </span>
-                    <h3
-                      className="serif-delicate"
-                      style={{
-                        fontSize: '1.45rem',
-                        fontWeight: 600,
-                        marginBottom: '14px',
-                        color: 'var(--text-primary)',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {item.title}
-                    </h3>
-                    <p
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.92rem',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.75,
-                      }}
-                    >
-                      {item.content.slice(0, 160) + '...'}
-                    </p>
-                  </div>
-                  <div style={{ marginTop: '24px' }}>
-                    <Link
-                      href="/giselle"
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.86rem',
-                        fontWeight: 600,
-                        color: 'var(--accent-copper)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <span>Leer artículo</span>
-                      <ArrowRightIcon size={14} />
-                    </Link>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <>
-                <article
-                  className="petrol-card"
-                  style={{
-                    padding: '36px 30px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '0.74rem',
-                        color: 'var(--accent-copper)',
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        marginBottom: '14px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <CalendarIcon size={14} />
-                      24 de Septiembre, 2026
-                    </span>
-                    <h3
-                      className="serif-delicate"
-                      style={{
-                        fontSize: '1.45rem',
-                        fontWeight: 600,
-                        marginBottom: '14px',
-                        color: 'var(--text-primary)',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      Entrevista exclusiva: El nacimiento del universo de Giselle
-                    </h3>
-                    <p
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.92rem',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.75,
-                      }}
-                    >
-                      Carmen Ibáñez reflexiona sobre la génesis de su novela, las complejidades de ambientar una historia de época y la rebeldía de sus personajes.
-                    </p>
-                  </div>
-                  <div style={{ marginTop: '24px' }}>
-                    <Link
-                      href="/giselle"
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.86rem',
-                        fontWeight: 600,
-                        color: 'var(--accent-copper)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <span>Leer artículo</span>
-                      <ArrowRightIcon size={14} />
-                    </Link>
-                  </div>
-                </article>
-
-                <article
-                  className="petrol-card"
-                  style={{
-                    padding: '36px 30px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '0.74rem',
-                        color: 'var(--accent-copper)',
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        marginBottom: '14px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <CalendarIcon size={14} />
-                      15 de Septiembre, 2026
-                    </span>
-                    <h3
-                      className="serif-delicate"
-                      style={{
-                        fontSize: '1.45rem',
-                        fontWeight: 600,
-                        marginBottom: '14px',
-                        color: 'var(--text-primary)',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      Crítica literaria: La vigencia del deseo de libertad femenina
-                    </h3>
-                    <p
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.92rem',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.75,
-                      }}
-                    >
-                      Un análisis detallado de los hilos temáticos que tejen la trama de Giselle y su diálogo con los desafíos afectivos contemporáneos.
-                    </p>
-                  </div>
-                  <div style={{ marginTop: '24px' }}>
-                    <Link
-                      href="/giselle"
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.86rem',
-                        fontWeight: 600,
-                        color: 'var(--accent-copper)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <span>Leer artículo</span>
-                      <ArrowRightIcon size={14} />
-                    </Link>
-                  </div>
-                </article>
-
-                <article
-                  className="petrol-card"
-                  style={{
-                    padding: '36px 30px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '0.74rem',
-                        color: 'var(--accent-copper)',
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        marginBottom: '14px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <CalendarIcon size={14} />
-                      02 de Septiembre, 2026
-                    </span>
-                    <h3
-                      className="serif-delicate"
-                      style={{
-                        fontSize: '1.45rem',
-                        fontWeight: 600,
-                        marginBottom: '14px',
-                        color: 'var(--text-primary)',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      Edición especial de colección en preparación
-                    </h3>
-                    <p
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.92rem',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.75,
-                      }}
-                    >
-                      Detalles de la primera tirada encuadernada con tipografías históricas y papel libre de ácido para coleccionistas y amantes de la narrativa.
-                    </p>
-                  </div>
-                  <div style={{ marginTop: '24px' }}>
-                    <Link
-                      href="/giselle"
-                      className="montserrat-body"
-                      style={{
-                        fontSize: '0.86rem',
-                        fontWeight: 600,
-                        color: 'var(--accent-copper)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <span>Leer artículo</span>
-                      <ArrowRightIcon size={14} />
-                    </Link>
-                  </div>
-                </article>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. SECCIÓN: EVENTOS Y FIRMAS */}
-      <section
-        id="eventos"
-        style={{
-          padding: '110px 24px',
-          maxWidth: '1240px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-          <span
-            className="petrol-badge-platinum"
-            style={{ marginBottom: '14px' }}
-          >
-            Agenda literaria
-          </span>
-          <h2
-            className="serif-delicate"
-            style={{
-              fontSize: 'clamp(2.4rem, 4vw, 3.2rem)',
-              fontWeight: 600,
-              lineHeight: 1.2,
-              color: 'var(--text-primary)',
-              marginBottom: '14px',
-            }}
-          >
-            Eventos y Firmas
-          </h2>
-          <p
-            className="montserrat-body"
-            style={{
-              color: 'var(--text-secondary)',
-              fontSize: '1rem',
-              maxWidth: '560px',
-              margin: '0 auto',
-            }}
-          >
-            Encuentros presenciales, firmas de ejemplares y presentaciones en librerías y festivales literarios.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: '32px',
-          }}
-        >
-          {displayEvents.map((ev) => {
-            const formattedDate = new Date(ev.event_date).toLocaleDateString('es-ES', {
-              weekday: 'long',
-              day: '2-digit',
-              month: 'long',
-              year: 'numeric',
-            });
-
-            return (
-              <article
-                key={ev.id}
-                className="petrol-card"
-                style={{
-                  borderRadius: '16px',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                }}
-              >
-                {/* Imagen del evento */}
-                {ev.image_url && (
-                  <div
-                    style={{
-                      height: '210px',
-                      overflow: 'hidden',
-                      backgroundColor: 'var(--petrol-secondary)',
-                      position: 'relative',
-                    }}
-                  >
-                    <img
-                      src={ev.image_url}
-                      alt={`Afiche o fotografía de ${ev.title}`}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        filter: 'contrast(105%)',
-                        transition: 'transform 0.4s ease',
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '14px',
-                        left: '14px',
-                        backgroundColor: 'var(--accent-copper)',
-                        color: '#FAF7F2',
-                        padding: '4px 14px',
-                        borderRadius: '9999px',
-                        fontSize: '0.7rem',
-                        letterSpacing: '0.04em',
-                        fontWeight: 600,
-                        border: '1px solid rgba(184, 176, 156, 0.4)',
-                      }}
-                    >
-                      Evento presencial
-                    </div>
-                  </div>
-                )}
-
-                <div style={{ padding: '32px 28px', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                  <span
-                    className="montserrat-body"
-                    style={{
-                      fontSize: '0.78rem',
-                      color: 'var(--accent-copper)',
-                      textTransform: 'capitalize',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      marginBottom: '10px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <CalendarIcon size={14} />
-                    {formattedDate}
-                  </span>
-
-                  <h3
-                    className="serif-delicate"
-                    style={{
-                      fontSize: '1.4rem',
-                      fontWeight: 600,
-                      color: 'var(--text-primary)',
-                      lineHeight: 1.3,
-                      marginBottom: '10px',
-                    }}
-                  >
-                    {ev.title}
-                  </h3>
-
-                  <p
-                    className="montserrat-body"
-                    style={{
-                      fontSize: '0.84rem',
-                      color: 'var(--text-secondary)',
-                      marginBottom: '14px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontWeight: 500,
-                    }}
-                  >
-                    <PinIcon size={14} style={{ color: 'var(--accent-copper)' }} />
-                    {ev.location}
-                  </p>
-
-                  <p
-                    className="montserrat-body"
-                    style={{
-                      fontSize: '0.92rem',
-                      color: 'var(--text-secondary)',
-                      lineHeight: 1.7,
-                      flexGrow: 1,
-                    }}
-                  >
-                    {ev.description}
-                  </p>
-
-                  <div style={{ marginTop: '24px' }}>
-                    <a
-                      href={ev.registration_url || '#contacto'}
-                      className="btn-copper-outline"
-                      style={{
-                        width: '100%',
-                        textAlign: 'center',
-                        fontSize: '0.88rem',
-                        padding: '11px 20px',
-                      }}
-                    >
-                      <span>Confirmar asistencia</span>
-                      <ArrowRightIcon size={15} />
-                    </a>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 8. SECCIÓN: GALERÍA VISUAL */}
-      <section
-        id="galeria"
-        style={{
-          padding: '110px 24px',
-          borderTop: '1px solid var(--border-platinum)',
-          borderBottom: '1px solid var(--border-platinum)',
-          backgroundColor: 'var(--petrol-secondary)',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1240px',
-            margin: '0 auto',
-          }}
-        >
-          <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-            <span
-              className="petrol-badge-platinum"
-              style={{ marginBottom: '14px' }}
-            >
-              Atmósferas y memoria
-            </span>
             <h2
-              className="cinzel-heading"
+              data-type-reveal="true"
+              className="serif-delicate"
               style={{
-                fontSize: 'clamp(2.4rem, 4vw, 3.2rem)',
-                fontWeight: 600,
-                lineHeight: 1.2,
-                color: 'var(--text-primary)',
-                marginBottom: '14px',
+                fontSize: 'clamp(2.4rem, 4vw, 3.4rem)',
+                fontWeight: 500,
+                lineHeight: 1.08,
+                color: '#171513',
               }}
             >
-              Galería
+              Eventos y <em style={{ fontStyle: 'italic', color: '#8C652E' }}>firmas</em>
             </h2>
-            <p
-              className="montserrat-body"
-              style={{
-                color: 'var(--text-secondary)',
-                fontSize: '1rem',
-                maxWidth: '560px',
-                margin: '0 auto',
-              }}
-            >
-              Una ventana al universo estético, inspiraciones y registros fotográficos de la obra de Carmen Ibáñez.
+            <p className="montserrat-body" style={{ color: '#4D453D', fontSize: '0.96rem', maxWidth: '42ch', margin: 0 }}>
+              Lanzamiento oficial, encuentros con lectoras y firma de ejemplares dedicados.
             </p>
           </div>
 
-          {/* Cinta continua interactiva con modal Lightbox */}
-          <GalleryMarquee items={displayGallery} />
+          <div>
+            {displayEvents.map((ev) => {
+              const eventDateObj = new Date(ev.event_date);
+              const dayNum = eventDateObj.toLocaleDateString('es-ES', { day: '2-digit' });
+              const monthYear = eventDateObj.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }).toUpperCase();
+              const weekday = eventDateObj.toLocaleDateString('es-ES', { weekday: 'long' });
+
+              return (
+                <article key={ev.id} className="editorial-agenda-row">
+                  <div>
+                    <span
+                      className="serif-delicate"
+                      style={{
+                        display: 'block',
+                        fontSize: '3.2rem',
+                        lineHeight: 0.9,
+                        color: '#8C652E',
+                        fontWeight: 500,
+                        marginBottom: '6px',
+                      }}
+                    >
+                      {dayNum}
+                    </span>
+                    <span className="folio-kicker" style={{ display: 'block', color: '#171513' }}>
+                      {monthYear}
+                    </span>
+                    <span
+                      className="montserrat-body"
+                      style={{ display: 'block', fontSize: '0.82rem', color: '#7F756A', textTransform: 'capitalize' }}
+                    >
+                      {weekday}
+                    </span>
+                  </div>
+
+                  {/* Fotografía documental de lanzamiento revelada en cortina */}
+                  <EditorialReveal variant="curtain">
+                    <div
+                      style={{
+                        borderRadius: '2px',
+                        overflow: 'hidden',
+                        aspectRatio: '3 / 4',
+                        maxWidth: '200px',
+                        width: '100%',
+                        backgroundColor: '#171513',
+                        border: '1px solid var(--rule-light)',
+                      }}
+                    >
+                      <img
+                        src={ev.image_url && ev.image_url !== '/images/giselle-portada.png' && !ev.image_url.includes('1794242185373') ? ev.image_url : launchPortrait}
+                        alt={`${ev.title} — Carmen Ibáñez`}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
+                      />
+                    </div>
+                  </EditorialReveal>
+
+                  <div>
+                    <h3
+                      className="serif-delicate"
+                      style={{
+                        fontSize: 'clamp(1.55rem, 2.4vw, 1.95rem)',
+                        fontWeight: 500,
+                        color: '#171513',
+                        lineHeight: 1.2,
+                        marginBottom: '8px',
+                      }}
+                    >
+                      {ev.title}
+                    </h3>
+                    <p
+                      className="montserrat-body"
+                      style={{
+                        fontSize: '0.9rem',
+                        color: '#8C652E',
+                        marginBottom: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '7px',
+                        fontWeight: 500,
+                      }}
+                    >
+                      <PinIcon size={14} style={{ flexShrink: 0 }} />
+                      <span>{ev.location}</span>
+                    </p>
+                    <p
+                      className="montserrat-body"
+                      style={{
+                        fontSize: '0.95rem',
+                        color: '#4D453D',
+                        lineHeight: 1.72,
+                        maxWidth: '62ch',
+                        margin: 0,
+                      }}
+                    >
+                      {ev.description}
+                    </p>
+                  </div>
+
+                  <div>
+                    {isSafeHttpUrl(ev.registration_url) ? (
+                      <a
+                        href={ev.registration_url!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-paper-outline"
+                      >
+                        <span>Consultar invitación</span>
+                        <ArrowRightIcon size={14} />
+                      </a>
+                    ) : (
+                      <a href="#contacto" className="btn-paper-outline">
+                        <span>Consultar invitación</span>
+                        <ArrowRightIcon size={14} />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 9. SECCIÓN: CONTACTO Y CORRESPONDENCIA */}
-      <section
-        id="contacto"
-        style={{
-          padding: '110px 24px',
-          maxWidth: '820px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '46px' }}>
-          <span
-            className="petrol-badge-platinum"
-            style={{ marginBottom: '14px' }}
-          >
-            Correspondencia
-          </span>
-          <h2
-            className="serif-delicate"
-            style={{
-              fontSize: 'clamp(2.4rem, 4vw, 3.2rem)',
-              fontWeight: 600,
-              lineHeight: 1.2,
-              color: 'var(--text-primary)',
-              marginBottom: '14px',
-            }}
-          >
-            Contacto
-          </h2>
-          <p
-            className="montserrat-body"
-            style={{
-              color: 'var(--text-secondary)',
-              fontSize: '1rem',
-              maxWidth: '540px',
-              margin: '0 auto',
-            }}
-          >
-            Para consultas editoriales, correspondencia de lectoras, invitaciones académicas o prensa literaria.
-          </p>
-        </div>
+      {/* 8. 06 / GALERÍA EN SALA OSCURA DE EXPOSICIÓN */}
+      <section id="galeria" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header folio-header-dark">
+            <span className="folio-header-index">06 / Archivo visual</span>
+            <span className="folio-header-meta">Sala oscura · Exposición</span>
+          </div>
 
-        {/* Formulario Funcional en Tarjeta Petrol */}
-        <ContactForm />
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '20px',
+              marginBottom: '56px',
+            }}
+          >
+            <h2
+              data-type-reveal="true"
+              className="serif-delicate"
+              style={{
+                fontSize: 'clamp(2.5rem, 4.2vw, 3.6rem)',
+                fontWeight: 500,
+                lineHeight: 1.08,
+                color: '#F7F3EA',
+              }}
+            >
+              Galería <em style={{ fontStyle: 'italic', color: '#E2C694' }}>visual</em>
+            </h2>
+            <p className="montserrat-body" style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', maxWidth: '42ch', margin: 0 }}>
+              Fotogramas, retratos en gelatina de plata y cubierta oficial de Carmen Ibáñez.
+            </p>
+          </div>
+
+          <EditorialReveal variant="curtain">
+            <GalleryMarquee items={displayGallery} theme="dark" />
+          </EditorialReveal>
+        </div>
       </section>
 
-      {/* 10. FOOTER: AZUL PETRÓLEO PROFUNDO Y PLATINO */}
+      {/* 8B. SELLO LITERARIO CARMEN IBÁÑEZ */}
+      <section id="sello-literario" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '72px 28px', width: '100%' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header">
+            <span className="folio-header-index">Proyecto independiente</span>
+            <span className="folio-header-meta">Identidad editorial</span>
+          </div>
+
+          <EditorialReveal>
+            <div className="sello-colophon-grid">
+              <div>
+                <BrandMonogram size={82} variant="raw" />
+                <h2
+                  data-type-reveal="true"
+                  className="serif-delicate"
+                  style={{
+                    fontSize: 'clamp(2.2rem, 3.8vw, 3.1rem)',
+                    fontWeight: 500,
+                    lineHeight: 1.1,
+                    color: '#171513',
+                    marginTop: '18px',
+                    marginBottom: '10px',
+                  }}
+                >
+                  Sello literario <em style={{ fontStyle: 'italic', color: '#8C652E' }}>Carmen Ibáñez</em>
+                </h2>
+                <p className="folio-kicker" style={{ color: '#7F756A', margin: 0 }}>
+                  Independencia creativa · Chile
+                </p>
+              </div>
+
+              <div
+                className="montserrat-body"
+                style={{
+                  fontSize: '1rem',
+                  color: '#2E2822',
+                  lineHeight: 1.88,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '16px',
+                  maxWidth: '58ch',
+                }}
+              >
+                <p style={{ margin: 0 }}>
+                  Carmen Ibáñez nace de mi deseo de construir un proyecto literario con identidad propia, que me permita conservar mi independencia creativa y tener el control sobre el proceso de publicación de mis obras.
+                </p>
+                <p style={{ margin: 0 }}>
+                  Crear mi propio sello literario significa asumir el desafío de desarrollar este oficio desde una perspectiva profesional, respetando mi manera de entender y hacer literatura.
+                </p>
+                <p style={{ margin: 0 }}>
+                  Aspiro a consolidar un proyecto que crezca junto conmigo como escritora y que, en un futuro, pueda abrir un espacio para otras mujeres que deseen encontrar en la literatura una forma de expresión y libertad.
+                </p>
+                <p style={{ margin: 0 }}>
+                  Carmen Ibáñez es más que mi seudónimo. Es una identidad, un proyecto literario y una apuesta por la independencia creativa.
+                </p>
+                <div style={{ paddingTop: '12px', borderTop: '1px solid var(--rule-light)' }}>
+                  <p className="serif-delicate" style={{ fontSize: '1.35rem', fontStyle: 'italic', color: '#6E4E21', margin: '0 0 2px' }}>
+                    Carmen Ibáñez
+                  </p>
+                  <p className="folio-kicker" style={{ color: '#7F756A', margin: 0 }}>
+                    Escritora y fundadora del sello literario Carmen Ibáñez.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* 9. 07 / CONTACTO */}
+      <section id="contacto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>
+        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+          <div className="folio-header">
+            <span className="folio-header-index">07 / Correspondencia</span>
+            <span className="folio-header-meta">contacto@carmenibanez.cl</span>
+          </div>
+
+          <div className="editorial-author-spread" style={{ alignItems: 'start' }}>
+            <div>
+              <h2
+                data-type-reveal="true"
+                className="serif-delicate"
+                style={{
+                  fontSize: 'clamp(2.5rem, 4.2vw, 3.6rem)',
+                  fontWeight: 500,
+                  lineHeight: 1.08,
+                  color: '#171513',
+                  marginBottom: '16px',
+                }}
+              >
+                Hablemos de <em style={{ fontStyle: 'italic', color: '#8C652E' }}>literatura</em>
+              </h2>
+              <p
+                className="montserrat-body"
+                style={{
+                  color: '#4D453D',
+                  fontSize: '1rem',
+                  lineHeight: 1.8,
+                  maxWidth: '42ch',
+                  marginBottom: '28px',
+                }}
+              >
+                Para mensajes de lectoras, consultas de prensa, invitaciones a ferias del libro o coordinación de ejemplares.
+              </p>
+
+              <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '20px' }}>
+                <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', marginBottom: '4px' }}>
+                  Correo directo
+                </span>
+                <a
+                  href="mailto:contacto@carmenibanez.cl"
+                  className="serif-delicate"
+                  style={{ fontSize: '1.35rem', color: '#171513', borderBottom: '1px solid rgba(23,21,19,0.25)' }}
+                >
+                  contacto@carmenibanez.cl
+                </a>
+                <div>
+                  <QrShareModal variant="paper" />
+                </div>
+              </div>
+            </div>
+
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+
+      {/* 10. FOOTER MONOGRÁFICO CON LOGO DORADO PURO */}
       <footer
+        className="editorial-band-dark"
         style={{
           marginTop: 'auto',
-          backgroundColor: '#112D2E',
-          color: '#FAF7F2',
-          padding: '70px 24px 40px',
-          borderTop: '1px solid var(--border-platinum)',
+          padding: '72px 28px 40px',
+          borderTop: '1px solid var(--rule-dark)',
+          position: 'relative',
+          zIndex: 25,
+          boxShadow: '0 -28px 68px rgba(0, 0, 0, 0.45)',
         }}
       >
         <div
           style={{
-            maxWidth: '1240px',
+            maxWidth: '1220px',
             margin: '0 auto',
             display: 'flex',
             flexDirection: 'column',
@@ -1334,26 +1041,16 @@ export default async function HomePage() {
             textAlign: 'center',
           }}
         >
-          <img
-            src="/images/logo-ci.png"
-            alt="Monograma Carmen Ibáñez"
-            style={{
-              width: '48px',
-              height: '48px',
-              objectFit: 'contain',
-              marginBottom: '18px',
-              filter: 'brightness(1.8) contrast(90%) drop-shadow(0 2px 6px rgba(0,0,0,0.4))',
-            }}
-          />
+          <BrandMonogram size={92} variant="raw" />
 
           <p
-            className="cinzel-heading"
+            className="serif-delicate"
             style={{
-              fontSize: '1.4rem',
-              fontWeight: 600,
-              letterSpacing: '0.05em',
-              marginBottom: '6px',
-              color: 'var(--text-primary)',
+              fontSize: '1.85rem',
+              fontWeight: 500,
+              marginTop: '14px',
+              marginBottom: '4px',
+              color: '#F7F3EA',
             }}
           >
             Carmen Ibáñez
@@ -1362,7 +1059,7 @@ export default async function HomePage() {
           <p
             className="serif-delicate"
             style={{
-              fontSize: '1.1rem',
+              fontSize: '1.2rem',
               fontStyle: 'italic',
               color: 'var(--accent-platinum)',
               marginBottom: '36px',
@@ -1371,67 +1068,59 @@ export default async function HomePage() {
             Historias que también viven en nosotras
           </p>
 
-          {/* Enlaces de correspondencia y redes */}
           <div
             style={{
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'center',
-              gap: '32px',
-              marginBottom: '44px',
+              gap: '20px 32px',
+              marginBottom: '40px',
             }}
           >
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/carmenibaez22"
               target="_blank"
               rel="noopener noreferrer"
               className="montserrat-body petrol-footer-link"
             >
-              Instagram
+              Instagram (@carmenibaez22)
             </a>
             <a
-              href="https://goodreads.com"
+              href="https://www.threads.com/@carmenibaez22"
               target="_blank"
               rel="noopener noreferrer"
               className="montserrat-body petrol-footer-link"
             >
-              Goodreads
+              Threads
             </a>
             <a
-              href="https://tiktok.com"
+              href="https://www.linkedin.com/in/angela-soto-ib%C3%B1aez-27a86698"
               target="_blank"
               rel="noopener noreferrer"
               className="montserrat-body petrol-footer-link"
             >
-              TikTok Literario
+              LinkedIn
             </a>
             <a
               href="mailto:contacto@carmenibanez.cl"
               className="montserrat-body petrol-footer-link"
             >
-              Contacto Editorial / Prensa
+              Prensa y contacto
             </a>
+            <QrShareModal variant="dark" />
           </div>
 
           <div
             style={{
               width: '100%',
-              maxWidth: '500px',
               height: '1px',
-              backgroundColor: 'var(--border-platinum-subtle)',
-              marginBottom: '28px',
+              backgroundColor: 'var(--rule-dark)',
+              marginBottom: '24px',
             }}
           />
 
-          <p
-            className="montserrat-body"
-            style={{
-              fontSize: '0.78rem',
-              color: 'var(--text-muted)',
-              margin: 0,
-            }}
-          >
-            © 2026 Carmen Ibáñez. Todos los derechos reservados.
+          <p className="montserrat-body" style={{ fontSize: '0.82rem', color: '#A89F91', margin: 0 }}>
+            © 2026 Carmen Ibáñez · Todos los derechos reservados.
           </p>
         </div>
       </footer>

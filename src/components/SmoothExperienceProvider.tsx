@@ -1,0 +1,337 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * Orquesta la experiencia tecnológica fluida en rutas públicas:
+ * - Scroll inercial Lenis sincronizado con GSAP ScrollTrigger.
+ * - Botones magnéticos ([data-magnetic]).
+ * - Cursor editorial inteligente con anillo de inercia y etiquetas ([data-cursor]).
+ */
+export default function SmoothExperienceProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isPrivateAdmin = pathname?.startsWith('/zona-editorial-privada-ci');
+
+  const ringRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const [cursorLabel, setCursorLabel] = useState<string>('');
+  const [cursorMode, setCursorMode] = useState<'default' | 'pointer' | 'label'>('default');
+  const [cursorVisible, setCursorVisible] = useState(false);
+
+  useEffect(() => {
+    if (isPrivateAdmin) return;
+    if (typeof window === 'undefined') return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    // 1. Scroll inercial Lenis + sincronización GSAP ScrollTrigger
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4,
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // 2. Cursor editorial e interacción magnética solo en escritorio (>= 900px) con puntero fino
+    const hasFinePointer =
+      window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 900;
+    const cleanups: Array<() => void> = [];
+
+    if (hasFinePointer && ringRef.current && dotRef.current) {
+      const setRingX = gsap.quickTo(ringRef.current, 'x', { duration: 0.38, ease: 'power3.out' });
+      const setRingY = gsap.quickTo(ringRef.current, 'y', { duration: 0.38, ease: 'power3.out' });
+      const setDotX = gsap.quickTo(dotRef.current, 'x', { duration: 0.12, ease: 'power2.out' });
+      const setDotY = gsap.quickTo(dotRef.current, 'y', { duration: 0.12, ease: 'power2.out' });
+
+      const onMouseMove = (e: MouseEvent) => {
+        setCursorVisible(true);
+        setRingX(e.clientX);
+        setRingY(e.clientY);
+        setDotX(e.clientX);
+        setDotY(e.clientY);
+
+        const target = e.target as HTMLElement | null;
+        const labelEl = target?.closest<HTMLElement>('[data-cursor]');
+        if (labelEl) {
+          const text = labelEl.getAttribute('data-cursor') || '';
+          if (text) {
+            setCursorLabel(text);
+            setCursorMode('label');
+            return;
+          }
+        }
+
+        const interactiveEl = target?.closest('a, button, [role="button"], input, textarea');
+        if (interactiveEl) {
+          setCursorLabel('');
+          setCursorMode('pointer');
+        } else {
+          setCursorLabel('');
+          setCursorMode('default');
+        }
+      };
+
+      const onMouseLeave = () => {
+        setCursorVisible(false);
+      };
+
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+      document.addEventListener('mouseleave', onMouseLeave);
+      cleanups.push(() => {
+        window.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseleave', onMouseLeave);
+      });
+
+      // Atracción magnética sutil en botones marcados con [data-magnetic]
+      const magneticEls = document.querySelectorAll<HTMLElement>('[data-magnetic]');
+      magneticEls.forEach((el) => {
+        const moveX = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' });
+        const moveY = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' });
+
+        const onMove = (ev: MouseEvent) => {
+          const rect = el.getBoundingClientRect();
+          const relX = ev.clientX - rect.left - rect.width / 2;
+          const relY = ev.clientY - rect.top - rect.height / 2;
+          moveX(Math.max(-10, Math.min(10, relX * 0.22)));
+          moveY(Math.max(-8, Math.min(8, relY * 0.22)));
+        };
+
+        const onLeave = () => {
+          moveX(0);
+          moveY(0);
+        };
+
+        el.addEventListener('mousemove', onMove);
+        el.addEventListener('mouseleave', onLeave);
+        cleanups.push(() => {
+          el.removeEventListener('mousemove', onMove);
+          el.removeEventListener('mouseleave', onLeave);
+        });
+      });
+    }
+
+    // 3. Transición híbrida recomendada (A en portada Hero en PC + B flujo editorial en lectura y móvil)
+    const cinemaCtx = gsap.context(() => {
+      const sections = gsap.utils.toArray<HTMLElement>('[data-cinema-section="true"]');
+      const mm = gsap.matchMedia();
+
+      // Escritorio (>= 900px): el Hero usa lámina apilada sobre la segunda sección; el resto fluye natural
+      mm.add('(min-width: 900px)', () => {
+        sections.forEach((section, index) => {
+          const target = section.lastElementChild as HTMLElement | null;
+          if (!target) return;
+          target.classList.add('cinema-focus-target');
+
+          const isHero = section.getAttribute('data-cinema-hero') === 'true';
+          const isLast = index === sections.length - 1;
+
+          if (isHero && sections[index + 1]) {
+            section.style.zIndex = '2';
+            const coverSheet = sections[index + 1];
+            coverSheet.classList.add('cinema-sheet-cover');
+            coverSheet.style.zIndex = '3';
+
+            const isShort = () => section.offsetHeight <= window.innerHeight - 67;
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: section,
+                start: () => (isShort() ? 'top top+=67' : 'bottom bottom'),
+                end: () => `+=${Math.round(window.innerHeight * 1.05)}`,
+                pin: true,
+                pinSpacing: false,
+                anticipatePin: 1,
+                scrub: 0.95,
+                invalidateOnRefresh: true,
+              },
+            });
+
+            tl.to({}, { duration: 0.28 }).fromTo(
+              target,
+              { opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' },
+              {
+                opacity: 0.6,
+                scale: 0.972,
+                filter: 'blur(4px) brightness(0.9)',
+                duration: 0.72,
+                ease: 'sine.inOut',
+                immediateRender: false,
+              },
+              0.28
+            );
+            return;
+          }
+
+          // Secciones posteriores al Hero: flujo continuo natural (Enfoque B) sin pin
+          if (index >= 1) {
+            section.style.zIndex = String(index + 3);
+            if (index > 1) {
+              gsap.fromTo(
+                target,
+                { opacity: 0.72, y: 12 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  ease: 'power2.out',
+                  scrollTrigger: {
+                    trigger: section,
+                    start: 'top 92%',
+                    end: 'top 62%',
+                    scrub: 0.6,
+                    invalidateOnRefresh: true,
+                  },
+                }
+              );
+            }
+
+            if (!isLast) {
+              gsap.fromTo(
+                target,
+                { opacity: 1, scale: 1, filter: 'blur(0px)' },
+                {
+                  opacity: 0.56,
+                  scale: 0.985,
+                  filter: 'blur(2.5px)',
+                  ease: 'sine.inOut',
+                  immediateRender: false,
+                  scrollTrigger: {
+                    trigger: section,
+                    start: () =>
+                      section.offsetHeight < window.innerHeight * 0.45
+                        ? 'bottom 42%'
+                        : 'bottom 52%',
+                    end: 'bottom 4%',
+                    scrub: 0.7,
+                    invalidateOnRefresh: true,
+                  },
+                }
+              );
+            }
+          }
+        });
+      });
+
+      // Móvil / Táctil (< 900px): 100% flujo natural libre sin pin ni blur pesado
+      mm.add('(max-width: 899px)', () => {
+        sections.forEach((section, index) => {
+          const target = section.lastElementChild as HTMLElement | null;
+          if (!target || index === 0) return;
+          gsap.fromTo(
+            target,
+            { opacity: 0.82, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 92%',
+                once: true,
+              },
+            }
+          );
+        });
+      });
+
+      // 3B. Revelado tipográfico editorial ([data-type-reveal="true"]) sin recorte de cursivas
+      gsap.utils.toArray<HTMLElement>('[data-type-reveal="true"]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          {
+            y: 16,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 95%',
+              once: true,
+            },
+          }
+        );
+      });
+    });
+
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 260);
+
+    // 4. Navegación suave y exacta hacia anclas (#seccion) aunque estén ancladas en .pin-spacer
+    const onAnchorClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) return;
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const targetEl = document.getElementById(hash.slice(1));
+      if (!targetEl) return;
+
+      e.preventDefault();
+      const flowEl = targetEl.parentElement?.classList.contains('pin-spacer')
+        ? targetEl.parentElement
+        : targetEl;
+      const navOffset = window.innerWidth <= 900 ? 74 : 82;
+      const targetY = Math.max(
+        0,
+        flowEl.getBoundingClientRect().top + window.scrollY - navOffset
+      );
+      lenis.scrollTo(targetY, { duration: 1.0 });
+      if (window.location.hash !== hash) {
+        window.history.pushState(null, '', hash);
+      }
+    };
+    document.addEventListener('click', onAnchorClick);
+
+    return () => {
+      document.removeEventListener('click', onAnchorClick);
+      window.clearTimeout(refreshId);
+      cinemaCtx.revert();
+      cleanups.forEach((fn) => fn());
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [isPrivateAdmin, pathname]);
+
+  return (
+    <>
+      {children}
+
+      {!isPrivateAdmin && (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            className={`editorial-cursor-ring ${cursorVisible ? 'is-visible' : ''} ${
+              cursorMode === 'label' ? 'is-label' : cursorMode === 'pointer' ? 'is-pointer' : ''
+            }`}
+          >
+            {cursorMode === 'label' && cursorLabel && (
+              <span className="editorial-cursor-text">{cursorLabel}</span>
+            )}
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            className={`editorial-cursor-dot ${cursorVisible && cursorMode !== 'label' ? 'is-visible' : ''}`}
+          />
+        </>
+      )}
+    </>
+  );
+}

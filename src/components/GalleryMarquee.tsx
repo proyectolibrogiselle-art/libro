@@ -1,17 +1,49 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { GalleryItem } from '@/types/entities';
-import { SearchIcon, CloseIcon } from '@/components/Icons';
+import { ArrowRightIcon, CloseIcon } from '@/components/Icons';
 
 interface GalleryMarqueeProps {
   items: GalleryItem[];
+  theme?: 'light' | 'dark';
 }
 
-export default function GalleryMarquee({ items }: GalleryMarqueeProps) {
-  const [selectedItem, setSelectedItem] = useState<any>(null);
+const INSTAGRAM_CURATED_PIECES: GalleryItem[] = [
+  {
+    id: 'ig-espejo-perfume',
+    title: 'Atmósfera nocturna · «Giselle»',
+    description: 'Serie visual de @carmenibaez22 armonizada en tono carbón y champagne: cristal, reflejo y penumbra.',
+    image_url: '/images/atmosfera-espejo-hd.jpg',
+    category: 'Inspiración',
+    created_at: '2026-09-21T00:00:00Z',
+    updated_at: '2026-09-21T00:00:00Z',
+  },
+  {
+    id: 'autora-estudio-plata',
+    title: 'Carmen Ibáñez — Estudio en plata',
+    description: 'Retrato editorial monocromático en grano de plata cálida.',
+    image_url: '/images/autora-estudio-plata.jpg',
+    category: 'Inspiración',
+    created_at: '2026-09-05T00:00:00Z',
+    updated_at: '2026-09-05T00:00:00Z',
+  },
+  {
+    id: 'giselle-cubierta-bar',
+    title: 'Cubierta oficial · «Giselle»',
+    description: 'Edición impresa en alta resolución de la primera novela de Carmen Ibáñez.',
+    image_url: '/images/giselle-oficial.jpg',
+    category: 'Eventos',
+    created_at: '2026-11-20T00:00:00Z',
+    updated_at: '2026-11-20T00:00:00Z',
+  },
+];
 
-  // Cerrar modal al presionar la tecla Escape
+export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarqueeProps) {
+  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const isDark = theme === 'dark';
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -30,154 +62,155 @@ export default function GalleryMarquee({ items }: GalleryMarqueeProps) {
     };
   }, [selectedItem]);
 
-  // Si no hay ítems suficientes, triplicamos para garantizar un desplazamiento infinito fluido
-  const displayItems = items && items.length > 0 ? items : [
-    {
-      id: 'gal-1',
-      title: 'Retrato de Autor: Mirada Literaria',
-      description: 'Sesión oficial en tonalidad platino para la presentación de la obra.',
-      image_url: '/images/giselle-portada.png',
-      category: 'Inspiración',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'gal-2',
-      title: 'La Esencia de Giselle',
-      description: 'Composición tipográfica y portada original de la novela.',
-      image_url: '/images/giselle-2.jpg',
-      category: 'Inspiración',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'gal-3',
-      title: 'Atmósferas y Escenarios de Época',
-      description: 'Luces nocturnas, arquitectura clásica y claroscuros que inspiraron el mundo de Giselle.',
-      image_url: '/images/giselle-portada.png',
-      category: 'Eventos',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  ];
+  const rawItems = items && items.length > 0 ? items : [];
+  const displayItems: GalleryItem[] =
+    rawItems.length >= 3 ? rawItems : INSTAGRAM_CURATED_PIECES;
 
-  // Duplicar el conjunto de tarjetas para la cinta continua (seamless loop)
-  const marqueeItems = [...displayItems, ...displayItems, ...displayItems, ...displayItems];
+  const useMarquee = displayItems.length >= 4;
+  const renderedItems = useMarquee ? [...displayItems, ...displayItems] : displayItems;
 
-  return (
-    <div style={{ position: 'relative', width: '100%', overflow: 'hidden', padding: '16px 0 32px' }}>
-      {/* Sombras difuminadas en los extremos con tono azul petróleo */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          left: 0,
-          width: '90px',
-          background: 'linear-gradient(to right, var(--petrol-deep) 20%, transparent 100%)',
-          zIndex: 10,
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          right: 0,
-          width: '90px',
-          background: 'linear-gradient(to left, var(--petrol-deep) 20%, transparent 100%)',
-          zIndex: 10,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* CINTA HORIZONTAL INFINITA CON PAUSA AL HOVER */}
-      <div className="gallery-marquee-container">
-        <div className="gallery-marquee-track">
-          {marqueeItems.map((item, index) => (
-            <div
-              key={`${item.id}-${index}`}
-              onClick={() => setSelectedItem(item as any)}
-              className="gallery-marquee-card"
-              role="button"
-              tabIndex={0}
-              aria-label={`Ver ${item.title} en tamaño completo`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedItem(item as any);
-                }
-              }}
-            >
-              <img
-                src={item.image_url}
-                alt={item.title}
-                loading="lazy"
-                className="gallery-card-img"
-              />
-              
-              {/* Overlay y tipografía en tarjeta */}
-              <div className="gallery-card-overlay">
-                <span
-                  style={{
-                    fontSize: '0.68rem',
-                    color: 'var(--accent-copper)',
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    marginBottom: '4px',
-                    display: 'block',
-                    fontWeight: 600,
-                  }}
-                >
-                  {item.category || 'Archivo visual'}
-                </span>
-                <p
-                  className="cinzel-heading"
-                  style={{
-                    fontSize: '0.98rem',
-                    fontWeight: 600,
-                    color: '#FAF7F2',
-                    margin: 0,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {item.title}
-                </p>
-                <span
-                  style={{
-                    fontSize: '0.74rem',
-                    color: 'var(--accent-platinum-bright)',
-                    marginTop: '8px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontWeight: 500,
-                  }}
-                >
-                  <SearchIcon size={13} style={{ color: 'var(--accent-copper)' }} />
-                  <span>Explorar detalle</span>
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+  const renderExhibit = (item: GalleryItem, index: number) => (
+    <figure
+      key={`${item.id}-${index}`}
+      onClick={() => setSelectedItem(item)}
+      className={`gallery-exhibit-card ${isDark ? 'gallery-exhibit-dark' : ''} ${useMarquee ? 'gallery-exhibit-marquee' : 'editorial-gallery-staggered'}`}
+      data-cursor="AMPLIAR"
+      role="button"
+      tabIndex={0}
+      aria-label={`Ver ${item.title} en tamaño completo`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setSelectedItem(item);
+        }
+      }}
+    >
+      <div className="gallery-exhibit-media">
+        <img
+          src={item.image_url}
+          alt={item.title}
+          loading="lazy"
+          className="gallery-card-img"
+          style={item.id === 'ig-espejo-perfume' ? { objectPosition: '72% center' } : undefined}
+        />
       </div>
 
-      {/* MODAL LIGHTBOX INTERACTIVO */}
-      {selectedItem && (
-        <div
-          className="gallery-lightbox-backdrop"
-          onClick={() => setSelectedItem(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="gallery-lightbox-content"
-            onClick={(e) => e.stopPropagation()}
+      <figcaption
+        className="gallery-exhibit-caption"
+        style={isDark ? { borderBottomColor: 'var(--rule-dark)' } : undefined}
+      >
+        <div>
+          <span
+            className="folio-kicker"
+            style={{
+              color: isDark ? '#C7A36B' : '#8C652E',
+              display: 'block',
+              marginBottom: '4px',
+            }}
           >
-            {/* Botón de cierre con icono SVG */}
+            PLACA {String((index % displayItems.length) + 1).padStart(2, '0')} · {item.category || 'Archivo'}
+          </span>
+          <span
+            className="serif-delicate"
+            style={{
+              fontSize: '1.38rem',
+              fontWeight: 500,
+              color: isDark ? '#F7F3EA' : '#171513',
+              display: 'block',
+              lineHeight: 1.2,
+            }}
+          >
+            {item.title}
+          </span>
+        </div>
+
+        <span
+          className="folio-kicker"
+          style={{
+            color: isDark ? '#C8C0B2' : '#4D453D',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            flexShrink: 0,
+          }}
+        >
+          <span>Ampliar</span>
+          <ArrowRightIcon size={12} />
+        </span>
+      </figcaption>
+    </figure>
+  );
+
+  return (
+    <div style={{ position: 'relative', width: '100%' }}>
+      {useMarquee ? (
+        <div style={{ position: 'relative', overflow: 'hidden', padding: '8px 0' }}>
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              left: 0,
+              width: '72px',
+              background: `linear-gradient(to right, ${isDark ? '#0B0B0D' : 'var(--ivory-bg)'} 20%, transparent 100%)`,
+              zIndex: 10,
+              pointerEvents: 'none',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: '72px',
+              background: `linear-gradient(to left, ${isDark ? '#0B0B0D' : 'var(--ivory-bg)'} 20%, transparent 100%)`,
+              zIndex: 10,
+              pointerEvents: 'none',
+            }}
+          />
+          <div className="gallery-marquee-container">
+            <div className="gallery-marquee-track">
+              {renderedItems.map((item, index) => renderExhibit(item, index))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="editorial-gallery-grid">
+          {renderedItems.map((item, index) => renderExhibit(item, index))}
+        </div>
+      )}
+
+      {selectedItem &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="gallery-lightbox-backdrop"
+            data-lenis-prevent="true"
+            onClick={() => setSelectedItem(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.title}
+          >
+            <div
+              className="gallery-lightbox-content"
+              data-lenis-prevent="true"
+              style={
+                isDark
+                  ? {
+                      backgroundColor: '#121215',
+                      color: '#F7F3EA',
+                      borderColor: 'rgba(199, 163, 107, 0.34)',
+                      maxHeight: '88vh',
+                      overflowY: 'auto',
+                      overscrollBehavior: 'contain',
+                    }
+                  : { maxHeight: '88vh', overflowY: 'auto', overscrollBehavior: 'contain' }
+              }
+              onClick={(e) => e.stopPropagation()}
+            >
             <button
+              type="button"
               onClick={() => setSelectedItem(null)}
               aria-label="Cerrar imagen"
               className="gallery-lightbox-close-btn"
@@ -185,56 +218,45 @@ export default function GalleryMarquee({ items }: GalleryMarqueeProps) {
               <CloseIcon size={18} />
             </button>
 
-            {/* Imagen en alta resolución */}
-            <div style={{ position: 'relative', overflow: 'hidden', borderRadius: '14px 14px 0 0', backgroundColor: '#0C1E1F' }}>
+            <div style={{ backgroundColor: '#0A0A0C' }}>
               <img
                 src={selectedItem.image_url}
                 alt={selectedItem.title}
                 style={{
                   width: '100%',
-                  maxHeight: '70vh',
+                  maxHeight: '72vh',
                   objectFit: 'contain',
                   display: 'block',
                 }}
               />
             </div>
 
-            {/* Pie de foto editorial del Lightbox */}
             <div
               style={{
                 padding: '26px 30px',
-                backgroundColor: 'var(--petrol-deep)',
-                color: '#FAF7F2',
-                borderTop: '1px solid var(--border-platinum)',
+                backgroundColor: isDark ? '#121215' : '#F9F6F0',
+                color: isDark ? '#F7F3EA' : '#171513',
+                borderTop: `1px solid ${isDark ? 'rgba(247, 243, 234, 0.14)' : 'rgba(23, 21, 19, 0.12)'}`,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '8px',
+                gap: '6px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                <span
-                  style={{
-                    fontSize: '0.72rem',
-                    color: 'var(--accent-copper)',
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    fontWeight: 600,
-                  }}
-                >
+                <span className="folio-kicker" style={{ color: isDark ? '#C7A36B' : '#8C652E' }}>
                   {selectedItem.category || 'Galería Oficial'}
                 </span>
-                <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                  Presione ESC o haga clic fuera para salir
+                <span style={{ fontSize: '0.74rem', color: isDark ? '#8E8679' : '#7F756A' }}>
+                  ESC o clic fuera para cerrar
                 </span>
               </div>
               <h4
-                className="cinzel-heading"
+                className="serif-delicate"
                 style={{
-                  fontSize: '1.35rem',
-                  fontWeight: 600,
+                  fontSize: '1.65rem',
+                  fontWeight: 500,
                   margin: 0,
-                  color: 'var(--text-primary)',
-                  letterSpacing: '0.02em',
+                  color: isDark ? '#F7F3EA' : '#171513',
                 }}
               >
                 {selectedItem.title}
@@ -243,19 +265,20 @@ export default function GalleryMarquee({ items }: GalleryMarqueeProps) {
                 <p
                   className="montserrat-body"
                   style={{
-                    fontSize: '0.92rem',
-                    color: 'var(--text-secondary)',
+                    fontSize: '0.94rem',
+                    color: isDark ? '#C8C0B2' : '#4D453D',
                     margin: 0,
-                    lineHeight: 1.6,
+                    lineHeight: 1.65,
                   }}
                 >
                   {selectedItem.description}
                 </p>
               )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

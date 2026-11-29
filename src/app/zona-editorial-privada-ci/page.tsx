@@ -6,11 +6,16 @@ import { FileUploader } from '@/components/FileUploader';
 type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura';
 
 export default function AntigravityAdminPanel() {
-  // 1. Estado de Autenticación con Credenciales Estrictas
+  // 1. Estado de Autenticación real respaldado por cookies HttpOnly en Supabase Auth
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [loggingIn, setLoggingIn] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   // 2. Estado del Panel y Módulos
   const [activeTab, setActiveTab] = useState<ModuleTab>('books');
@@ -33,32 +38,108 @@ export default function AntigravityAdminPanel() {
   const [galleryForm, setGalleryForm] = useState({ title: '', description: '', image_url: '', category: 'Inspiración' });
   const [clubForm, setClubForm] = useState({ name: '', description: '', status: 'active', external_link: '', book_id: '' });
 
-  // Manejador de Login con Credenciales Estrictas para Presentación
-  const handleLogin = (e: React.FormEvent) => {
+  // Verificar sesión existente al cargar el panel
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/auth/session', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.authenticated) {
+          setIsAuthenticated(true);
+          if (data.user?.email) setLoginEmail(data.user.email);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Inicio de sesión contra servidor (/api/admin/auth/login -> Supabase Auth + cookie HttpOnly)
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loginEmail || !loginPassword) {
-      setLoginError('Por favor, ingresa el correo y la contraseña.');
+    if (!loginEmail.trim() || !loginPassword) {
+      setLoginError('Por favor, ingresa tu correo y contraseña.');
       return;
     }
 
-    // Validación estricta de credenciales
-    if (loginEmail.trim() === 'administrador@carmenibanez.cl' && loginPassword.trim() === '#8mK$2vP!9xL#5qZ@7bF$4wJ') {
+    setLoggingIn(true);
+    setLoginError(null);
+    try {
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setLoginError(data?.error || 'Credenciales de seguridad incorrectas.');
+        return;
+      }
+      setLoginPassword('');
       setIsAuthenticated(true);
-      setLoginError(null);
-    } else {
-      setLoginError('Credenciales de seguridad incorrectas.');
+      if (data.user?.email) setLoginEmail(data.user.email);
+    } catch {
+      setLoginError('Error de conexión al verificar credenciales.');
+    } finally {
+      setLoggingIn(false);
     }
   };
 
-  const CMS_AUTH_HEADER = { 'x-cms-auth': 'ci-editorial-session-authenticated' };
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch {
+      // Silencioso al cerrar sesión
+    }
+    setIsAuthenticated(false);
+    setLoginPassword('');
+    setRecords([]);
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 12) {
+      setStatusMessage({ type: 'error', text: 'La nueva contraseña debe tener al menos 12 caracteres.' });
+      return;
+    }
+    setUpdatingPassword(true);
+    try {
+      const res = await fetch('/api/admin/auth/password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'No se pudo cambiar la contraseña.');
+      }
+      setNewPassword('');
+      setShowPasswordModal(false);
+      setStatusMessage({ type: 'success', text: 'Contraseña actualizada correctamente en Supabase Auth.' });
+    } catch (err: any) {
+      setStatusMessage({ type: 'error', text: err.message || 'Error al actualizar contraseña.' });
+    } finally {
+      setUpdatingPassword(false);
+    }
+  };
 
   // Cargar registros del módulo activo desde Supabase
   const loadModuleRecords = async (module: ModuleTab) => {
     setFetchingRecords(true);
     try {
       const res = await fetch(`/api/admin/${module}`, {
-        headers: CMS_AUTH_HEADER,
+        credentials: 'same-origin',
       });
+      if (res.status === 401 || res.status === 403) {
+        setIsAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         const items = data.data || [];
@@ -186,9 +267,9 @@ export default function AntigravityAdminPanel() {
     try {
       const res = await fetch(`/api/admin/${module}`, {
         method,
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
-          ...CMS_AUTH_HEADER,
         },
         body: JSON.stringify(bodyData),
       });
@@ -227,9 +308,9 @@ export default function AntigravityAdminPanel() {
     if (!confirm('¿Estás seguro de eliminar este registro permanentemente de Supabase?')) return;
 
     try {
-      const res = await fetch(`/api/admin/${module}?id=${id}`, {
+      const res = await fetch(`/api/admin/${module}?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: CMS_AUTH_HEADER,
+        credentials: 'same-origin',
       });
       const data = await res.json();
       if (data.success) {
@@ -276,6 +357,14 @@ export default function AntigravityAdminPanel() {
   // ============================================================================
   // VISTA 1: PANTALLA VISUAL DE LOGIN / INICIO DE SESIÓN CON SEGURIDAD REFORZADA
   // ============================================================================
+  if (checkingSession) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>Verificando sesión segura...</p>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
@@ -317,7 +406,8 @@ export default function AntigravityAdminPanel() {
               <input
                 type="email"
                 required
-                placeholder="administrador@carmenibanez.cl"
+                autoComplete="email"
+                placeholder="correo@ejemplo.com"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 style={inputStyle}
@@ -329,6 +419,7 @@ export default function AntigravityAdminPanel() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 placeholder="••••••••••••"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
@@ -336,8 +427,13 @@ export default function AntigravityAdminPanel() {
               />
             </div>
 
-            <button type="submit" className="btn-noir" style={{ width: '100%', padding: '14px', fontSize: '0.95rem' }}>
-              Ingresar al Panel Privado →
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="btn-noir"
+              style={{ width: '100%', padding: '14px', fontSize: '0.95rem' }}
+            >
+              {loggingIn ? 'Verificando acceso...' : 'Ingresar al Panel Privado →'}
             </button>
           </form>
 
@@ -364,18 +460,57 @@ export default function AntigravityAdminPanel() {
           </div>
           <h1 style={{ fontSize: '2.4rem', fontWeight: 600 }}>Zona Editorial Privada</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-            Infraestructura Cloud: Supabase (<code>zflljndvanqcnfcpciqb</code>) &amp; Subdominios
+            Infraestructura Cloud: Supabase Auth &amp; Subdominios
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <a href="/" target="_blank" className="btn-noir-outline" style={{ fontSize: '0.85rem' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <a href="/qr/carmenibanez-qr-imprenta.png" download="carmenibanez-qr-imprenta.png" className="btn-noir-outline" style={{ fontSize: '0.85rem' }}>
+            ⬇ QR Web
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowPasswordModal((prev) => !prev)}
+            className="btn-noir-outline"
+            style={{ fontSize: '0.85rem' }}
+          >
+            🔑 Cambiar Clave
+          </button>
+          <a href="/" target="_blank" rel="noopener noreferrer" className="btn-noir-outline" style={{ fontSize: '0.85rem' }}>
             🌐 Ver Web
           </a>
-          <button onClick={() => setIsAuthenticated(false)} className="btn-noir-outline" style={{ fontSize: '0.85rem', color: '#ef4444' }}>
+          <button onClick={handleLogout} className="btn-noir-outline" style={{ fontSize: '0.85rem', color: '#ef4444' }}>
             Cerrar Sesión
           </button>
         </div>
       </div>
+
+      {showPasswordModal && (
+        <form
+          onSubmit={handlePasswordChange}
+          className="glass-panel"
+          style={{ padding: '20px 24px', marginBottom: '24px', display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}
+        >
+          <div style={{ flex: 1, minWidth: '240px' }}>
+            <label style={labelStyle}>Nueva contraseña (mínimo 12 caracteres)</label>
+            <input
+              type="password"
+              required
+              minLength={12}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Escribe una clave segura nueva..."
+              style={{ ...inputStyle, marginBottom: 0 }}
+            />
+          </div>
+          <button type="submit" disabled={updatingPassword} className="btn-noir">
+            {updatingPassword ? 'Guardando...' : 'Guardar Nueva Clave'}
+          </button>
+          <button type="button" onClick={() => setShowPasswordModal(false)} className="btn-noir-outline">
+            Cancelar
+          </button>
+        </form>
+      )}
 
       {/* Alerta de Feedback */}
       {statusMessage && (

@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # SCRIPT DE AUTOMATIZACIÓN GIT & CI/CD PARA CARMENIBANEZ.CL
 # ==============================================================================
 
@@ -37,4 +37,4 @@ git remote add origin $RemoteUrl
 git add .
 git commit -m "auto-sync: actualización continua" 2>$null
 Write-Host ">>> Enviando cambios al repositorio remoto..." -ForegroundColor Cyan
-git push -u origin main --force
+git push -u origin main

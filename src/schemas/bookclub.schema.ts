@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalSafeHttpUrlField } from './url';
 
 export const BOOK_CLUB_STATUSES = ['active', 'completed', 'upcoming', 'archived'] as const;
 
@@ -9,7 +10,7 @@ export const bookClubSchema = z.object({
   status: z.enum(BOOK_CLUB_STATUSES, {
     errorMap: () => ({ message: 'Estado inválido' }),
   }).default('active'),
-  external_link: z.string().url('Enlace externo inválido').nullable().optional().or(z.literal('')),
+  external_link: optionalSafeHttpUrlField('Enlace externo inválido (debe iniciar con https:// o http://)'),
 });
 
 export const updateBookClubSchema = bookClubSchema.partial().extend({

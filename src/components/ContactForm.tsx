@@ -43,11 +43,12 @@ export default function ContactForm() {
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 
-  const siteKey =
-    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAAxxxxxxxxxxxxxx';
+  const rawSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
+  const hasTurnstile = Boolean(rawSiteKey && !rawSiteKey.includes('xxxx'));
 
-  // Carga y montaje del widget de Cloudflare Turnstile
+  // Carga y montaje del widget de Cloudflare Turnstile solo cuando existe clave configurada
   useEffect(() => {
+    if (!hasTurnstile) return;
     let script = document.getElementById('cf-turnstile-script') as HTMLScriptElement | null;
 
     const renderWidget = () => {
@@ -58,8 +59,8 @@ export default function ContactForm() {
       ) {
         try {
           const id = window.turnstile.render(turnstileContainerRef.current, {
-            sitekey: siteKey,
-            theme: 'dark',
+            sitekey: rawSiteKey,
+            theme: 'light',
             callback: (token: string) => {
               setTurnstileToken(token);
               if (fieldErrors.turnstileToken) {
@@ -108,7 +109,7 @@ export default function ContactForm() {
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey]);
+  }, [hasTurnstile, rawSiteKey]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -129,8 +130,9 @@ export default function ContactForm() {
     setMessage('');
     setFieldErrors({});
 
-    // Validar Turnstile antes de enviar al servidor
-    if (!turnstileToken) {
+    // Validar Turnstile antes de enviar al servidor solo cuando está activo
+    const effectiveToken = hasTurnstile ? turnstileToken : 'local-dev-preview';
+    if (hasTurnstile && !turnstileToken) {
       setStatus('error');
       setMessage('Por favor, complete la verificación de seguridad de Cloudflare antes de continuar.');
       return;
@@ -146,7 +148,7 @@ export default function ContactForm() {
         },
         body: JSON.stringify({
           ...formData,
-          turnstileToken,
+          turnstileToken: effectiveToken,
         }),
       });
 
@@ -218,14 +220,14 @@ export default function ContactForm() {
   if (status === 'success') {
     return (
       <div
-        className="petrol-card"
+        className="paper-card"
         style={{
-          padding: '48px 36px',
+          padding: '44px 34px',
           textAlign: 'center',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '20px',
+          gap: '18px',
         }}
         role="alert"
         aria-live="polite"
@@ -235,48 +237,48 @@ export default function ContactForm() {
             width: '56px',
             height: '56px',
             borderRadius: '50%',
-            backgroundColor: 'var(--accent-copper-light)',
-            border: '1.5px solid var(--accent-copper)',
+            backgroundColor: 'rgba(176, 131, 66, 0.14)',
+            border: '1.5px solid #B48644',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'var(--accent-copper)',
+            color: '#8C6329',
           }}
         >
           <CheckIcon size={28} />
         </div>
 
         <h3
-          className="cinzel-heading"
+          className="serif-delicate"
           style={{
-            fontSize: '1.4rem',
-            color: 'var(--text-primary)',
-            letterSpacing: '0.04em',
+            fontSize: '1.7rem',
+            fontWeight: 600,
+            color: '#1E1B18',
             margin: 0,
           }}
         >
-          Borrador de Correo Preparado
+          Borrador de correo preparado
         </h3>
 
         <p
           className="montserrat-body"
           style={{
             fontSize: '1rem',
-            color: 'var(--text-secondary)',
-            maxWidth: '560px',
-            lineHeight: 1.85,
+            color: '#51483E',
+            maxWidth: '540px',
+            lineHeight: 1.8,
             margin: 0,
           }}
         >
-          Se ha abierto su programa de correo electrónico predeterminado con los datos de su mensaje completados.
+          Se ha abierto tu programa de correo electrónico predeterminado con los datos de tu mensaje completados.
         </p>
 
         <div
           style={{
             padding: '16px 20px',
-            borderRadius: '8px',
-            backgroundColor: 'rgba(169, 120, 92, 0.14)',
-            border: '1px solid var(--border-copper)',
+            borderRadius: '12px',
+            backgroundColor: 'rgba(176, 131, 66, 0.1)',
+            border: '1px solid rgba(176, 131, 66, 0.32)',
             maxWidth: '540px',
             margin: '4px 0',
           }}
@@ -285,12 +287,12 @@ export default function ContactForm() {
             className="montserrat-body"
             style={{
               fontSize: '0.92rem',
-              color: 'var(--text-primary)',
+              color: '#1E1B18',
               lineHeight: 1.6,
               margin: 0,
             }}
           >
-            <strong>Paso final obligatorio:</strong> Por favor, pulse <strong>«Enviar»</strong> dentro de su programa de correo para que el mensaje llegue a <em>contacto@carmenibanez.cl</em>.
+            <strong>Paso final obligatorio:</strong> pulsa <strong>«Enviar»</strong> dentro de tu programa de correo para que el mensaje llegue a <em>contacto@carmenibanez.cl</em>.
           </p>
         </div>
 
@@ -299,21 +301,22 @@ export default function ContactForm() {
             href={lastMailtoUrl}
             className="montserrat-body"
             style={{
-              fontSize: '0.86rem',
-              color: 'var(--accent-copper)',
+              fontSize: '0.88rem',
+              fontWeight: 600,
+              color: '#8C6329',
               textDecoration: 'underline',
               marginTop: '4px',
             }}
           >
-            ¿No se abrió su programa de correo? Pulse aquí para abrirlo nuevamente
+            ¿No se abrió tu correo? Haz clic aquí para abrirlo nuevamente
           </a>
         )}
 
         <button
           type="button"
           onClick={handleReset}
-          className="btn-platinum-outline"
-          style={{ marginTop: '14px', fontSize: '0.9rem' }}
+          className="btn-paper-outline"
+          style={{ marginTop: '10px', fontSize: '0.9rem' }}
         >
           <span>Preparar otro mensaje</span>
         </button>
@@ -327,11 +330,10 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="petrol-card"
+      className="paper-card editorial-form-card"
       noValidate
       aria-busy={isLoading}
       style={{
-        padding: '44px 38px',
         display: 'flex',
         flexDirection: 'column',
         gap: '22px',
@@ -365,35 +367,29 @@ export default function ContactForm() {
           role="alert"
           style={{
             padding: '14px 18px',
-            borderRadius: '6px',
-            backgroundColor: 'rgba(169, 120, 92, 0.16)',
-            border: '1px solid var(--accent-copper)',
-            color: '#FAF7F2',
-            fontSize: '0.9rem',
+            borderRadius: '10px',
+            backgroundColor: 'rgba(176, 131, 66, 0.14)',
+            border: '1px solid rgba(176, 131, 66, 0.45)',
+            color: '#4F3512',
+            fontSize: '0.92rem',
             lineHeight: 1.6,
           }}
         >
-          <span style={{ fontWeight: 600, color: 'var(--accent-copper)' }}>Aviso: </span>
+          <span style={{ fontWeight: 600, color: '#8C6329' }}>Aviso: </span>
           {message}
         </div>
       )}
 
       {/* Grid de Nombre y Correo */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: '20px',
-        }}
-      >
+      <div className="editorial-form-grid">
         <div>
           <label
             htmlFor="nombre"
             className="montserrat-body"
             style={{
-              fontSize: '0.84rem',
+              fontSize: '0.88rem',
               fontWeight: 600,
-              color: 'var(--text-primary)',
+              color: '#1E1B18',
               display: 'block',
               marginBottom: '8px',
             }}
@@ -408,27 +404,18 @@ export default function ContactForm() {
             disabled={isLoading}
             value={formData.nombre}
             onChange={handleChange}
-            placeholder="Su nombre"
+            placeholder="Tu nombre"
+            className="paper-input"
             style={{
-              width: '100%',
-              padding: '13px 16px',
-              borderRadius: '6px',
-              border: fieldErrors.nombre
-                ? '1px solid var(--accent-copper)'
-                : '1px solid var(--border-platinum)',
-              fontSize: '0.92rem',
-              fontFamily: 'inherit',
-              outline: 'none',
-              backgroundColor: 'var(--petrol-secondary)',
-              color: 'var(--text-primary)',
+              borderColor: fieldErrors.nombre ? '#B48644' : undefined,
               opacity: isLoading ? 0.7 : 1,
             }}
           />
           {fieldErrors.nombre && (
             <span
               style={{
-                fontSize: '0.78rem',
-                color: 'var(--accent-copper)',
+                fontSize: '0.8rem',
+                color: '#8C6329',
                 marginTop: '4px',
                 display: 'block',
               }}
@@ -443,9 +430,9 @@ export default function ContactForm() {
             htmlFor="correo"
             className="montserrat-body"
             style={{
-              fontSize: '0.84rem',
+              fontSize: '0.88rem',
               fontWeight: 600,
-              color: 'var(--text-primary)',
+              color: '#1E1B18',
               display: 'block',
               marginBottom: '8px',
             }}
@@ -461,26 +448,17 @@ export default function ContactForm() {
             value={formData.correo}
             onChange={handleChange}
             placeholder="ejemplo@correo.com"
+            className="paper-input"
             style={{
-              width: '100%',
-              padding: '13px 16px',
-              borderRadius: '6px',
-              border: fieldErrors.correo
-                ? '1px solid var(--accent-copper)'
-                : '1px solid var(--border-platinum)',
-              fontSize: '0.92rem',
-              fontFamily: 'inherit',
-              outline: 'none',
-              backgroundColor: 'var(--petrol-secondary)',
-              color: 'var(--text-primary)',
+              borderColor: fieldErrors.correo ? '#B48644' : undefined,
               opacity: isLoading ? 0.7 : 1,
             }}
           />
           {fieldErrors.correo && (
             <span
               style={{
-                fontSize: '0.78rem',
-                color: 'var(--accent-copper)',
+                fontSize: '0.8rem',
+                color: '#8C6329',
                 marginTop: '4px',
                 display: 'block',
               }}
@@ -505,9 +483,9 @@ export default function ContactForm() {
             htmlFor="mensaje"
             className="montserrat-body"
             style={{
-              fontSize: '0.84rem',
+              fontSize: '0.88rem',
               fontWeight: 600,
-              color: 'var(--text-primary)',
+              color: '#1E1B18',
             }}
           >
             Mensaje
@@ -515,8 +493,8 @@ export default function ContactForm() {
           <span
             className="montserrat-body"
             style={{
-              fontSize: '0.76rem',
-              color: remainingChars < 0 ? 'var(--accent-copper)' : 'var(--text-muted)',
+              fontSize: '0.78rem',
+              color: remainingChars < 0 ? '#8C6329' : '#7B7064',
             }}
           >
             {formData.mensaje.length} / {MAX_MESSAGE_LENGTH} caracteres
@@ -531,28 +509,19 @@ export default function ContactForm() {
           disabled={isLoading}
           value={formData.mensaje}
           onChange={handleChange}
-          placeholder="Escriba su mensaje aquí (hasta 500 caracteres)..."
+          placeholder="Escribe tu mensaje aquí (hasta 500 caracteres)..."
+          className="paper-input"
           style={{
-            width: '100%',
-            padding: '14px 16px',
-            borderRadius: '6px',
-            border: fieldErrors.mensaje
-              ? '1px solid var(--accent-copper)'
-              : '1px solid var(--border-platinum)',
-            fontSize: '0.92rem',
-            fontFamily: 'inherit',
-            outline: 'none',
+            borderColor: fieldErrors.mensaje ? '#B48644' : undefined,
             resize: 'vertical',
-            backgroundColor: 'var(--petrol-secondary)',
-            color: 'var(--text-primary)',
             opacity: isLoading ? 0.7 : 1,
           }}
         />
         {fieldErrors.mensaje && (
           <span
             style={{
-              fontSize: '0.78rem',
-              color: 'var(--accent-copper)',
+              fontSize: '0.8rem',
+              color: '#8C6329',
               marginTop: '4px',
               display: 'block',
             }}
@@ -562,21 +531,23 @@ export default function ContactForm() {
         )}
       </div>
 
-      {/* Widget de Cloudflare Turnstile */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-        <div ref={turnstileContainerRef} />
-        {fieldErrors.turnstileToken && (
-          <span
-            style={{
-              fontSize: '0.78rem',
-              color: 'var(--accent-copper)',
-              display: 'block',
-            }}
-          >
-            {fieldErrors.turnstileToken[0]}
-          </span>
-        )}
-      </div>
+      {/* Widget de Cloudflare Turnstile (solo se renderiza cuando está configurado) */}
+      {hasTurnstile && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+          <div ref={turnstileContainerRef} />
+          {fieldErrors.turnstileToken && (
+            <span
+              style={{
+                fontSize: '0.8rem',
+                color: '#8C6329',
+                display: 'block',
+              }}
+            >
+              {fieldErrors.turnstileToken[0]}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Botón de Preparación y Apertura */}
       <button
@@ -608,14 +579,14 @@ export default function ContactForm() {
       <p
         className="montserrat-body"
         style={{
-          fontSize: '0.76rem',
-          color: 'var(--text-muted)',
+          fontSize: '0.8rem',
+          color: '#7B7064',
           textAlign: 'center',
           margin: 0,
-          lineHeight: 1.5,
+          lineHeight: 1.55,
         }}
       >
-        Límite de seguridad: hasta 2 preparaciones de correo cada 24 horas por visitante. El mensaje se remitirá directamente desde su aplicación de correo a <em>contacto@carmenibanez.cl</em>.
+        Límite de seguridad: hasta 2 preparaciones de correo cada 24 horas por visitante. El mensaje se envía desde tu aplicación de correo a <em>contacto@carmenibanez.cl</em>.
       </p>
     </form>
   );

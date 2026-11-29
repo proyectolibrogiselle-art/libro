@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BOOK_STATUSES } from '../types/book';
+import { optionalSafeImageField } from './url';
 
 /**
  * Slugs reservados que no pueden asignarse a ningún libro para evitar
@@ -17,6 +18,7 @@ export const RESERVED_SLUGS = [
   'static',
   'assets',
   'cms',
+  'zona-editorial-privada-ci',
 ] as const;
 
 /**
@@ -79,15 +81,7 @@ export const bookBaseSchema = z.object({
     errorMap: () => ({ message: 'El estado debe ser: draft, writing o published' }),
   }).default('draft'),
 
-  cover_url: z
-    .string()
-    .trim()
-    .refine((val) => !val || val.startsWith('/') || /^https?:\/\//.test(val), {
-      message: 'La URL de la portada debe ser una URL válida o ruta local',
-    })
-    .nullable()
-    .optional()
-    .or(z.literal('')),
+  cover_url: optionalSafeImageField('La URL de la portada debe ser una URL válida o ruta local'),
 });
 
 /**

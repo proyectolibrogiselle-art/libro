@@ -5,12 +5,16 @@ import {
   authorSchema,
   AuthorInput,
   newsSchema,
+  updateNewsSchema,
   NewsInput,
   eventSchema,
+  updateEventSchema,
   EventInput,
   gallerySchema,
+  updateGallerySchema,
   GalleryInput,
   bookClubSchema,
+  updateBookClubSchema,
   BookClubInput,
 } from '@/schemas';
 
@@ -112,12 +116,18 @@ export class NewsService {
   }
 
   static async updateNews(id: string, input: Partial<NewsInput>): Promise<News> {
+    const validated = updateNewsSchema.parse({ ...input, id });
+    const { id: targetId, ...fields } = validated;
     const admin = getSupabaseAdminClient();
-    const updateData: Record<string, any> = { ...input, updated_at: new Date().toISOString() };
+    const updateData: Record<string, any> = {
+      ...fields,
+      image_url: fields.image_url === '' ? null : fields.image_url,
+      updated_at: new Date().toISOString(),
+    };
     const { data, error } = await admin
       .from('noticias')
       .update(updateData as any)
-      .eq('id', id)
+      .eq('id', targetId)
       .select('*')
       .single();
     if (error) throw new Error(error.message);
@@ -162,12 +172,19 @@ export class EventsService {
   }
 
   static async updateEvent(id: string, input: Partial<EventInput>): Promise<EventItem> {
+    const validated = updateEventSchema.parse({ ...input, id });
+    const { id: targetId, ...fields } = validated;
     const admin = getSupabaseAdminClient();
-    const updateData: Record<string, any> = { ...input, updated_at: new Date().toISOString() };
+    const updateData: Record<string, any> = {
+      ...fields,
+      registration_url: fields.registration_url === '' ? null : fields.registration_url,
+      image_url: fields.image_url === '' ? null : fields.image_url,
+      updated_at: new Date().toISOString(),
+    };
     const { data, error } = await admin
       .from('eventos')
       .update(updateData as any)
-      .eq('id', id)
+      .eq('id', targetId)
       .select('*')
       .single();
     if (error) throw new Error(error.message);
@@ -215,12 +232,14 @@ export class GalleryService {
   }
 
   static async updateGalleryItem(id: string, input: Partial<GalleryInput>): Promise<GalleryItem> {
+    const validated = updateGallerySchema.parse({ ...input, id });
+    const { id: targetId, ...fields } = validated;
     const admin = getSupabaseAdminClient();
-    const updateData: Record<string, any> = { ...input, updated_at: new Date().toISOString() };
+    const updateData: Record<string, any> = { ...fields, updated_at: new Date().toISOString() };
     const { data, error } = await admin
       .from('galeria')
       .update(updateData as any)
-      .eq('id', id)
+      .eq('id', targetId)
       .select('*')
       .single();
     if (error) throw new Error(error.message);
@@ -266,12 +285,21 @@ export class BookClubService {
   }
 
   static async updateClub(id: string, input: Partial<BookClubInput>): Promise<BookClub> {
+    const { books: _ignoredBooks, ...cleanInput } = input as Record<string, any>;
+    const validated = updateBookClubSchema.parse({ ...cleanInput, id });
+    const { id: targetId, ...fields } = validated;
     const admin = getSupabaseAdminClient();
-    const updateData: Record<string, any> = { ...input, updated_at: new Date().toISOString() };
+    // Normaliza cadenas vacías a null para evitar errores de UUID inválido en PostgreSQL
+    const updateData: Record<string, any> = {
+      ...fields,
+      book_id: fields.book_id ? fields.book_id : null,
+      external_link: fields.external_link ? fields.external_link : null,
+      updated_at: new Date().toISOString(),
+    };
     const { data, error } = await admin
       .from('club_lectura')
       .update(updateData as any)
-      .eq('id', id)
+      .eq('id', targetId)
       .select('*')
       .single();
     if (error) throw new Error(error.message);
