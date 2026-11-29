@@ -17,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Prensa', href: '#noticias' },
   { label: 'Lanzamiento', href: '#eventos' },
   { label: 'Galería', href: '#galeria' },
+  { label: 'Sello', href: '#sello-literario' },
   { label: 'Contacto', href: '#contacto' },
 ];
 

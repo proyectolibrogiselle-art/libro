@@ -467,15 +467,16 @@ a {
 .nav-desktop-links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 18px;
 }
 
 .nav-desktop-link {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
   position: relative;
   padding: 4px 0;
 }
