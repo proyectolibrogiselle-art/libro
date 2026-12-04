@@ -39,11 +39,31 @@ export async function generateMetadata({ params }: SubdomainPageProps): Promise<
     'Novela oficial de Carmen Ibáñez.';
   const coverImage = book?.cover_url || '/images/giselle-oficial.jpg';
 
+  const canonicalPath = `/${slug.toLowerCase()}`;
+
   return {
     title: `${title} — Novela de Carmen Ibáñez`,
     description,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
-      title: `${title} — Carmen Ibáñez`,
+      title: `${title} — Novela de Carmen Ibáñez`,
+      description,
+      url: `https://carmenibanez.cl${canonicalPath}`,
+      siteName: 'Carmen Ibáñez — Escritora',
+      locale: 'es_CL',
+      type: 'book',
+      images: [
+        {
+          url: coverImage,
+          alt: `${title} — Novela de Carmen Ibáñez`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} — Novela de Carmen Ibáñez`,
       description,
       images: [coverImage],
     },

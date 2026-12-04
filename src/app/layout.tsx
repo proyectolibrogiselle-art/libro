@@ -14,6 +14,17 @@ export const metadata: Metadata = {
   },
   description:
     'Sitio oficial de Carmen Ibáñez, escritora chilena de narrativa psicológica y autora de la novela «Giselle». Lanzamiento oficial 7 de diciembre de 2026.',
+  keywords: [
+    'Carmen Ibáñez',
+    'Carmen Ibañez',
+    'Carmen Ibáñez escritora',
+    'Giselle novela',
+    'Carmen Ibáñez Giselle',
+    'escritora chilena',
+    'narrativa psicológica',
+    'Antonia novela',
+  ],
+  authors: [{ name: 'Carmen Ibáñez', url: SITE_URL }],
   metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/',
@@ -53,10 +64,21 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: 'Carmen Ibáñez',
+        alternateName: ['Carmen Ibañez', 'Carmen Ibáñez Escritora'],
+        inLanguage: 'es-CL',
+        publisher: {
+          '@id': `${SITE_URL}/#person`,
+        },
+      },
+      {
         '@type': 'Person',
         '@id': `${SITE_URL}/#person`,
         name: 'Carmen Ibáñez',
-        alternateName: 'Ángela del Carmen Soto Ibáñez',
+        alternateName: ['Carmen Ibañez', 'Ángela del Carmen Soto Ibáñez', 'Carmen Ibáñez Escritora'],
         url: SITE_URL,
         image: `${SITE_URL}/images/giselle-portada.png`,
         jobTitle: 'Escritora',
@@ -90,6 +112,28 @@ export default function RootLayout({
           priceCurrency: 'CLP',
           availability: 'https://schema.org/PreOrder',
           url: `${SITE_URL}/giselle`,
+        },
+      },
+      {
+        '@type': 'Event',
+        name: 'Lanzamiento oficial de la novela «Giselle» — Carmen Ibáñez',
+        startDate: '2026-12-07',
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: {
+          '@type': 'Place',
+          name: 'Santiago, Chile',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Santiago',
+            addressCountry: 'CL',
+          },
+        },
+        organizer: {
+          '@id': `${SITE_URL}/#person`,
+        },
+        about: {
+          '@id': `${SITE_URL}/giselle#book`,
         },
       },
     ],
