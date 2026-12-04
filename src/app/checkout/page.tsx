@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import CheckoutClient from '@/components/CheckoutClient';
+import { isGetnetConfigured } from '@/lib/getnet';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Finalizar compra — Giselle',
@@ -8,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function CheckoutPage() {
-  return <CheckoutClient />;
+  return <CheckoutClient gatewayPending={!isGetnetConfigured()} />;
 }

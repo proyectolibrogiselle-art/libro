@@ -14,12 +14,12 @@ import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
 import ParallaxFrame from '@/components/ParallaxFrame';
 import AuthorPoetics from '@/components/AuthorPoetics';
 import QrShareModal from '@/components/QrShareModal';
+import AddToCartButton from '@/components/AddToCartButton';
 import { getBookPurchaseInfo } from '@/lib/purchase';
 import { isSafeHttpUrl } from '@/schemas/url';
 import {
   PinIcon,
   ArrowRightIcon,
-  ShoppingBagIcon,
 } from '@/components/Icons';
 
 // Revalidación periódica (ISR)
@@ -208,17 +208,10 @@ export default async function HomePage() {
 
               {/* Acciones alineadas en horizontal con imán sutil */}
               <div className="cta-row-inline" style={{ marginBottom: '44px' }}>
-                <a
-                  href={purchase.href}
-                  target={purchase.isExternalLink ? '_blank' : undefined}
-                  rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
-                  className="btn-copper"
-                  data-magnetic="true"
-                  data-cursor="RESERVAR"
-                >
-                  <ShoppingBagIcon size={16} />
-                  <span>Reservar «Giselle» · {purchase.price}</span>
-                </a>
+                <AddToCartButton
+                  variant="copper"
+                  label={`Comprar «Giselle» · ${purchase.price}`}
+                />
                 <Link href="/giselle" className="btn-platinum-outline" data-cursor="EXPLORAR">
                   <span>Explorar la novela</span>
                   <ArrowRightIcon size={15} />

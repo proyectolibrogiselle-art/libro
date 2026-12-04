@@ -15,7 +15,11 @@ import {
 import { isValidChileanRut } from '@/schemas/order.schema';
 import { ArrowLeftIcon, ArrowRightIcon, ShieldCheckIcon } from '@/components/Icons';
 
-export default function CheckoutClient() {
+interface CheckoutClientProps {
+  gatewayPending?: boolean;
+}
+
+export default function CheckoutClient({ gatewayPending = false }: CheckoutClientProps) {
   const router = useRouter();
   const {
     quantity,
@@ -256,6 +260,44 @@ export default function CheckoutClient() {
       </header>
 
       <main style={{ maxWidth: '1160px', margin: '0 auto', padding: '42px 24px 72px' }}>
+        {gatewayPending && (
+          <div
+            role="status"
+            style={{
+              marginBottom: '26px',
+              padding: '14px 18px',
+              borderRadius: '4px',
+              border: '1px solid #C99D5B',
+              backgroundColor: '#FFF8EC',
+              color: '#3A2B14',
+            }}
+          >
+            <p
+              className="montserrat-body"
+              style={{
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                margin: '0 0 4px',
+                color: '#7A5218',
+              }}
+            >
+              Pagos en línea en validación bancaria
+            </p>
+            <p className="montserrat-body" style={{ fontSize: '0.88rem', lineHeight: 1.55, margin: 0 }}>
+              La pasarela Getnet Chile (Banco Santander) está en validación final para el lanzamiento del 7 de diciembre de 2026. Puedes revisar aquí el valor y la modalidad de despacho por pagar; mientras tanto, si quieres asegurar tu ejemplar escríbenos a{' '}
+              <a
+                href="mailto:contacto@carmenibanez.cl"
+                style={{ color: '#7A5218', fontWeight: 600, textDecoration: 'underline' }}
+              >
+                contacto@carmenibanez.cl
+              </a>
+              .
+            </p>
+          </div>
+        )}
+
         <div style={{ marginBottom: '28px' }}>
           <span className="folio-kicker" style={{ color: '#8C652E' }}>
             Despacho a todo Chile · Pago seguro
