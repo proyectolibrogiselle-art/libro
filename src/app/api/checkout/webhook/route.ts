@@ -3,29 +3,56 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
   getGetnetSessionStatus,
   isGetnetConfigured,
+  isVerifiedApprovedPayment,
   verifyGetnetWebhookSignature,
 } from '@/lib/getnet';
+import { NO_STORE_HEADERS, readBoundedJson } from '@/lib/security';
+
+const MAX_WEBHOOK_AGE_MS = 24 * 60 * 60 * 1000;
 
 export async function POST(req: NextRequest) {
   if (!isGetnetConfigured()) {
     return NextResponse.json(
       { success: false, error: 'Pasarela Getnet no configurada.' },
-      { status: 503 }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 
   try {
-    const body = await req.json().catch(() => null);
+    const bounded = await readBoundedJson(req, 16384);
+    if (!bounded.ok) {
+      return NextResponse.json(
+        { success: false, error: bounded.error },
+        { status: bounded.status, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const body = bounded.data as Record<string, any>;
     const requestId = Number(body?.requestId);
     const reference = typeof body?.reference === 'string' ? body.reference.trim() : '';
     const signature = typeof body?.signature === 'string' ? body.signature.trim() : '';
     const rawStatus = typeof body?.status?.status === 'string' ? body.status.status.trim() : '';
     const statusDate = typeof body?.status?.date === 'string' ? body.status.date.trim() : '';
 
-    if (!Number.isFinite(requestId) || requestId <= 0 || !reference || !signature || !rawStatus || !statusDate) {
+    if (
+      !Number.isInteger(requestId) ||
+      requestId <= 0 ||
+      !reference ||
+      !signature ||
+      !rawStatus ||
+      !statusDate
+    ) {
       return NextResponse.json(
-        { success: false, error: 'Payload de notificación incompleto.' },
-        { status: 400 }
+        { success: false, error: 'Payload de notificación incompleto o inválido.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const parsedDateMs = Date.parse(statusDate);
+    if (Number.isNaN(parsedDateMs) || Math.abs(Date.now() - parsedDateMs) > MAX_WEBHOOK_AGE_MS) {
+      return NextResponse.json(
+        { success: false, error: 'Notificación fuera de ventana temporal válida.' },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -39,40 +66,73 @@ export async function POST(req: NextRequest) {
     if (!validSignature) {
       return NextResponse.json(
         { success: false, error: 'Firma de notificación inválida.' },
-        { status: 401 }
+        { status: 401, headers: NO_STORE_HEADERS }
       );
     }
 
-    // Reconsultar estado autoritativo directo en Getnet antes de actualizar el pedido
-    const remote = await getGetnetSessionStatus(requestId);
     const admin = getSupabaseAdminClient();
+    const { data: order, error: findErr } = await admin
+      .from('pedidos')
+      .select('id, order_number, total_clp, payment_status')
+      .eq('order_number', reference)
+      .eq('getnet_request_id', requestId)
+      .single();
+
+    if (findErr || !order) {
+      return NextResponse.json(
+        { success: false, error: 'Orden asociada no encontrada.' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    // Nunca degradar ni reprocesar un pedido ya aprobado
+    if (order.payment_status === 'approved') {
+      return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
+    }
+
+    const remote = await getGetnetSessionStatus(requestId);
+    let nextStatus = remote.mappedStatus;
+
+    if (nextStatus === 'approved') {
+      if (!isVerifiedApprovedPayment(remote, order.order_number, order.total_clp)) {
+        console.error('[SECURITY FRAUD ALERT] Desajuste de pago en Getnet (webhook):', {
+          orderNumber: order.order_number,
+          expectedTotal: order.total_clp,
+          paidTotal: remote.paidTotal,
+          paidCurrency: remote.paidCurrency,
+          remoteReference: remote.reference,
+          isPartial: remote.isPartial,
+        });
+        return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
+      }
+    }
 
     const { error } = await admin
       .from('pedidos')
       .update({
-        payment_status: remote.mappedStatus,
+        payment_status: nextStatus,
         getnet_status_reason: remote.reason,
         getnet_status_message: remote.message,
         getnet_authorization: remote.authorization,
         getnet_payment_method: remote.paymentMethod,
       })
-      .eq('order_number', reference)
-      .eq('getnet_request_id', requestId);
+      .eq('id', order.id)
+      .neq('payment_status', 'approved');
 
     if (error) {
       console.error('[GetnetWebhook] Error actualizando pedido:', error.message);
       return NextResponse.json(
         { success: false, error: 'Error interno procesando notificación.' },
-        { status: 500 }
+        { status: 500, headers: NO_STORE_HEADERS }
       );
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     console.error('[GetnetWebhook] Excepción:', err);
     return NextResponse.json(
       { success: false, error: 'Error procesando notificación.' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

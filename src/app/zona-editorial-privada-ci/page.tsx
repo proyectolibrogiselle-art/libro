@@ -14,6 +14,7 @@ export default function AntigravityAdminPanel() {
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
@@ -105,6 +106,10 @@ export default function AntigravityAdminPanel() {
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentPassword) {
+      setStatusMessage({ type: 'error', text: 'Ingresa tu contraseña actual para confirmar el cambio.' });
+      return;
+    }
     if (newPassword.length < 12) {
       setStatusMessage({ type: 'error', text: 'La nueva contraseña debe tener al menos 12 caracteres.' });
       return;
@@ -115,12 +120,13 @@ export default function AntigravityAdminPanel() {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newPassword }),
+        body: JSON.stringify({ currentPassword, newPassword }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
         throw new Error(data?.error || 'No se pudo cambiar la contraseña.');
       }
+      setCurrentPassword('');
       setNewPassword('');
       setShowPasswordModal(false);
       setStatusMessage({ type: 'success', text: 'Contraseña actualizada correctamente en Supabase Auth.' });
@@ -501,6 +507,18 @@ export default function AntigravityAdminPanel() {
           className="glass-panel"
           style={{ padding: '20px 24px', marginBottom: '24px', display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}
         >
+          <div style={{ flex: 1, minWidth: '210px' }}>
+            <label style={labelStyle}>Contraseña actual</label>
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Tu contraseña actual..."
+              style={{ ...inputStyle, marginBottom: 0 }}
+            />
+          </div>
           <div style={{ flex: 1, minWidth: '240px' }}>
             <label style={labelStyle}>Nueva contraseña (mínimo 12 caracteres)</label>
             <input

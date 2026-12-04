@@ -5,6 +5,7 @@ import { CHILE_REGIONS } from '@/lib/shop-config';
  * Limpia un RUT chileno dejando solo dígitos y K mayúscula (sin puntos ni guión).
  */
 export function cleanRutBodyAndDv(raw: string): string {
+  if (raw.length > 20) return '';
   return raw.replace(/[^0-9kK]/g, '').toUpperCase();
 }
 
@@ -18,15 +19,19 @@ export function normalizeChileanRut(raw: string): string {
 }
 
 /**
- * Valida dígito verificador de RUT chileno mediante algoritmo Módulo 11.
+ * Valida dígito verificador de RUT chileno mediante algoritmo Módulo 11,
+ * rechazando RUTs degenerados o de dígitos repetidos.
  */
 export function isValidChileanRut(raw: string): boolean {
+  if (!raw || raw.length > 20) return false;
   const clean = cleanRutBodyAndDv(raw);
   if (clean.length < 8 || clean.length > 9) return false;
 
   const body = clean.slice(0, -1);
   const dv = clean.slice(-1);
   if (!/^\d+$/.test(body)) return false;
+  if (Number(body) < 1_000_000) return false;
+  if (/^(\d)\1+$/.test(body)) return false;
 
   let sum = 0;
   let factor = 2;
@@ -64,6 +69,7 @@ export const createCheckoutSchema = z.object({
   buyerRut: z
     .string({ required_error: 'El RUT es obligatorio' })
     .trim()
+    .max(20, 'El RUT no puede superar 20 caracteres')
     .refine(isValidChileanRut, 'Ingresa un RUT chileno válido (ej: 12.345.678-9)')
     .transform(normalizeChileanRut),
   buyerEmail: z
@@ -75,6 +81,8 @@ export const createCheckoutSchema = z.object({
   buyerPhone: z
     .string({ required_error: 'El teléfono es obligatorio' })
     .trim()
+    .max(25, 'El teléfono no puede superar 25 caracteres')
+    .regex(/^[+\d\s()-]+$/, 'El teléfono contiene caracteres inválidos')
     .refine((val) => {
       const digits = val.replace(/\D/g, '');
       return digits.length >= 8 && digits.length <= 15;
@@ -120,6 +128,17 @@ export const createCheckoutSchema = z.object({
   acceptedTerms: z.literal(true, {
     errorMap: () => ({ message: 'Debes aceptar los Términos y Condiciones de despacho' }),
   }),
+  turnstileToken: z
+    .string()
+    .trim()
+    .max(4096)
+    .optional()
+    .default(''),
+  website_hp: z
+    .string()
+    .max(200)
+    .optional()
+    .default(''),
 });
 
 export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;

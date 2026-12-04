@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/components/CartProvider';
@@ -49,6 +49,59 @@ export default function CheckoutClient() {
   const [shippingApartment, setShippingApartment] = useState('');
   const [shippingNotes, setShippingNotes] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [websiteHp, setWebsiteHp] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
+  const rawSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
+  const hasTurnstile = Boolean(rawSiteKey && !rawSiteKey.includes('xxxxxxxx'));
+
+  useEffect(() => {
+    if (!hasTurnstile) return;
+
+    const renderWidget = () => {
+      if (turnstileContainerRef.current && window.turnstile && !widgetIdRef.current) {
+        try {
+          const id = window.turnstile.render(turnstileContainerRef.current, {
+            sitekey: rawSiteKey,
+            theme: 'dark',
+            callback: (token: string) => setTurnstileToken(token),
+            'expired-callback': () => setTurnstileToken(''),
+            'error-callback': () => setTurnstileToken(''),
+          });
+          widgetIdRef.current = id;
+        } catch (err) {
+          console.warn('[CheckoutTurnstile] Error inicializando widget:', err);
+        }
+      }
+    };
+
+    let script = document.getElementById('cf-turnstile-script') as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = 'cf-turnstile-script';
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = renderWidget;
+      document.body.appendChild(script);
+    } else if (window.turnstile) {
+      renderWidget();
+    }
+
+    return () => {
+      if (widgetIdRef.current && window.turnstile) {
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // Limpieza silenciosa
+        }
+        widgetIdRef.current = null;
+      }
+    };
+  }, [hasTurnstile, rawSiteKey]);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -64,6 +117,12 @@ export default function CheckoutClient() {
 
     if (!acceptedTerms) {
       setErrorMessage('Debes aceptar los Términos y Condiciones de despacho para continuar.');
+      return;
+    }
+
+    const effectiveTurnstileToken = hasTurnstile ? turnstileToken : 'local-dev-preview';
+    if (hasTurnstile && !turnstileToken) {
+      setErrorMessage('Por favor completa la verificación de seguridad anti-bots antes de pagar.');
       return;
     }
 
@@ -88,21 +147,42 @@ export default function CheckoutClient() {
           shippingNotes: shippingNotes.trim() || null,
           dedicationNote: dedicationNote.trim() || null,
           acceptedTerms: true,
+          turnstileToken: effectiveTurnstileToken,
+          website_hp: websiteHp,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
+        if (hasTurnstile && widgetIdRef.current && window.turnstile) {
+          window.turnstile.reset(widgetIdRef.current);
+          setTurnstileToken('');
+        }
         setErrorMessage(data?.error || 'No se pudo procesar tu solicitud. Revisa los datos.');
         return;
       }
 
-      clearCart();
       if (data.mode === 'getnet' && data.processUrl) {
+        let safeOrigin = false;
+        try {
+          const parsedUrl = new URL(data.processUrl);
+          safeOrigin =
+            parsedUrl.protocol === 'https:' &&
+            (parsedUrl.origin === 'https://checkout.getnet.cl' ||
+              parsedUrl.origin === 'https://checkout.test.getnet.cl');
+        } catch {
+          safeOrigin = false;
+        }
+        if (!safeOrigin) {
+          setErrorMessage('La URL de redirección recibida no corresponde a Getnet oficial.');
+          return;
+        }
+        // Conservar carrito hasta confirmar pago aprobado en /checkout/retorno
         window.location.href = data.processUrl;
         return;
       }
       if (data.returnUrl) {
+        clearCart();
         router.push(data.returnUrl);
       }
     } catch {
@@ -532,6 +612,25 @@ export default function CheckoutClient() {
                 .
               </span>
             </label>
+
+            {hasTurnstile && (
+              <div style={{ marginBottom: '16px' }}>
+                <div ref={turnstileContainerRef} />
+              </div>
+            )}
+
+            {/* Honeypot invisible anti-bots */}
+            <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
+              <label htmlFor="checkout-website-hp">Sitio web</label>
+              <input
+                id="checkout-website-hp"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={websiteHp}
+                onChange={(e) => setWebsiteHp(e.target.value)}
+              />
+            </div>
 
             {errorMessage && (
               <div

@@ -1,7 +1,12 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { getGetnetSessionStatus, isGetnetConfigured } from '@/lib/getnet';
+import {
+  getGetnetSessionStatus,
+  isGetnetConfigured,
+  isVerifiedApprovedPayment,
+} from '@/lib/getnet';
+import { checkRateLimit, NO_STORE_HEADERS } from '@/lib/security';
 
 function safeTokenEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');
@@ -11,6 +16,14 @@ function safeTokenEqual(a: string, b: string): boolean {
 }
 
 export async function GET(req: NextRequest) {
+  const rate = await checkRateLimit(req, 'checkout-status', 30, 1);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: rate.error },
+      { status: rate.status || 429, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const ref = (searchParams.get('ref') || '').trim();
   const token = (searchParams.get('token') || '').trim();
@@ -19,7 +32,7 @@ export async function GET(req: NextRequest) {
   if (!ref || !token || ref.length > 40 || token.length < 16 || token.length > 128) {
     return NextResponse.json(
       { success: false, error: 'Referencia o token de pedido inválido.' },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -28,7 +41,7 @@ export async function GET(req: NextRequest) {
     const { data: order, error } = await admin
       .from('pedidos')
       .select(
-        'id, order_number, book_slug, book_title, quantity, unit_price_clp, shipping_cost_clp, total_clp, shipping_mode, shipping_courier, buyer_name, buyer_surname, shipping_region, shipping_commune, payment_provider, payment_status, fulfillment_status, tracking_code, getnet_request_id, getnet_status_reason, getnet_status_message, getnet_authorization, getnet_payment_method, status_token, created_at'
+        'id, order_number, book_slug, book_title, quantity, unit_price_clp, shipping_cost_clp, total_clp, shipping_mode, shipping_courier, buyer_name, buyer_surname, shipping_region, shipping_commune, payment_provider, payment_status, fulfillment_status, tracking_code, getnet_request_id, getnet_status_reason, getnet_status_message, getnet_authorization, getnet_payment_method, status_token, created_at, updated_at'
       )
       .eq('order_number', ref)
       .single();
@@ -36,7 +49,7 @@ export async function GET(req: NextRequest) {
     if (error || !order || !safeTokenEqual(order.status_token, token)) {
       return NextResponse.json(
         { success: false, error: 'Pedido no encontrado.' },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -45,12 +58,34 @@ export async function GET(req: NextRequest) {
     let authorization = order.getnet_authorization;
     let paymentMethod = order.getnet_payment_method;
 
-    // Si estaba pendiente en Getnet, consultar el estado autoritativo directamente al servidor de Getnet
-    if (order.getnet_request_id && isGetnetConfigured() && order.payment_status === 'pending') {
+    const msSinceUpdate = Date.now() - new Date(order.updated_at).getTime();
+    const shouldThrottlePoll = order.getnet_status_reason !== null && msSinceUpdate < 4000;
+
+    // Solo reconsultar si NO es un pago ya aprobado definitivamente
+    if (
+      order.getnet_request_id &&
+      isGetnetConfigured() &&
+      (order.payment_status === 'pending' || order.payment_status === 'cancelled') &&
+      !shouldThrottlePoll
+    ) {
       try {
         const remote = await getGetnetSessionStatus(order.getnet_request_id);
         let nextStatus = remote.mappedStatus;
-        if (cancelled && nextStatus === 'pending') {
+
+        if (nextStatus === 'approved') {
+          if (!isVerifiedApprovedPayment(remote, order.order_number, order.total_clp)) {
+            console.error('[SECURITY FRAUD ALERT] Desajuste de pago en Getnet (status):', {
+              orderNumber: order.order_number,
+              expectedTotal: order.total_clp,
+              paidTotal: remote.paidTotal,
+              paidCurrency: remote.paidCurrency,
+              remoteReference: remote.reference,
+              isPartial: remote.isPartial,
+            });
+            nextStatus = 'pending';
+          }
+        } else if (cancelled && nextStatus === 'pending') {
+          // Mostrar como cancelado en el retorno sin cerrar definitivamente ante eventual webhook
           nextStatus = 'cancelled';
         }
 
@@ -63,7 +98,8 @@ export async function GET(req: NextRequest) {
             getnet_authorization: remote.authorization,
             getnet_payment_method: remote.paymentMethod,
           })
-          .eq('id', order.id);
+          .eq('id', order.id)
+          .neq('payment_status', 'approved');
 
         if (updError) {
           console.warn('[CheckoutStatus] Advertencia actualizando estado:', updError.message);
@@ -78,42 +114,41 @@ export async function GET(req: NextRequest) {
       }
     } else if (cancelled && order.payment_status === 'pending') {
       currentPaymentStatus = 'cancelled';
-      await admin
-        .from('pedidos')
-        .update({ payment_status: 'cancelled' })
-        .eq('id', order.id);
     }
 
-    return NextResponse.json({
-      success: true,
-      order: {
-        orderNumber: order.order_number,
-        bookSlug: order.book_slug,
-        bookTitle: order.book_title,
-        quantity: order.quantity,
-        unitPriceClp: order.unit_price_clp,
-        shippingCostClp: order.shipping_cost_clp,
-        totalClp: order.total_clp,
-        shippingMode: order.shipping_mode,
-        shippingCourier: order.shipping_courier,
-        buyerFullName: `${order.buyer_name} ${order.buyer_surname}`.trim(),
-        shippingRegion: order.shipping_region,
-        shippingCommune: order.shipping_commune,
-        paymentProvider: order.payment_provider,
-        paymentStatus: currentPaymentStatus,
-        fulfillmentStatus: order.fulfillment_status,
-        trackingCode: order.tracking_code,
-        statusMessage,
-        authorization,
-        paymentMethod,
-        createdAt: order.created_at,
+    return NextResponse.json(
+      {
+        success: true,
+        order: {
+          orderNumber: order.order_number,
+          bookSlug: order.book_slug,
+          bookTitle: order.book_title,
+          quantity: order.quantity,
+          unitPriceClp: order.unit_price_clp,
+          shippingCostClp: order.shipping_cost_clp,
+          totalClp: order.total_clp,
+          shippingMode: order.shipping_mode,
+          shippingCourier: order.shipping_courier,
+          buyerFullName: `${order.buyer_name} ${order.buyer_surname}`.trim(),
+          shippingRegion: order.shipping_region,
+          shippingCommune: order.shipping_commune,
+          paymentProvider: order.payment_provider,
+          paymentStatus: currentPaymentStatus,
+          fulfillmentStatus: order.fulfillment_status,
+          trackingCode: order.tracking_code,
+          statusMessage,
+          authorization,
+          paymentMethod,
+          createdAt: order.created_at,
+        },
       },
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err) {
     console.error('[CheckoutStatus] Excepción:', err);
     return NextResponse.json(
       { success: false, error: 'Error al consultar el estado del pedido.' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

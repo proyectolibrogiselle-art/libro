@@ -11,7 +11,12 @@ export const config = {
 };
 
 function attachRobotsHeaderIfPrivate(pathname: string, res: NextResponse): NextResponse {
-  if (pathname === '/zona-editorial-privada-ci' || pathname.startsWith('/zona-editorial-privada-ci/')) {
+  if (
+    pathname === '/zona-editorial-privada-ci' ||
+    pathname.startsWith('/zona-editorial-privada-ci/') ||
+    pathname === '/checkout' ||
+    pathname.startsWith('/checkout/')
+  ) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
   return res;
@@ -30,10 +35,15 @@ export default async function middleware(req: NextRequest) {
     return attachRobotsHeaderIfPrivate(url.pathname, NextResponse.next());
   }
 
-  // Redirección canónica 301 para SEO: /subdomains/[slug] -> /[slug]
+  // Redirección canónica 301 para SEO: /subdomains/[slug] -> /[slug] (previene Open Redirect con //)
   if (url.pathname.startsWith('/subdomains/')) {
     const cleanPath = url.pathname.replace(/^\/subdomains/, '');
-    return NextResponse.redirect(new URL(cleanPath, req.url), 301);
+    const safePath = /^\/[^/\\]/.test(cleanPath) ? cleanPath : '/';
+    const target = new URL(safePath, req.nextUrl.origin);
+    if (target.origin !== req.nextUrl.origin) {
+      return NextResponse.redirect(new URL('/', req.nextUrl.origin), 301);
+    }
+    return NextResponse.redirect(target, 301);
   }
 
   const hostname = req.headers.get('host') || '';

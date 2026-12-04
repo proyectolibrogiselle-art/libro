@@ -5,6 +5,7 @@ export type GetnetEnvironment = 'test' | 'production';
 
 export interface GetnetConfig {
   env: GetnetEnvironment;
+  envAllowed: boolean;
   baseUrl: string;
   login: string;
   secretKey: string;
@@ -13,27 +14,42 @@ export interface GetnetConfig {
 const TEST_BASE_URL = 'https://checkout.test.getnet.cl';
 const PROD_BASE_URL = 'https://checkout.getnet.cl';
 
-const ALLOWED_GETNET_ORIGINS = [TEST_BASE_URL, PROD_BASE_URL] as const;
-
+/**
+ * Obtiene la configuración activa de Getnet Chile.
+ * En producción exige GETNET_ENV=production a menos que ALLOW_GETNET_TEST_IN_PROD=true.
+ */
 export function getGetnetConfig(): GetnetConfig {
-  const env: GetnetEnvironment =
-    process.env.GETNET_ENV?.trim().toLowerCase() === 'production' ? 'production' : 'test';
+  const rawEnv = process.env.GETNET_ENV?.trim().toLowerCase() || '';
+  const isProdNode = process.env.NODE_ENV === 'production';
+  const allowTestInProd = process.env.ALLOW_GETNET_TEST_IN_PROD === 'true';
+
+  const env: GetnetEnvironment = rawEnv === 'production' ? 'production' : 'test';
+  const envAllowed = !isProdNode || rawEnv === 'production' || allowTestInProd;
+
   const login = process.env.GETNET_LOGIN?.trim() || '';
   const secretKey = process.env.GETNET_SECRET_KEY?.trim() || '';
 
-  const configuredBaseUrl = process.env.GETNET_BASE_URL?.trim();
   const fallbackBaseUrl = env === 'production' ? PROD_BASE_URL : TEST_BASE_URL;
-  const baseUrl =
-    configuredBaseUrl && ALLOWED_GETNET_ORIGINS.some((o) => configuredBaseUrl.startsWith(o))
-      ? configuredBaseUrl.replace(/\/+$/, '')
-      : fallbackBaseUrl;
+  let baseUrl = fallbackBaseUrl;
 
-  return { env, baseUrl, login, secretKey };
+  const configuredBaseUrl = process.env.GETNET_BASE_URL?.trim();
+  if (configuredBaseUrl) {
+    try {
+      const parsed = new URL(configuredBaseUrl);
+      if (parsed.origin === fallbackBaseUrl) {
+        baseUrl = parsed.origin;
+      }
+    } catch {
+      // Ignorar URL inválida y conservar origen oficial del entorno
+    }
+  }
+
+  return { env, envAllowed, baseUrl, login, secretKey };
 }
 
 export function isGetnetConfigured(): boolean {
-  const { login, secretKey } = getGetnetConfig();
-  return Boolean(login && secretKey);
+  const { envAllowed, login, secretKey } = getGetnetConfig();
+  return Boolean(envAllowed && login && secretKey);
 }
 
 /**
@@ -59,9 +75,19 @@ export function sanitizeGetnetText(value: string): string {
   return value.replace(/[\[\]{}|"'\\*=~¡!]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Valida estrictamente que la URL de redirección coincida con el origen oficial del entorno activo.
+ */
 export function isApprovedGetnetProcessUrl(rawUrl?: string | null): boolean {
   if (!rawUrl) return false;
-  return ALLOWED_GETNET_ORIGINS.some((origin) => rawUrl.startsWith(`${origin}/`));
+  const { envAllowed, baseUrl } = getGetnetConfig();
+  if (!envAllowed) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.origin === baseUrl && parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export interface CreateGetnetSessionParams {
@@ -95,8 +121,8 @@ export async function createGetnetSession(
   params: CreateGetnetSessionParams
 ): Promise<GetnetSessionCreateResult> {
   const config = getGetnetConfig();
-  if (!config.login || !config.secretKey) {
-    throw new Error('Credenciales GETNET_LOGIN / GETNET_SECRET_KEY no configuradas.');
+  if (!config.envAllowed || !config.login || !config.secretKey) {
+    throw new Error('Pasarela Getnet no habilitada para el entorno actual.');
   }
 
   const expiration = new Date(Date.now() + 30 * 60 * 1000).toISOString();
@@ -139,6 +165,7 @@ export async function createGetnetSession(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
     cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
   });
 
   const data = await response.json().catch(() => null);
@@ -150,7 +177,7 @@ export async function createGetnetSession(
   }
 
   if (!isApprovedGetnetProcessUrl(data.processUrl)) {
-    throw new Error('La URL de pago devuelta por Getnet no pertenece a un dominio oficial.');
+    throw new Error('La URL de pago devuelta por Getnet no pertenece al dominio oficial activo.');
   }
 
   return {
@@ -163,8 +190,13 @@ export async function createGetnetSession(
 
 export interface GetnetSessionStatusResult {
   requestId: number;
+  reference: string | null;
   rawStatus: string;
   mappedStatus: PedidoPaymentStatus;
+  isPartial: boolean;
+  hasApprovedPayment: boolean;
+  paidTotal: number;
+  paidCurrency: string;
   reason: string | null;
   message: string | null;
   authorization: string | null;
@@ -174,18 +206,36 @@ export interface GetnetSessionStatusResult {
 export function mapGetnetStatus(rawStatus?: string | null): PedidoPaymentStatus {
   const normalized = (rawStatus || '').trim().toUpperCase();
   if (normalized === 'APPROVED') return 'approved';
-  if (normalized === 'REJECTED') return 'rejected';
-  if (normalized === 'FAILED') return 'rejected';
-  if (normalized === 'PENDING') return 'pending';
+  if (normalized === 'REJECTED' || normalized === 'FAILED') return 'rejected';
   return 'pending';
+}
+
+/**
+ * Verifica que el pago aprobado reportado por Getnet coincida exactamente
+ * con la referencia, moneda CLP y monto total CLP del pedido local (C1).
+ */
+export function isVerifiedApprovedPayment(
+  remote: GetnetSessionStatusResult,
+  expectedOrderNumber: string,
+  expectedTotalClp: number
+): boolean {
+  return (
+    remote.mappedStatus === 'approved' &&
+    !remote.isPartial &&
+    remote.hasApprovedPayment &&
+    remote.reference === expectedOrderNumber &&
+    remote.paidCurrency === 'CLP' &&
+    Number.isFinite(remote.paidTotal) &&
+    remote.paidTotal === expectedTotalClp
+  );
 }
 
 export async function getGetnetSessionStatus(
   requestId: number
 ): Promise<GetnetSessionStatusResult> {
   const config = getGetnetConfig();
-  if (!config.login || !config.secretKey) {
-    throw new Error('Credenciales GETNET_LOGIN / GETNET_SECRET_KEY no configuradas.');
+  if (!config.envAllowed || !config.login || !config.secretKey) {
+    throw new Error('Pasarela Getnet no habilitada para el entorno actual.');
   }
 
   const response = await fetch(`${config.baseUrl}/api/session/${Math.trunc(requestId)}`, {
@@ -195,6 +245,7 @@ export async function getGetnetSessionStatus(
       auth: buildGetnetAuth(config.login, config.secretKey),
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
   });
 
   const data = await response.json().catch(() => null);
@@ -204,20 +255,37 @@ export async function getGetnetSessionStatus(
     throw new Error(`No se pudo consultar el estado de la sesión ${requestId} en Getnet.`);
   }
 
-  const paymentEntry = Array.isArray(data?.payment) ? data.payment[0] : null;
+  const payments = Array.isArray(data?.payment) ? data.payment : [];
+  const approvedPayment = payments.find(
+    (p: any) => String(p?.status?.status || '').toUpperCase() === 'APPROVED'
+  );
+  const primaryPayment = approvedPayment || payments[0] || null;
   const rawStatus = String(statusObj.status);
+  const isPartial = rawStatus.trim().toUpperCase() === 'APPROVED_PARTIAL';
+
+  const paidTotalRaw =
+    approvedPayment?.amount?.to?.total ?? approvedPayment?.amount?.from?.total ?? 0;
+  const paidCurrencyRaw =
+    approvedPayment?.amount?.to?.currency ?? approvedPayment?.amount?.from?.currency ?? '';
 
   return {
     requestId: Number(data?.requestId ?? requestId),
+    reference: data?.request?.payment?.reference
+      ? String(data.request.payment.reference)
+      : null,
     rawStatus,
     mappedStatus: mapGetnetStatus(rawStatus),
+    isPartial,
+    hasApprovedPayment: Boolean(approvedPayment),
+    paidTotal: Number(paidTotalRaw),
+    paidCurrency: String(paidCurrencyRaw).trim().toUpperCase(),
     reason: statusObj?.reason ? String(statusObj.reason) : null,
     message: statusObj?.message ? String(statusObj.message) : null,
-    authorization: paymentEntry?.authorization ? String(paymentEntry.authorization) : null,
-    paymentMethod: paymentEntry?.paymentMethodName
-      ? String(paymentEntry.paymentMethodName)
-      : paymentEntry?.paymentMethod
-        ? String(paymentEntry.paymentMethod)
+    authorization: primaryPayment?.authorization ? String(primaryPayment.authorization) : null,
+    paymentMethod: primaryPayment?.paymentMethodName
+      ? String(primaryPayment.paymentMethodName)
+      : primaryPayment?.paymentMethod
+        ? String(primaryPayment.paymentMethod)
         : null,
   };
 }

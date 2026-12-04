@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useCart } from '@/components/CartProvider';
 import { formatClp } from '@/lib/shop-config';
 import { ArrowLeftIcon } from '@/components/Icons';
 
@@ -15,7 +16,7 @@ interface OrderReceipt {
   buyerFullName: string;
   shippingRegion: string;
   shippingCommune: string;
-  paymentStatus: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'awaiting_gateway';
+  paymentStatus: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'awaiting_gateway' | 'failed';
   fulfillmentStatus: string;
   trackingCode: string | null;
   statusMessage: string | null;
@@ -26,16 +27,24 @@ interface OrderReceipt {
 
 export default function CheckoutReturnClient() {
   const searchParams = useSearchParams();
+  const { clearCart } = useCart();
+
   const ref = searchParams.get('ref') || '';
-  const token = searchParams.get('token') || '';
+  const initialToken = searchParams.get('token') || '';
   const cancelled = searchParams.get('cancelled') === '1';
+
+  const tokenRef = useRef<string>(initialToken);
+  if (initialToken && !tokenRef.current) {
+    tokenRef.current = initialToken;
+  }
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderReceipt | null>(null);
 
   const loadStatus = useCallback(async () => {
-    if (!ref || !token) {
+    const activeToken = tokenRef.current;
+    if (!ref || !activeToken) {
       setError('Falta el código o token de verificación del pedido.');
       setLoading(false);
       return;
@@ -44,20 +53,31 @@ export default function CheckoutReturnClient() {
     setLoading(true);
     setError(null);
     try {
-      const url = `/api/checkout/status?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}${cancelled ? '&cancelled=1' : ''}`;
+      const url = `/api/checkout/status?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(activeToken)}${cancelled ? '&cancelled=1' : ''}`;
       const res = await fetch(url, { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success || !data?.order) {
         setError(data?.error || 'No se pudo obtener el estado del pedido.');
         return;
       }
+
       setOrder(data.order);
+
+      // Limpiar el token de la barra de direcciones tras cargar el comprobante (M3)
+      if (typeof window !== 'undefined' && window.location.search.includes('token=')) {
+        window.history.replaceState({}, '', `/checkout/retorno?ref=${encodeURIComponent(ref)}`);
+      }
+
+      // Vaciar carrito únicamente cuando el pago está aprobado (B1)
+      if (data.order.paymentStatus === 'approved') {
+        clearCart();
+      }
     } catch {
       setError('Error de conexión al consultar el estado del pago.');
     } finally {
       setLoading(false);
     }
-  }, [ref, token, cancelled]);
+  }, [ref, cancelled, clearCart]);
 
   useEffect(() => {
     loadStatus();
@@ -75,6 +95,7 @@ export default function CheckoutReturnClient() {
           subtitle: 'Recibimos tu pago correctamente. Prepararemos tu ejemplar de Giselle para despacho por pagar.',
         };
       case 'rejected':
+      case 'failed':
         return {
           badge: 'Pago rechazado',
           color: '#9C2419',
@@ -90,7 +111,7 @@ export default function CheckoutReturnClient() {
           bg: '#EFE9DE',
           border: '#D7CFC2',
           title: 'Cancelaste el proceso de pago',
-          subtitle: 'No se realizó ningún cobro. Si lo deseas, puedes volver al checkout para intentarlo otra vez.',
+          subtitle: 'No se realizó ningún cobro. Tus datos de carrito siguen guardados por si deseas intentarlo otra vez.',
         };
       case 'awaiting_gateway':
         return {
@@ -232,7 +253,7 @@ export default function CheckoutReturnClient() {
                     Actualizar estado
                   </button>
                 )}
-                {(order.paymentStatus === 'rejected' || order.paymentStatus === 'cancelled') && (
+                {(order.paymentStatus === 'rejected' || order.paymentStatus === 'cancelled' || order.paymentStatus === 'failed') && (
                   <Link href="/checkout" className="btn-noir">
                     Intentar nuevamente
                   </Link>

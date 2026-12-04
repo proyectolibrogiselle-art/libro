@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z, ZodError } from 'zod';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { requireAdminUser } from '@/lib/supabase/server-auth';
+import { NO_STORE_HEADERS } from '@/lib/security';
 import { BooksService } from '@/lib/supabase/books.service';
 import {
   AuthorsService,
@@ -88,19 +89,20 @@ export async function GET(_req: NextRequest, { params }: RouteProps) {
           .select(
             'id, order_number, book_slug, book_title, quantity, unit_price_clp, shipping_cost_clp, total_clp, shipping_mode, shipping_courier, buyer_name, buyer_surname, buyer_rut, buyer_email, buyer_phone, shipping_region, shipping_commune, shipping_address, shipping_apartment, shipping_notes, dedication_note, payment_provider, payment_status, fulfillment_status, tracking_code, getnet_request_id, getnet_status_reason, getnet_status_message, getnet_authorization, getnet_payment_method, created_at, updated_at'
           )
-          .order('created_at', { ascending: false });
+          .order('created_at', { ascending: false })
+          .limit(100);
         break;
       default:
-        return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
+        return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const { data, error } = await query;
     if (error) {
       console.error(`[AdminAPI GET] Error Supabase en ${module}:`, error.message);
-      return NextResponse.json({ success: false, error: 'Error al consultar registros.' }, { status: 500 });
+      return NextResponse.json({ success: false, error: 'Error al consultar registros.' }, { status: 500, headers: NO_STORE_HEADERS });
     }
 
-    return NextResponse.json({ success: true, data: data || [] });
+    return NextResponse.json({ success: true, data: data || [] }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     console.error(`[AdminAPI GET] Excepción en ${module}:`, error);
     return NextResponse.json({ success: false, error: 'Error interno al consultar registros.' }, { status: 500 });

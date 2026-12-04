@@ -15,7 +15,7 @@ export type Json =
 export type BookStatus = 'draft' | 'writing' | 'published';
 export type GaleriaCategory = 'Inspiración' | 'Fanart' | 'Eventos';
 export type ClubLecturaStatus = 'active' | 'completed' | 'upcoming' | 'archived';
-export type PedidoPaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'awaiting_gateway';
+export type PedidoPaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'awaiting_gateway' | 'failed';
 export type PedidoFulfillmentStatus = 'nuevo' | 'preparando' | 'despachado' | 'entregado' | 'cancelado';
 export type ShippingCourier = 'starken' | 'chilexpress';
 
