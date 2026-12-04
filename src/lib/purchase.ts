@@ -46,11 +46,8 @@ export function getBookPurchaseInfo(bookTitle = 'Giselle') {
     price: BOOK_PRICE_CLP,
     href: hasExternalLink ? paymentUrl! : fallbackMailto,
     isExternalLink: hasExternalLink,
-    buttonLabel: hasExternalLink
-      ? `Comprar libro · ${BOOK_PRICE_CLP}`
-      : `Comprar / Reservar · ${BOOK_PRICE_CLP}`,
-    helperText: hasExternalLink
-      ? 'Pago en línea seguro · Coordinación de envío o retiro en Santiago y regiones'
-      : 'Reserva directa con confirmación de pago y coordinación de entrega',
+    buttonLabel: `Comprar libro · ${BOOK_PRICE_CLP}`,
+    helperText:
+      'Compra en línea segura con Getnet · Despacho por pagar a todo Chile (Starken o Chilexpress)',
   };
 }
