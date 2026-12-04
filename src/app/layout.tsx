@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 import ReadingProgress from '@/components/ReadingProgress';
 import SmoothExperienceProvider from '@/components/SmoothExperienceProvider';
+import { CartProvider } from '@/components/CartProvider';
+import CartDrawer from '@/components/CartDrawer';
 
 const SITE_URL = 'https://carmenibanez.cl';
 
@@ -104,7 +106,10 @@ export default function RootLayout({
           }}
         />
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-          <SmoothExperienceProvider>{children}</SmoothExperienceProvider>
+          <CartProvider>
+            <SmoothExperienceProvider>{children}</SmoothExperienceProvider>
+            <CartDrawer />
+          </CartProvider>
         </div>
       </body>
     </html>

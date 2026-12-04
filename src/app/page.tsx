@@ -1107,6 +1107,12 @@ export default async function HomePage() {
             >
               Prensa y contacto
             </a>
+            <Link
+              href="/terminos"
+              className="montserrat-body petrol-footer-link"
+            >
+              Términos y envíos
+            </Link>
             <QrShareModal variant="dark" />
           </div>
 

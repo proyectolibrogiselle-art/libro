@@ -506,6 +506,50 @@ a {
   color: var(--accent-platinum-bright);
 }
 
+.nav-cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  border: 1px solid rgba(226, 198, 148, 0.28);
+  border-radius: 50%;
+  color: #E2C694;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-cart-btn:hover {
+  border-color: #E2C694;
+  background-color: rgba(226, 198, 148, 0.12);
+}
+
+.nav-cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #E2C694;
+  color: #101013;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.nav-mobile-actions {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
 .nav-hamburger-btn {
   display: none;
   flex-direction: column;
@@ -562,7 +606,51 @@ a {
     display: none !important;
   }
 
-  .nav-hamburger-btn {
+  .nav-cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  border: 1px solid rgba(226, 198, 148, 0.28);
+  border-radius: 50%;
+  color: #E2C694;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-cart-btn:hover {
+  border-color: #E2C694;
+  background-color: rgba(226, 198, 148, 0.12);
+}
+
+.nav-cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #E2C694;
+  color: #101013;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.nav-mobile-actions {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-hamburger-btn {
     display: flex;
   }
 
@@ -1721,5 +1809,33 @@ html.lenis body {
   .book3d-scene {
     max-width: 245px;
     padding: 6px 12px 14px;
+  }
+}
+
+/* ==============================================================================
+   TIENDA & CHECKOUT RESPONSIVO
+   ============================================================================== */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.checkout-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .checkout-two-col {
+    grid-template-columns: 1fr;
   }
 }

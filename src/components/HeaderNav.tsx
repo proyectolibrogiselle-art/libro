@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRightIcon, InstagramIcon, LinkedInIcon, ThreadsIcon } from '@/components/Icons';
+import { ArrowRightIcon, InstagramIcon, LinkedInIcon, ShoppingBagIcon, ThreadsIcon } from '@/components/Icons';
 import BrandMonogram from '@/components/BrandMonogram';
+import { useCart } from '@/components/CartProvider';
 
 interface NavItem {
   label: string;
@@ -46,6 +47,7 @@ const SOCIAL_LINKS = [
 ];
 
 export default function HeaderNav() {
+  const { quantity, openCart } = useCart();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string>('');
@@ -168,22 +170,44 @@ export default function HeaderNav() {
                 </a>
               );
             })}
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label="Abrir carrito de compras"
+              title="Tu bolsa editorial"
+              className="nav-cart-btn"
+            >
+              <ShoppingBagIcon size={17} />
+              {quantity > 0 && <span className="nav-cart-badge">{quantity}</span>}
+            </button>
           </div>
         </nav>
 
-        {/* Botón Hamburguesa Minimalista Móvil */}
-        <button
-          type="button"
-          className={`nav-hamburger-btn ${isOpen ? 'is-active' : ''}`}
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-expanded={isOpen}
-          aria-label={isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-          aria-controls="mobile-navigation-drawer"
-        >
-          <span className="nav-hamburger-line" />
-          <span className="nav-hamburger-line" />
-          <span className="nav-hamburger-line" />
-        </button>
+        <div className="nav-mobile-actions">
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label="Abrir carrito de compras"
+            className="nav-cart-btn nav-cart-btn-mobile"
+          >
+            <ShoppingBagIcon size={18} />
+            {quantity > 0 && <span className="nav-cart-badge">{quantity}</span>}
+          </button>
+
+          {/* Botón Hamburguesa Minimalista Móvil */}
+          <button
+            type="button"
+            className={`nav-hamburger-btn ${isOpen ? 'is-active' : ''}`}
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+            aria-controls="mobile-navigation-drawer"
+          >
+            <span className="nav-hamburger-line" />
+            <span className="nav-hamburger-line" />
+            <span className="nav-hamburger-line" />
+          </button>
+        </div>
 
         {/* Menú Desplegable Móvil */}
         <nav

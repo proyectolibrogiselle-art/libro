@@ -3,9 +3,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Book } from '@/types/book';
-import { ArrowLeftIcon, ArrowRightIcon, ShoppingBagIcon } from '@/components/Icons';
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/Icons';
 import Book3DStage from '@/components/Book3DStage';
 import { getBookPurchaseInfo } from '@/lib/purchase';
+import AddToCartButton from '@/components/AddToCartButton';
 
 interface PublicationsCarouselProps {
   books: Book[];
@@ -264,17 +265,10 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
           </div>
 
           <div className="cta-row-inline">
-            <a
-              href={purchase.href}
-              target={purchase.isExternalLink ? '_blank' : undefined}
-              rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
-              className="btn-copper"
-              data-magnetic="true"
-              data-cursor="RESERVAR"
-            >
-              <ShoppingBagIcon size={16} />
-              <span>Reservar ejemplar · {purchase.price}</span>
-            </a>
+            <AddToCartButton
+              variant="copper"
+              label={`Comprar ejemplar · ${purchase.price}`}
+            />
 
             <Link
               href={`/${currentBook.slug || 'giselle'}`}

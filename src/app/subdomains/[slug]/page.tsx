@@ -11,8 +11,9 @@ import EditorialReveal from '@/components/EditorialReveal';
 import GiselleActReader from '@/components/GiselleActReader';
 import Book3DStage from '@/components/Book3DStage';
 import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
-import { ShoppingBagIcon, ArrowRightIcon } from '@/components/Icons';
+import { ArrowRightIcon } from '@/components/Icons';
 import { getBookPurchaseInfo } from '@/lib/purchase';
+import AddToCartButton from '@/components/AddToCartButton';
 
 interface SubdomainPageProps {
   params: Promise<{
@@ -162,18 +163,10 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
             >
               Novedades
             </a>
-            <a
-              href={purchase.href}
-              target={purchase.isExternalLink ? '_blank' : undefined}
-              rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
-              className="btn-ivory giselle-nav-buy"
-              style={{
-                padding: '9px 18px',
-                fontSize: '0.78rem',
-              }}
-            >
-              Comprar · {purchase.price}
-            </a>
+            <AddToCartButton
+              variant="nav"
+              label={`Comprar · ${purchase.price}`}
+            />
           </div>
         </div>
       </nav>
@@ -279,17 +272,10 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               )}
 
               <div className="cta-row-inline" style={{ marginBottom: '18px' }}>
-                <a
-                  href={purchase.href}
-                  target={purchase.isExternalLink ? '_blank' : undefined}
-                  rel={purchase.isExternalLink ? 'noopener noreferrer' : undefined}
-                  className="btn-ivory"
-                  data-magnetic="true"
-                  data-cursor="RESERVAR"
-                >
-                  <ShoppingBagIcon size={16} />
-                  <span>Reservar ejemplar · {purchase.price}</span>
-                </a>
+                <AddToCartButton
+                  variant="ivory"
+                  label={`Comprar ejemplar · ${purchase.price}`}
+                />
                 <a href="#sinopsis" className="btn-dark-outline" data-cursor="LEER">
                   <span>Entrar al libreto</span>
                   <ArrowRightIcon size={15} />
@@ -517,6 +503,12 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               }}
             >
               ← Regresar a carmenibanez.cl
+            </Link>
+            <Link
+              href="/terminos"
+              className="montserrat-body petrol-footer-link"
+            >
+              Términos y envíos
             </Link>
             <QrShareModal variant="dark" />
           </div>

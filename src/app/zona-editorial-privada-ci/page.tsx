@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileUploader } from '@/components/FileUploader';
 
-type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura';
+type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos';
 
 export default function AntigravityAdminPanel() {
   // 1. Estado de Autenticación real respaldado por cookies HttpOnly en Supabase Auth
@@ -37,6 +37,8 @@ export default function AntigravityAdminPanel() {
   const [eventForm, setEventForm] = useState({ title: '', description: '', event_date: '', location: '', registration_url: '', image_url: '' });
   const [galleryForm, setGalleryForm] = useState({ title: '', description: '', image_url: '', category: 'Inspiración' });
   const [clubForm, setClubForm] = useState({ name: '', description: '', status: 'active', external_link: '', book_id: '' });
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [orderForm, setOrderForm] = useState({ fulfillment_status: 'nuevo', tracking_code: '' });
 
   // Verificar sesión existente al cargar el panel
   useEffect(() => {
@@ -231,6 +233,12 @@ export default function AntigravityAdminPanel() {
         external_link: item.external_link || '',
         book_id: item.book_id || '',
       });
+    } else if (module === 'pedidos') {
+      setSelectedOrder(item);
+      setOrderForm({
+        fulfillment_status: item.fulfillment_status || 'nuevo',
+        tracking_code: item.tracking_code || '',
+      });
     }
 
     window.scrollTo({ top: 100, behavior: 'smooth' });
@@ -246,6 +254,8 @@ export default function AntigravityAdminPanel() {
     setNewsForm({ title: '', slug: '', content: '', image_url: '' });
     setEventForm({ title: '', description: '', event_date: '', location: '', registration_url: '', image_url: '' });
     setGalleryForm({ title: '', description: '', image_url: '', category: 'Inspiración' });
+    setSelectedOrder(null);
+    setOrderForm({ fulfillment_status: 'nuevo', tracking_code: '' });
     setStatusMessage(null);
   };
 
@@ -332,6 +342,7 @@ export default function AntigravityAdminPanel() {
     { id: 'eventos', label: 'Eventos & Firmas', icon: '🗓️' },
     { id: 'galeria', label: 'Galería Visual', icon: '🖼️' },
     { id: 'club_lectura', label: 'Club de Lectura', icon: '👥' },
+    { id: 'pedidos', label: 'Pedidos', icon: '📦' },
   ];
 
   const inputStyle = {
@@ -954,6 +965,75 @@ export default function AntigravityAdminPanel() {
               </div>
             </form>
           )}
+
+          {/* TAB 7: PEDIDOS Y DESPACHOS */}
+          {activeTab === 'pedidos' && (
+            <div>
+              <h2 style={{ fontSize: '1.4rem', marginBottom: '12px' }}>Gestión de Pedidos y Despacho</h2>
+              {!selectedOrder ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.6 }}>
+                  Haz clic en <strong>Gestionar</strong> en cualquiera de los pedidos de la lista derecha para ver la dirección completa, dedicatoria y actualizar el estado del envío.
+                </p>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSubmit('pedidos', {
+                      fulfillment_status: orderForm.fulfillment_status,
+                      tracking_code: orderForm.tracking_code || null,
+                    });
+                  }}
+                >
+                  <div style={{ padding: '14px', borderRadius: 'var(--radius-sm)', backgroundColor: 'rgba(0,0,0,0.03)', border: '1px solid var(--border-color)', marginBottom: '16px', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                    <div style={{ fontWeight: 700, marginBottom: '6px' }}>
+                      Orden {selectedOrder.order_number} · {selectedOrder.book_title} × {selectedOrder.quantity} (${Number(selectedOrder.total_clp).toLocaleString('es-CL')} CLP)
+                    </div>
+                    <div><strong>Comprador:</strong> {selectedOrder.buyer_name} {selectedOrder.buyer_surname} ({selectedOrder.buyer_rut})</div>
+                    <div><strong>Contacto:</strong> {selectedOrder.buyer_email} · {selectedOrder.buyer_phone}</div>
+                    <div>
+                      <strong>Despacho ({selectedOrder.shipping_courier === 'starken' ? 'Starken' : 'Chilexpress'} · Por pagar):</strong>{' '}
+                      {selectedOrder.shipping_address}{selectedOrder.shipping_apartment ? `, ${selectedOrder.shipping_apartment}` : ''}, {selectedOrder.shipping_commune}, {selectedOrder.shipping_region}
+                    </div>
+                    {selectedOrder.shipping_notes && <div><strong>Notas entrega:</strong> {selectedOrder.shipping_notes}</div>}
+                    {selectedOrder.dedication_note && <div><strong>Dedicatoria:</strong> <em>“{selectedOrder.dedication_note}”</em></div>}
+                    <div><strong>Pago ({selectedOrder.payment_provider}):</strong> {selectedOrder.payment_status}{selectedOrder.getnet_authorization ? ` · Aut. ${selectedOrder.getnet_authorization}` : ''}</div>
+                  </div>
+
+                  <label style={labelStyle}>Estado del despacho</label>
+                  <select
+                    value={orderForm.fulfillment_status}
+                    onChange={(e) => setOrderForm({ ...orderForm, fulfillment_status: e.target.value })}
+                    style={inputStyle}
+                  >
+                    <option value="nuevo">Nuevo (por preparar)</option>
+                    <option value="preparando">Preparando paquete</option>
+                    <option value="despachado">Despachado en courier</option>
+                    <option value="entregado">Entregado</option>
+                    <option value="cancelado">Cancelado</option>
+                  </select>
+
+                  <label style={labelStyle}>Código de seguimiento Starken / Chilexpress (opcional)</label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    placeholder="Ej: 1234567890"
+                    value={orderForm.tracking_code}
+                    onChange={(e) => setOrderForm({ ...orderForm, tracking_code: e.target.value })}
+                    style={inputStyle}
+                  />
+
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                    <button type="submit" disabled={loading} className="btn-noir" style={{ flex: 1 }}>
+                      {loading ? 'Guardando...' : '✓ Guardar Estado de Despacho'}
+                    </button>
+                    <button type="button" onClick={handleCancelEdit} className="btn-noir-outline" style={{ padding: '12px 18px' }}>
+                      Cerrar
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
         </div>
 
         {/* COLUMNA 2: VISUALIZACIÓN DE REGISTROS EN TIEMPO REAL CON BOTÓN EDITAR (MEJORA 1) */}
@@ -997,8 +1077,32 @@ export default function AntigravityAdminPanel() {
                     )}
                     <div style={{ minWidth: 0 }}>
                       <h4 style={{ fontSize: '1rem', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {item.title || item.name}
+                        {activeTab === 'pedidos'
+                          ? `${item.order_number} · ${item.buyer_name} ${item.buyer_surname}`
+                          : item.title || item.name}
                       </h4>
+                      {activeTab === 'pedidos' && (
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                          <span>
+                            {item.book_title} × {item.quantity} · <strong>${Number(item.total_clp || 0).toLocaleString('es-CL')} CLP</strong>
+                          </span>
+                          <span style={{ display: 'block' }}>
+                            {item.shipping_courier === 'starken' ? 'Starken' : 'Chilexpress'} · {item.shipping_commune}, {item.shipping_region}
+                          </span>
+                          <span style={{
+                            display: 'inline-block',
+                            marginTop: '4px',
+                            fontWeight: 600,
+                            color: item.payment_status === 'approved' ? '#10b981' : item.payment_status === 'rejected' ? '#ef4444' : '#f59e0b',
+                          }}>
+                            Pago: {item.payment_status === 'approved' ? 'Pagado' : item.payment_status === 'rejected' ? 'Rechazado' : item.payment_status === 'awaiting_gateway' ? 'Esperando pasarela' : item.payment_status}
+                          </span>
+                          <span style={{ marginLeft: '8px', color: 'var(--text-muted)' }}>
+                            · Despacho: {item.fulfillment_status}
+                            {item.tracking_code ? ` (${item.tracking_code})` : ''}
+                          </span>
+                        </div>
+                      )}
                       {item.slug && <span style={{ fontSize: '0.75rem', color: '#121212', fontWeight: 600 }}>Subdominio: {item.slug}</span>}
                       {item.category && <span className="luxury-badge" style={{ fontSize: '0.65rem', marginLeft: '6px' }}>{item.category}</span>}
                       {item.status && <span style={{ fontSize: '0.75rem', color: item.status === 'published' ? '#10b981' : '#f59e0b', marginLeft: '8px' }}>• {item.status}</span>}
@@ -1020,9 +1124,9 @@ export default function AntigravityAdminPanel() {
                         cursor: 'pointer',
                       }}
                     >
-                      {activeTab === 'autores' ? 'Modificar' : '✎ Editar'}
+                      {activeTab === 'autores' ? 'Modificar' : activeTab === 'pedidos' ? 'Gestionar' : '✎ Editar'}
                     </button>
-                    {activeTab !== 'autores' && (
+                    {activeTab !== 'autores' && activeTab !== 'pedidos' && (
                       <button
                         type="button"
                         onClick={() => handleDelete(activeTab, item.id)}
