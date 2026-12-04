@@ -19,6 +19,8 @@ export const RESERVED_SLUGS = [
   'assets',
   'cms',
   'zona-editorial-privada-ci',
+  'checkout',
+  'terminos',
 ] as const;
 
 /**

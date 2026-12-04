@@ -11,6 +11,7 @@ import {
   GalleryService,
   BookClubService,
 } from '@/lib/supabase/modules.service';
+import { adminUpdateOrderSchema } from '@/schemas/order.schema';
 
 const uuidSchema = z.string().uuid('ID inválido');
 
@@ -29,7 +30,7 @@ function revalidateEditorialRoutes(slug?: string) {
   }
 }
 
-export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura';
+export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos';
 
 interface RouteProps {
   params: Promise<{
@@ -80,6 +81,14 @@ export async function GET(_req: NextRequest, { params }: RouteProps) {
         break;
       case 'club_lectura':
         query = admin.from('club_lectura').select('*, books(id, title, slug)').order('created_at', { ascending: false });
+        break;
+      case 'pedidos':
+        query = admin
+          .from('pedidos')
+          .select(
+            'id, order_number, book_slug, book_title, quantity, unit_price_clp, shipping_cost_clp, total_clp, shipping_mode, shipping_courier, buyer_name, buyer_surname, buyer_rut, buyer_email, buyer_phone, shipping_region, shipping_commune, shipping_address, shipping_apartment, shipping_notes, dedication_note, payment_provider, payment_status, fulfillment_status, tracking_code, getnet_request_id, getnet_status_reason, getnet_status_message, getnet_authorization, getnet_payment_method, created_at, updated_at'
+          )
+          .order('created_at', { ascending: false });
         break;
       default:
         return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
@@ -141,6 +150,11 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
         revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
       }
+      case 'pedidos':
+        return NextResponse.json(
+          { success: false, error: 'Los pedidos solo se crean desde el checkout público.' },
+          { status: 405 }
+        );
       default:
         return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
     }
@@ -179,6 +193,12 @@ export async function DELETE(req: NextRequest, { params }: RouteProps) {
 
     const tableName = tableMap[module];
     if (!tableName) {
+      if (module === 'pedidos') {
+        return NextResponse.json(
+          { success: false, error: 'Los pedidos no se eliminan para conservar respaldo contable.' },
+          { status: 405 }
+        );
+      }
       return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
     }
 
@@ -245,6 +265,31 @@ export async function PUT(req: NextRequest, { params }: RouteProps) {
         const result = await BookClubService.updateClub(id, body);
         revalidateEditorialRoutes();
         return NextResponse.json({ success: true, data: result });
+      }
+      case 'pedidos': {
+        const orderUpdate = adminUpdateOrderSchema.parse(body);
+        const admin = getSupabaseAdminClient();
+        const { data, error } = await admin
+          .from('pedidos')
+          .update({
+            fulfillment_status: orderUpdate.fulfillment_status,
+            tracking_code: orderUpdate.tracking_code ?? null,
+          })
+          .eq('id', id)
+          .select(
+            'id, order_number, book_slug, book_title, quantity, unit_price_clp, shipping_cost_clp, total_clp, shipping_mode, shipping_courier, buyer_name, buyer_surname, buyer_rut, buyer_email, buyer_phone, shipping_region, shipping_commune, shipping_address, shipping_apartment, shipping_notes, dedication_note, payment_provider, payment_status, fulfillment_status, tracking_code, getnet_request_id, getnet_status_reason, getnet_status_message, getnet_authorization, getnet_payment_method, created_at, updated_at'
+          )
+          .single();
+
+        if (error || !data) {
+          console.error('[AdminAPI PUT] Error actualizando pedido:', error?.message);
+          return NextResponse.json(
+            { success: false, error: 'No se pudo actualizar el estado del pedido.' },
+            { status: 500 }
+          );
+        }
+
+        return NextResponse.json({ success: true, data });
       }
       default:
         return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
