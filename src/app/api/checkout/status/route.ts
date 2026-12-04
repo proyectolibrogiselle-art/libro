@@ -65,7 +65,9 @@ export async function GET(req: NextRequest) {
     if (
       order.getnet_request_id &&
       isGetnetConfigured() &&
-      (order.payment_status === 'pending' || order.payment_status === 'cancelled') &&
+      (order.payment_status === 'pending' ||
+        order.payment_status === 'cancelled' ||
+        order.payment_status === 'rejected') &&
       !shouldThrottlePoll
     ) {
       try {

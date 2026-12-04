@@ -263,6 +263,25 @@ export async function getGetnetSessionStatus(
   const rawStatus = String(statusObj.status);
   const isPartial = rawStatus.trim().toUpperCase() === 'APPROVED_PARTIAL';
 
+  let mappedStatus = mapGetnetStatus(rawStatus);
+  let reason = statusObj?.reason ? String(statusObj.reason) : null;
+  let message = statusObj?.message ? String(statusObj.message) : null;
+
+  // Cuando la sesión Getnet sigue PENDING (30 min activos) pero el intento de tarjeta fue rechazado o falló,
+  // reflejar ese rechazo en la tienda mientras no exista un pago aprobado.
+  if (mappedStatus === 'pending' && !approvedPayment && primaryPayment) {
+    const attemptStatus = String(primaryPayment?.status?.status || '').trim().toUpperCase();
+    if (attemptStatus === 'REJECTED' || attemptStatus === 'FAILED') {
+      mappedStatus = 'rejected';
+      if (primaryPayment?.status?.reason) {
+        reason = String(primaryPayment.status.reason);
+      }
+      if (primaryPayment?.status?.message) {
+        message = String(primaryPayment.status.message);
+      }
+    }
+  }
+
   const paidTotalRaw =
     approvedPayment?.amount?.to?.total ?? approvedPayment?.amount?.from?.total ?? 0;
   const paidCurrencyRaw =
@@ -274,13 +293,13 @@ export async function getGetnetSessionStatus(
       ? String(data.request.payment.reference)
       : null,
     rawStatus,
-    mappedStatus: mapGetnetStatus(rawStatus),
+    mappedStatus,
     isPartial,
     hasApprovedPayment: Boolean(approvedPayment),
     paidTotal: Number(paidTotalRaw),
     paidCurrency: String(paidCurrencyRaw).trim().toUpperCase(),
-    reason: statusObj?.reason ? String(statusObj.reason) : null,
-    message: statusObj?.message ? String(statusObj.message) : null,
+    reason,
+    message,
     authorization: primaryPayment?.authorization ? String(primaryPayment.authorization) : null,
     paymentMethod: primaryPayment?.paymentMethodName
       ? String(primaryPayment.paymentMethodName)
