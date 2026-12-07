@@ -36,7 +36,8 @@ export default function AntigravityAdminPanel() {
   const [authorForm, setAuthorForm] = useState({ name: 'Carmen Ibáñez', bio_short: '', bio_long: '', profile_image_url: '', twitter_url: '', instagram_url: '', facebook_url: '' });
   const [newsForm, setNewsForm] = useState({ title: '', slug: '', content: '', image_url: '' });
   const [eventForm, setEventForm] = useState({ title: '', description: '', event_date: '', location: '', registration_url: '', image_url: '' });
-  const [galleryForm, setGalleryForm] = useState({ title: '', description: '', image_url: '', category: 'Inspiración' });
+  const [galleryWasVideo, setGalleryWasVideo] = useState(false);
+  const [galleryForm, setGalleryForm] = useState({ title: '', description: '', image_url: '', category: 'Inspiración', media_type: 'image', video_url: '' });
   const [clubForm, setClubForm] = useState({ name: '', description: '', status: 'active', external_link: '', book_id: '' });
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [orderForm, setOrderForm] = useState({ fulfillment_status: 'nuevo', tracking_code: '' });
@@ -220,7 +221,10 @@ export default function AntigravityAdminPanel() {
         description: item.description || '',
         image_url: item.image_url || '',
         category: item.category || 'Inspiración',
+        media_type: item.media_type || 'image',
+        video_url: item.video_url || '',
       });
+      setGalleryWasVideo(item.media_type === 'instagram' || item.media_type === 'youtube');
     } else if (module === 'autores') {
       setAuthorForm({
         name: item.name || '',
@@ -250,6 +254,25 @@ export default function AntigravityAdminPanel() {
     window.scrollTo({ top: 100, behavior: 'smooth' });
   };
 
+  // Payload de Multimedia: las fotos no envían columnas nuevas (compatible antes de la migración 20261207).
+  const buildGalleryPayload = () => {
+    const isVideo = galleryForm.media_type !== 'image';
+    const base: Record<string, unknown> = {
+      title: galleryForm.title,
+      description: galleryForm.description,
+      category: galleryForm.category,
+      image_url: galleryForm.image_url || null,
+    };
+    if (isVideo) {
+      base.media_type = galleryForm.media_type;
+      base.video_url = galleryForm.video_url;
+    } else if (galleryWasVideo) {
+      base.media_type = 'image';
+      base.video_url = null;
+    }
+    return base;
+  };
+
   // Cancelar Edición y limpiar formularios
   const handleCancelEdit = () => {
     setEditingId(null);
@@ -259,7 +282,7 @@ export default function AntigravityAdminPanel() {
     setIsPublicSwitch(false);
     setNewsForm({ title: '', slug: '', content: '', image_url: '' });
     setEventForm({ title: '', description: '', event_date: '', location: '', registration_url: '', image_url: '' });
-    setGalleryForm({ title: '', description: '', image_url: '', category: 'Inspiración' });
+    setGalleryForm({ title: '', description: '', image_url: '', category: 'Inspiración', media_type: 'image', video_url: '' });
     setSelectedOrder(null);
     setOrderForm({ fulfillment_status: 'nuevo', tracking_code: '' });
     setStatusMessage(null);
@@ -346,7 +369,7 @@ export default function AntigravityAdminPanel() {
     { id: 'autores', label: 'Biografía', icon: '✍️' },
     { id: 'noticias', label: 'Noticias & Prensa', icon: '📰' },
     { id: 'eventos', label: 'Eventos & Firmas', icon: '🗓️' },
-    { id: 'galeria', label: 'Galería Visual', icon: '🖼️' },
+    { id: 'galeria', label: 'Multimedia', icon: '🖼️' },
     { id: 'club_lectura', label: 'Club de Lectura', icon: '👥' },
     { id: 'pedidos', label: 'Pedidos', icon: '📦' },
   ];
@@ -916,10 +939,10 @@ export default function AntigravityAdminPanel() {
 
           {/* TAB 5: GALERÍA */}
           {activeTab === 'galeria' && (
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit('galeria', galleryForm); }}>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit('galeria', buildGalleryPayload()); }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <h2 style={{ fontSize: '1.4rem' }}>
-                  {editingId ? 'Editar Elemento de Galería' : 'Añadir a Galería'}
+                  {editingId ? 'Editar elemento de Multimedia' : 'Añadir a Multimedia (foto o video)'}
                 </h2>
                 {editingId && <span className="luxury-badge" style={{ fontSize: '0.72rem' }}>Modo Edición</span>}
               </div>
@@ -927,7 +950,18 @@ export default function AntigravityAdminPanel() {
               <label style={labelStyle}>Título *</label>
               <input type="text" required value={galleryForm.title} onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })} style={inputStyle} />
 
-              <label style={labelStyle}>Categoría *</label>
+              <label style={labelStyle}>Tipo de medio *</label>
+              <select
+                value={galleryForm.media_type}
+                onChange={(e) => setGalleryForm({ ...galleryForm, media_type: e.target.value })}
+                style={inputStyle}
+              >
+                <option value="image">Foto</option>
+                <option value="instagram">Video de Instagram (reel o publicación)</option>
+                <option value="youtube">Video de YouTube</option>
+              </select>
+
+              <label style={labelStyle}>Categoría interna *</label>
               <select value={galleryForm.category} onChange={(e) => setGalleryForm({ ...galleryForm, category: e.target.value })} style={inputStyle}>
                 <option value="Inspiración">Inspiración</option>
                 <option value="Fanart">Fanart</option>
@@ -937,11 +971,38 @@ export default function AntigravityAdminPanel() {
               <label style={labelStyle}>Descripción</label>
               <textarea rows={2} value={galleryForm.description} onChange={(e) => setGalleryForm({ ...galleryForm, description: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} />
 
-              <FileUploader bucket="galeria" label="Archivo de Imagen" value={galleryForm.image_url} onUploaded={(url) => setGalleryForm({ ...galleryForm, image_url: url })} />
-              
+              {galleryForm.media_type !== 'image' && (
+                <>
+                  <label style={labelStyle}>
+                    {galleryForm.media_type === 'instagram'
+                      ? 'URL del video de Instagram * (https://www.instagram.com/reel/…/)'
+                      : 'URL del video de YouTube * (youtube.com/watch?v=…, youtu.be/… o /shorts/…)'}
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    inputMode="url"
+                    value={galleryForm.video_url}
+                    onChange={(e) => setGalleryForm({ ...galleryForm, video_url: e.target.value })}
+                    placeholder={galleryForm.media_type === 'instagram' ? 'https://www.instagram.com/reel/XXXXXXXXXXX/' : 'https://www.youtube.com/watch?v=XXXXXXXXXXX'}
+                    style={inputStyle}
+                  />
+                  <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '-4px 0 10px' }}>
+                    Los parámetros de rastreo (por ejemplo ?hvrq=…) se eliminan automáticamente al guardar.
+                  </p>
+                </>
+              )}
+
+              <FileUploader
+                bucket="galeria"
+                label={galleryForm.media_type === 'image' ? 'Archivo de Imagen *' : 'Miniatura (opcional)'}
+                value={galleryForm.image_url}
+                onUploaded={(url) => setGalleryForm({ ...galleryForm, image_url: url })}
+              />
+
               <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-                <button type="submit" disabled={loading || !galleryForm.image_url} className="btn-noir" style={{ flex: 1 }}>
-                  {loading ? 'Guardando...' : editingId ? '✓ Actualizar Imagen' : 'Añadir a Galería'}
+                <button type="submit" disabled={loading || (galleryForm.media_type === 'image' ? !galleryForm.image_url : !galleryForm.video_url)} className="btn-noir" style={{ flex: 1 }}>
+                  {loading ? 'Guardando...' : editingId ? '✓ Actualizar elemento' : 'Añadir a Multimedia'}
                 </button>
                 {editingId && (
                   <button type="button" onClick={handleCancelEdit} className="btn-noir-outline" style={{ padding: '12px 18px' }}>
@@ -1099,6 +1160,11 @@ export default function AntigravityAdminPanel() {
                           ? `${item.order_number} · ${item.buyer_name} ${item.buyer_surname}`
                           : item.title || item.name}
                       </h4>
+                      {activeTab === 'galeria' && (
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                          {item.media_type === 'instagram' ? 'Video · Instagram' : item.media_type === 'youtube' ? 'Video · YouTube' : 'Foto'}
+                        </div>
+                      )}
                       {activeTab === 'pedidos' && (
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                           <span>

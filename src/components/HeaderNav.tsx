@@ -17,7 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Antonia', href: '#en-proceso' },
   { label: 'Prensa', href: '#noticias' },
   { label: 'Lanzamiento', href: '#eventos' },
-  { label: 'Galería', href: '#galeria' },
+  { label: 'Multimedia', href: '#multimedia' },
   { label: 'Sello', href: '#sello-literario' },
   { label: 'Contacto', href: '#contacto' },
 ];

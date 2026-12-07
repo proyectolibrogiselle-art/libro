@@ -140,7 +140,7 @@ export default function CheckoutReturnClient() {
         <Link
           href="/"
           className="montserrat-body"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#8C652E', fontSize: '0.88rem', marginBottom: '24px' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--accent-copper-deep)', fontSize: '0.88rem', marginBottom: '24px' }}
         >
           <ArrowLeftIcon size={15} />
           <span>Volver a carmenibanez.cl</span>
@@ -212,36 +212,36 @@ export default function CheckoutReturnClient() {
                 }}
               >
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Orden</span>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Orden</span>
                   <strong className="montserrat-body" style={{ fontSize: '0.95rem' }}>{order.orderNumber}</strong>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Producto</span>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Producto</span>
                   <strong className="montserrat-body" style={{ fontSize: '0.95rem' }}>{order.bookTitle} × {order.quantity}</strong>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Monto pagado</span>
-                  <strong className="montserrat-body" style={{ fontSize: '0.95rem', color: '#8C652E' }}>{formatClp(order.totalClp)}</strong>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Monto pagado</span>
+                  <strong className="montserrat-body" style={{ fontSize: '0.95rem', color: 'var(--accent-copper-deep)' }}>{formatClp(order.totalClp)}</strong>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Despacho</span>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Despacho</span>
                   <strong className="montserrat-body" style={{ fontSize: '0.92rem' }}>
                     {order.shippingCourier === 'starken' ? 'Starken' : 'Chilexpress'} · Por pagar
                   </strong>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Destino</span>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Destino</span>
                   <span className="montserrat-body" style={{ fontSize: '0.88rem' }}>{order.shippingCommune}, {order.shippingRegion}</span>
                 </div>
                 {order.authorization && (
                   <div>
-                    <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Autorización Getnet</span>
+                    <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Autorización Getnet</span>
                     <strong className="montserrat-body" style={{ fontSize: '0.92rem' }}>{order.authorization}</strong>
                   </div>
                 )}
                 {order.paymentMethod && (
                   <div>
-                    <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', fontSize: '0.64rem' }}>Medio de pago</span>
+                    <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Medio de pago</span>
                     <span className="montserrat-body" style={{ fontSize: '0.88rem' }}>{order.paymentMethod}</span>
                   </div>
                 )}

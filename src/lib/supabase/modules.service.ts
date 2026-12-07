@@ -221,8 +221,13 @@ export class GalleryService {
       .insert({
         title: validated.title,
         description: validated.description || null,
-        image_url: validated.image_url,
+        image_url: validated.image_url || null,
         category: validated.category as GaleriaCategory,
+        // Solo se envían las columnas nuevas para videos: las fotos funcionan aunque
+        // la migración 20261207 aún no esté aplicada.
+        ...(validated.media_type !== 'image'
+          ? { media_type: validated.media_type, video_url: validated.video_url }
+          : {}),
       })
       .select('*')
       .single();
@@ -236,6 +241,10 @@ export class GalleryService {
     const { id: targetId, ...fields } = validated;
     const admin = getSupabaseAdminClient();
     const updateData: Record<string, any> = { ...fields, updated_at: new Date().toISOString() };
+    // Foto editada sin tocar video_url: no enviar columnas nuevas (compatible pre-migración).
+    if (updateData.media_type === 'image' && updateData.video_url === undefined) {
+      delete updateData.media_type;
+    }
     const { data, error } = await admin
       .from('galeria')
       .update(updateData as any)

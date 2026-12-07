@@ -146,7 +146,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               alignItems: 'center',
               gap: '10px',
               color: '#F7F3EA',
-              fontSize: '0.86rem',
+              fontSize: 'var(--fs-body-sm)',
               fontWeight: 500,
               justifySelf: 'start',
             }}
@@ -212,7 +212,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               />
               <span
                 className="folio-kicker desktop-only-hint"
-                style={{ color: '#9E9482', marginTop: '18px', fontSize: '0.68rem' }}
+                style={{ color: 'var(--text-muted)', marginTop: '18px', fontSize: '0.68rem' }}
               >
                 Objeto interactivo · Mueve el cursor
               </span>
@@ -243,7 +243,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               <p
                 className="montserrat-body"
                 style={{
-                  fontSize: '0.92rem',
+                  fontSize: 'var(--fs-body)',
                   color: '#C7A36B',
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
@@ -280,7 +280,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
                 <p
                   className="montserrat-body"
                   style={{
-                    fontSize: '1rem',
+                    fontSize: 'var(--fs-body)',
                     lineHeight: 1.82,
                     color: '#D5CEC0',
                     marginBottom: '34px',
@@ -302,41 +302,41 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
                 </a>
               </div>
 
-              <p className="montserrat-body" style={{ fontSize: '0.84rem', color: '#9E9482', margin: '0 0 24px' }}>
+              <p className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: 'var(--text-muted)', margin: '0 0 24px' }}>
                 {purchase.helperText}
               </p>
 
               {/* Sello editorial de procedencia */}
               <div className="edition-provenance-grid" aria-label="Ficha de la edición">
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                     Edición
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     Primera · 2026
                   </span>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                     Formato
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     Impreso · Solapas
                   </span>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                     Género
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     Novela psicológica
                   </span>
                 </div>
                 <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: '#8E8679', fontSize: '0.62rem' }}>
+                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                     Origen
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     Santiago, Chile
                   </span>
                 </div>
@@ -400,7 +400,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
                       <p className="serif-delicate" style={{ fontSize: '1.42rem', fontWeight: 500, color: '#F7F3EA', marginBottom: '8px' }}>
                         {axis.title}
                       </p>
-                      <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#C8C0B2', lineHeight: 1.76, margin: 0 }}>
+                      <p className="montserrat-body" style={{ fontSize: 'var(--fs-body)', color: '#C8C0B2', lineHeight: 1.76, margin: 0 }}>
                         {axis.desc}
                       </p>
                     </div>
@@ -439,7 +439,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
                 <p
                   className="montserrat-body"
                   style={{
-                    fontSize: '0.98rem',
+                    fontSize: 'var(--fs-body)',
                     color: '#C8C0B2',
                     lineHeight: 1.84,
                     marginBottom: '22px',
@@ -502,7 +502,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
           <p
             className="montserrat-body"
             style={{
-              fontSize: '0.86rem',
+              fontSize: 'var(--fs-body-sm)',
               color: '#C7A36B',
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
@@ -542,7 +542,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
             }}
           />
 
-          <p className="montserrat-body" style={{ fontSize: '0.8rem', color: '#A89F91', margin: 0 }}>
+          <p className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#A89F91', margin: 0 }}>
             © 2026 Carmen Ibáñez · Micro-sitio literario de {book.title}.
           </p>
         </div>

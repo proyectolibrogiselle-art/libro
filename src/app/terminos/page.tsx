@@ -15,7 +15,7 @@ export default function TerminosPage() {
         <Link
           href="/"
           className="montserrat-body"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#8C652E', fontSize: '0.88rem', marginBottom: '24px' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--accent-copper-deep)', fontSize: '0.88rem', marginBottom: '24px' }}
         >
           <ArrowLeftIcon size={15} />
           <span>Volver a carmenibanez.cl</span>
@@ -30,7 +30,7 @@ export default function TerminosPage() {
             lineHeight: 1.75,
           }}
         >
-          <span className="folio-kicker" style={{ color: '#8C652E' }}>
+          <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)' }}>
             Información legal y comercial
           </span>
           <h1 className="serif-delicate" style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)', margin: '8px 0 22px' }}>
@@ -38,13 +38,13 @@ export default function TerminosPage() {
           </h1>
 
           <section style={{ marginBottom: '24px' }}>
-            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: '#8C652E', marginBottom: '8px' }}>
+            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: 'var(--accent-copper-deep)', marginBottom: '8px' }}>
               1. Identificación del comercio
             </h2>
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830' }}>
               Las ventas realizadas a través de <strong>https://carmenibanez.cl</strong> corresponden a{' '}
               <strong>{MERCHANT_LEGAL_NAME}</strong> (código de comercio Getnet {GETNET_MERCHANT_CODE}), con canal oficial de atención en{' '}
-              <a href="mailto:contacto@carmenibanez.cl" style={{ color: '#8C652E', textDecoration: 'underline' }}>
+              <a href="mailto:contacto@carmenibanez.cl" style={{ color: 'var(--accent-copper-deep)', textDecoration: 'underline' }}>
                 contacto@carmenibanez.cl
               </a>
               .
@@ -52,7 +52,7 @@ export default function TerminosPage() {
           </section>
 
           <section style={{ marginBottom: '24px' }}>
-            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: '#8C652E', marginBottom: '8px' }}>
+            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: 'var(--accent-copper-deep)', marginBottom: '8px' }}>
               2. Medios de pago y seguridad
             </h2>
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830' }}>
@@ -63,7 +63,7 @@ export default function TerminosPage() {
           </section>
 
           <section style={{ marginBottom: '24px' }}>
-            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: '#8C652E', marginBottom: '8px' }}>
+            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: 'var(--accent-copper-deep)', marginBottom: '8px' }}>
               3. Despachos por pagar a todo Chile
             </h2>
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830' }}>
@@ -76,7 +76,7 @@ export default function TerminosPage() {
           </section>
 
           <section style={{ marginBottom: '24px' }}>
-            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: '#8C652E', marginBottom: '8px' }}>
+            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: 'var(--accent-copper-deep)', marginBottom: '8px' }}>
               4. Cambios y garantía legal
             </h2>
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830' }}>
@@ -86,7 +86,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: '#8C652E', marginBottom: '8px' }}>
+            <h2 className="serif-delicate" style={{ fontSize: '1.45rem', color: 'var(--accent-copper-deep)', marginBottom: '8px' }}>
               5. Política de privacidad
             </h2>
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830', margin: 0 }}>

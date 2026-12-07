@@ -13,6 +13,7 @@ import EditorialReveal from '@/components/EditorialReveal';
 import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
 import ParallaxFrame from '@/components/ParallaxFrame';
 import AuthorPoetics from '@/components/AuthorPoetics';
+import AuthorBio from '@/components/AuthorBio';
 import QrShareModal from '@/components/QrShareModal';
 import AddToCartButton from '@/components/AddToCartButton';
 import { getBookPurchaseInfo } from '@/lib/purchase';
@@ -196,7 +197,7 @@ export default async function HomePage() {
               <p
                 className="montserrat-body"
                 style={{
-                  fontSize: '1.02rem',
+                  fontSize: 'var(--fs-body)',
                   lineHeight: 1.82,
                   color: 'var(--text-secondary)',
                   maxWidth: '48ch',
@@ -232,7 +233,7 @@ export default async function HomePage() {
                   <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
                     Lanzamiento
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.88rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     07 Dic 2026
                   </span>
                 </div>
@@ -240,7 +241,7 @@ export default async function HomePage() {
                   <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
                     Lugar
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.88rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     Santiago, Chile
                   </span>
                 </div>
@@ -248,7 +249,7 @@ export default async function HomePage() {
                   <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
                     Obra debut
                   </span>
-                  <span className="montserrat-body" style={{ fontSize: '0.88rem', color: '#F7F3EA' }}>
+                  <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                     Giselle (Primera edición)
                   </span>
                 </div>
@@ -296,13 +297,13 @@ export default async function HomePage() {
                   marginBottom: '12px',
                 }}
               >
-                Sobre <em style={{ fontStyle: 'italic', color: '#8C652E' }}>Carmen Ibáñez</em>
+                Sobre <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>Carmen Ibáñez</em>
               </h2>
               <p
                 className="montserrat-body"
                 style={{
-                  fontSize: '0.96rem',
-                  color: '#7F756A',
+                  fontSize: 'var(--fs-body)',
+                  color: 'var(--ink-muted)',
                   marginBottom: '32px',
                   maxWidth: '42ch',
                   lineHeight: 1.7,
@@ -315,26 +316,16 @@ export default async function HomePage() {
             </div>
 
             <div className="editorial-author-prose">
-              <p
-                className="montserrat-body editorial-dropcap"
-                style={{
-                  fontSize: '1.03rem',
-                  lineHeight: 1.9,
-                  color: '#1E1B18',
-                  maxWidth: '62ch',
-                  marginBottom: '28px',
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                {author?.bio_long ||
+              <AuthorBio
+                text={author?.bio_long ||
                   'Carmen Ibáñez es una parte de mí, una parte muy importante de mi identidad. Escogí mi segundo nombre y mi segundo apellido porque tanto mi infancia como mi vida han estado profundamente ligadas a mi familia materna. Y precisamente mi primera novela, «Giselle», forma parte de esa historia familiar.\n\nEl arte ha sido parte de mi vida desde que tengo uso de razón. Durante gran parte de mi educación secundaria participé en el taller de teatro, donde, además de actuar, colaboraba en la creación de los libretos. Más adelante estudié teatro y allí pude experimentar, crear y dejar volar mi imaginación.\n\nFinalmente, decidí realizar cursos de literatura para adquirir herramientas que me permitieran desarrollar de manera más profesional el oficio de escribir.\n\nEscribir es una forma de expresar y dar forma a mis ideas. No es fácil hacerlo, porque, de cierta manera, entregas al lector una parte muy personal de ti.\n\nMe interesa explorar la psicología de mis personajes, especialmente la de las mujeres. Primero, porque es un mundo al que pertenezco y, segundo, porque en él se encierran tantas preguntas cuyas respuestas muchas veces debemos medir para poder encajar en la sociedad.\n\nConstruyo mis personajes femeninos explorando los distintos escenarios que conforman su mundo, desde mis conocimientos y mis propias experiencias. Y, sobre todo, escribo con una prosa sencilla y libre.\n\nEscribo sobre vidas reales.\n\nLo que busco es que mis lectoras disfruten, gocen y sufran cada página. Con mis novelas transitarán por un túnel de emociones. No escribo novelas rosas y no esperen finales perfectos.\n\nSolo espero que cada una de ellas rescate aquello que le pertenezca dentro del mundo que les presento.'}
-              </p>
+              />
 
               <div
                 style={{
                   width: '48px',
                   height: '1px',
-                  backgroundColor: '#8C652E',
+                  backgroundColor: 'var(--accent-copper-deep)',
                   marginBottom: '20px',
                 }}
               />
@@ -372,7 +363,7 @@ export default async function HomePage() {
         >
           <BrandMonogram size={108} variant="raw" />
 
-          <span className="folio-kicker" style={{ color: '#8C652E', marginTop: '16px', marginBottom: '20px' }}>
+          <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)', marginTop: '16px', marginBottom: '20px' }}>
             Manifiesto literario
           </span>
 
@@ -395,7 +386,7 @@ export default async function HomePage() {
           <p
             className="montserrat-body"
             style={{
-              fontSize: '0.98rem',
+              fontSize: 'var(--fs-body)',
               lineHeight: 1.85,
               color: '#4D453D',
               maxWidth: '58ch',
@@ -405,7 +396,7 @@ export default async function HomePage() {
             Creo que, cuando decidimos entrar en este mundo, tenemos el deber de transmitir fielmente al lector aquello que queremos expresar. Escribir, para mí, es una forma de liberación. Es por eso que me permito abordar temáticas incómodas, tabúes y conductas cuestionables. Prefiero presentar la complejidad del ser humano y dejar que el lector emita su propio juicio.
           </p>
 
-          <p className="folio-kicker" style={{ color: '#7F756A', margin: 0 }}>
+          <p className="folio-kicker" style={{ color: 'var(--ink-muted)', margin: 0 }}>
             Carmen Ibáñez
           </p>
         </div>
@@ -546,7 +537,7 @@ export default async function HomePage() {
                 <p
                   className="montserrat-body"
                   style={{
-                    fontSize: '0.88rem',
+                    fontSize: 'var(--fs-body)',
                     color: '#A89F91',
                     letterSpacing: '0.06em',
                     textTransform: 'uppercase',
@@ -559,7 +550,7 @@ export default async function HomePage() {
                 <div
                   className="montserrat-body"
                   style={{
-                    fontSize: '1rem',
+                    fontSize: 'var(--fs-body)',
                     lineHeight: 1.88,
                     color: '#DDD5C7',
                     display: 'flex',
@@ -631,7 +622,7 @@ export default async function HomePage() {
               marginBottom: '40px',
             }}
           >
-            Noticias y <em style={{ fontStyle: 'italic', color: '#8C652E' }}>artículos</em>
+            Noticias y <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>artículos</em>
           </h2>
 
           <EditorialReveal>
@@ -641,7 +632,7 @@ export default async function HomePage() {
           <EditorialReveal delayMs={90}>
             <div className="reflexiones-panel">
               <div>
-                <span className="folio-kicker" style={{ color: '#8C652E', display: 'block', marginBottom: '10px' }}>
+                <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)', display: 'block', marginBottom: '10px' }}>
                   Cuaderno abierto
                 </span>
                 <h3
@@ -654,14 +645,14 @@ export default async function HomePage() {
                     margin: 0,
                   }}
                 >
-                  Reflexiones <em style={{ fontStyle: 'italic', color: '#8C652E' }}>de autora</em>
+                  Reflexiones <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>de autora</em>
                 </h3>
               </div>
 
               <div
                 className="montserrat-body"
                 style={{
-                  fontSize: '0.98rem',
+                  fontSize: 'var(--fs-body)',
                   color: '#3A332C',
                   lineHeight: 1.85,
                   display: 'flex',
@@ -678,7 +669,7 @@ export default async function HomePage() {
                 <p style={{ margin: 0 }}>
                   No pretendo imponer mi pensamiento, sino compartir mis reflexiones y abrir un espacio que nos permita cuestionar nuestras propias convicciones.
                 </p>
-                <span className="folio-kicker" style={{ color: '#7F756A', marginTop: '4px' }}>
+                <span className="folio-kicker" style={{ color: 'var(--ink-muted)', marginTop: '4px' }}>
                   Carmen Ibáñez
                 </span>
               </div>
@@ -715,9 +706,9 @@ export default async function HomePage() {
                 color: '#171513',
               }}
             >
-              Eventos y <em style={{ fontStyle: 'italic', color: '#8C652E' }}>firmas</em>
+              Eventos y <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>firmas</em>
             </h2>
-            <p className="montserrat-body" style={{ color: '#4D453D', fontSize: '0.96rem', maxWidth: '42ch', margin: 0 }}>
+            <p className="montserrat-body" style={{ color: '#4D453D', fontSize: 'var(--fs-body)', maxWidth: '42ch', margin: 0 }}>
               Lanzamiento oficial, encuentros con lectoras y firma de ejemplares dedicados.
             </p>
           </div>
@@ -738,7 +729,7 @@ export default async function HomePage() {
                         display: 'block',
                         fontSize: '3.2rem',
                         lineHeight: 0.9,
-                        color: '#8C652E',
+                        color: 'var(--accent-copper-deep)',
                         fontWeight: 500,
                         marginBottom: '6px',
                       }}
@@ -750,7 +741,7 @@ export default async function HomePage() {
                     </span>
                     <span
                       className="montserrat-body"
-                      style={{ display: 'block', fontSize: '0.82rem', color: '#7F756A', textTransform: 'capitalize' }}
+                      style={{ display: 'block', fontSize: 'var(--fs-body-sm)', color: 'var(--ink-muted)', textTransform: 'capitalize' }}
                     >
                       {weekday}
                     </span>
@@ -793,8 +784,8 @@ export default async function HomePage() {
                     <p
                       className="montserrat-body"
                       style={{
-                        fontSize: '0.9rem',
-                        color: '#8C652E',
+                        fontSize: 'var(--fs-body-sm)',
+                        color: 'var(--accent-copper-deep)',
                         marginBottom: '8px',
                         display: 'flex',
                         alignItems: 'center',
@@ -808,7 +799,7 @@ export default async function HomePage() {
                     <p
                       className="montserrat-body"
                       style={{
-                        fontSize: '0.95rem',
+                        fontSize: 'var(--fs-body)',
                         color: '#4D453D',
                         lineHeight: 1.72,
                         maxWidth: '62ch',
@@ -844,12 +835,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8. 06 / GALERÍA EN SALA OSCURA DE EXPOSICIÓN */}
-      <section id="galeria" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px' }}>
+      {/* 8. 06 / MULTIMEDIA (fotos y videos) EN SALA OSCURA */}
+      <span id="galeria" aria-hidden="true" />
+      <section id="multimedia" aria-labelledby="multimedia-title" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header folio-header-dark">
-            <span className="folio-header-index">06 / Archivo visual</span>
-            <span className="folio-header-meta">Sala oscura · Exposición</span>
+            <span className="folio-header-index">06 / Multimedia</span>
+            <span className="folio-header-meta">Entrevistas, lecturas y fotografías</span>
           </div>
 
           <div
@@ -863,6 +855,7 @@ export default async function HomePage() {
             }}
           >
             <h2
+              id="multimedia-title"
               data-type-reveal="true"
               className="serif-delicate"
               style={{
@@ -872,10 +865,10 @@ export default async function HomePage() {
                 color: '#F7F3EA',
               }}
             >
-              Galería <em style={{ fontStyle: 'italic', color: '#E2C694' }}>visual</em>
+              Multimedia <em style={{ fontStyle: 'italic', color: '#E2C694' }}>editorial</em>
             </h2>
-            <p className="montserrat-body" style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', maxWidth: '42ch', margin: 0 }}>
-              Fotogramas, retratos en gelatina de plata y cubierta oficial de Carmen Ibáñez.
+            <p className="montserrat-body" style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-body)', maxWidth: '42ch', margin: 0 }}>
+              Entrevistas, lecturas y fotografías: la voz y el mundo visual de Carmen Ibáñez.
             </p>
           </div>
 
@@ -909,9 +902,9 @@ export default async function HomePage() {
                     marginBottom: '10px',
                   }}
                 >
-                  Sello literario <em style={{ fontStyle: 'italic', color: '#8C652E' }}>Carmen Ibáñez</em>
+                  Sello literario <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>Carmen Ibáñez</em>
                 </h2>
-                <p className="folio-kicker" style={{ color: '#7F756A', margin: 0 }}>
+                <p className="folio-kicker" style={{ color: 'var(--ink-muted)', margin: 0 }}>
                   Independencia creativa · Chile
                 </p>
               </div>
@@ -919,7 +912,7 @@ export default async function HomePage() {
               <div
                 className="montserrat-body"
                 style={{
-                  fontSize: '1rem',
+                  fontSize: 'var(--fs-body)',
                   color: '#2E2822',
                   lineHeight: 1.88,
                   display: 'flex',
@@ -944,7 +937,7 @@ export default async function HomePage() {
                   <p className="serif-delicate" style={{ fontSize: '1.35rem', fontStyle: 'italic', color: '#6E4E21', margin: '0 0 2px' }}>
                     Carmen Ibáñez
                   </p>
-                  <p className="folio-kicker" style={{ color: '#7F756A', margin: 0 }}>
+                  <p className="folio-kicker" style={{ color: 'var(--ink-muted)', margin: 0 }}>
                     Escritora y fundadora del sello literario Carmen Ibáñez.
                   </p>
                 </div>
@@ -975,13 +968,13 @@ export default async function HomePage() {
                   marginBottom: '16px',
                 }}
               >
-                Hablemos de <em style={{ fontStyle: 'italic', color: '#8C652E' }}>literatura</em>
+                Hablemos de <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>literatura</em>
               </h2>
               <p
                 className="montserrat-body"
                 style={{
                   color: '#4D453D',
-                  fontSize: '1rem',
+                  fontSize: 'var(--fs-body)',
                   lineHeight: 1.8,
                   maxWidth: '42ch',
                   marginBottom: '28px',
@@ -991,7 +984,7 @@ export default async function HomePage() {
               </p>
 
               <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '20px' }}>
-                <span className="folio-kicker" style={{ display: 'block', color: '#7F756A', marginBottom: '4px' }}>
+                <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', marginBottom: '4px' }}>
                   Correo directo
                 </span>
                 <a
@@ -1118,7 +1111,7 @@ export default async function HomePage() {
             }}
           />
 
-          <p className="montserrat-body" style={{ fontSize: '0.82rem', color: '#A89F91', margin: 0 }}>
+          <p className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#A89F91', margin: 0 }}>
             © 2026 Carmen Ibáñez · Todos los derechos reservados.
           </p>
         </div>

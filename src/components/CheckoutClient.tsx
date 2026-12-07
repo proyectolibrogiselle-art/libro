@@ -299,14 +299,14 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
         )}
 
         <div style={{ marginBottom: '28px' }}>
-          <span className="folio-kicker" style={{ color: '#8C652E' }}>
+          <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)' }}>
             Despacho a todo Chile · Pago seguro
           </span>
           <h1
             className="serif-delicate"
             style={{ fontSize: 'clamp(2.1rem, 4vw, 3rem)', fontWeight: 500, margin: '6px 0 6px', color: '#171513' }}
           >
-            Finalizar compra de <em style={{ fontStyle: 'italic', color: '#8C652E' }}>Giselle</em>
+            Finalizar compra de <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>Giselle</em>
           </h1>
           <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#5C5348', margin: 0 }}>
             Completa tus datos de entrega. El despacho se realiza vía courier en modalidad <strong>por pagar</strong> (pagado por el comprador al recibir).
@@ -445,7 +445,7 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
                           {c.name}
                         </strong>
                       </div>
-                      <span className="montserrat-body" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#8C652E', marginBottom: '4px' }}>
+                      <span className="montserrat-body" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--accent-copper-deep)', marginBottom: '4px' }}>
                         {c.badge}
                       </span>
                       <span className="montserrat-body" style={{ display: 'block', fontSize: '0.78rem', color: '#5C5348', lineHeight: 1.45 }}>

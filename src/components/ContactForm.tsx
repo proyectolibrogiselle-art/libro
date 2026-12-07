@@ -286,7 +286,7 @@ export default function ContactForm() {
           <p
             className="montserrat-body"
             style={{
-              fontSize: '0.92rem',
+              fontSize: 'var(--fs-body-sm)',
               color: '#1E1B18',
               lineHeight: 1.6,
               margin: 0,
@@ -301,7 +301,7 @@ export default function ContactForm() {
             href={lastMailtoUrl}
             className="montserrat-body"
             style={{
-              fontSize: '0.88rem',
+              fontSize: 'var(--fs-body-sm)',
               fontWeight: 600,
               color: '#8C6329',
               textDecoration: 'underline',
@@ -371,7 +371,7 @@ export default function ContactForm() {
             backgroundColor: 'rgba(176, 131, 66, 0.14)',
             border: '1px solid rgba(176, 131, 66, 0.45)',
             color: '#4F3512',
-            fontSize: '0.92rem',
+            fontSize: 'var(--fs-body-sm)',
             lineHeight: 1.6,
           }}
         >
@@ -387,7 +387,7 @@ export default function ContactForm() {
             htmlFor="nombre"
             className="montserrat-body"
             style={{
-              fontSize: '0.88rem',
+              fontSize: 'var(--fs-body-sm)',
               fontWeight: 600,
               color: '#1E1B18',
               display: 'block',
@@ -430,7 +430,7 @@ export default function ContactForm() {
             htmlFor="correo"
             className="montserrat-body"
             style={{
-              fontSize: '0.88rem',
+              fontSize: 'var(--fs-body-sm)',
               fontWeight: 600,
               color: '#1E1B18',
               display: 'block',
@@ -483,7 +483,7 @@ export default function ContactForm() {
             htmlFor="mensaje"
             className="montserrat-body"
             style={{
-              fontSize: '0.88rem',
+              fontSize: 'var(--fs-body-sm)',
               fontWeight: 600,
               color: '#1E1B18',
             }}

@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { GalleryItem } from '@/types/entities';
 import { ArrowRightIcon, CloseIcon } from '@/components/Icons';
+import MediaVideoCard from '@/components/MediaVideoCard';
+import { parseVideoUrl } from '@/lib/video-embed';
 
 interface GalleryMarqueeProps {
   items: GalleryItem[];
@@ -16,6 +18,8 @@ const INSTAGRAM_CURATED_PIECES: GalleryItem[] = [
     title: 'Atmósfera nocturna · «Giselle»',
     description: 'Serie visual de @carmenibaez22 armonizada en tono carbón y champagne: cristal, reflejo y penumbra.',
     image_url: '/images/atmosfera-espejo-hd.jpg',
+    media_type: 'image',
+    video_url: null,
     category: 'Inspiración',
     created_at: '2026-09-21T00:00:00Z',
     updated_at: '2026-09-21T00:00:00Z',
@@ -25,6 +29,8 @@ const INSTAGRAM_CURATED_PIECES: GalleryItem[] = [
     title: 'Carmen Ibáñez — Estudio en plata',
     description: 'Retrato editorial monocromático en grano de plata cálida.',
     image_url: '/images/autora-estudio-plata.jpg',
+    media_type: 'image',
+    video_url: null,
     category: 'Inspiración',
     created_at: '2026-09-05T00:00:00Z',
     updated_at: '2026-09-05T00:00:00Z',
@@ -34,7 +40,9 @@ const INSTAGRAM_CURATED_PIECES: GalleryItem[] = [
     title: 'Cubierta oficial · «Giselle»',
     description: 'Edición impresa en alta resolución de la primera novela de Carmen Ibáñez.',
     image_url: '/images/giselle-oficial.jpg',
-    category: 'Eventos',
+    media_type: 'image',
+    video_url: null,
+    category: 'Inspiración',
     created_at: '2026-11-20T00:00:00Z',
     updated_at: '2026-11-20T00:00:00Z',
   },
@@ -62,9 +70,16 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
     };
   }, [selectedItem]);
 
+  // Compatibilidad pre-migración: sin media_type todo se trata como foto.
   const rawItems = items && items.length > 0 ? items : [];
+  const videoItems = rawItems.filter(
+    (it) => (it.media_type === 'instagram' || it.media_type === 'youtube') && parseVideoUrl(it.video_url)
+  );
+  const photoItems = rawItems.filter(
+    (it) => (!it.media_type || it.media_type === 'image') && !!it.image_url
+  );
   const displayItems: GalleryItem[] =
-    rawItems.length >= 3 ? rawItems : INSTAGRAM_CURATED_PIECES;
+    photoItems.length >= 3 ? photoItems : INSTAGRAM_CURATED_PIECES;
 
   const useMarquee = displayItems.length >= 4;
   const renderedItems = useMarquee ? [...displayItems, ...displayItems] : displayItems;
@@ -77,7 +92,7 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
       data-cursor="AMPLIAR"
       role="button"
       tabIndex={0}
-      aria-label={`Ver ${item.title} en tamaño completo`}
+      aria-label={`Ampliar fotografía: ${item.title}`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -87,7 +102,7 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
     >
       <div className="gallery-exhibit-media">
         <img
-          src={item.image_url}
+          src={item.image_url ?? ''}
           alt={item.title}
           loading="lazy"
           className="gallery-card-img"
@@ -103,12 +118,12 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
           <span
             className="folio-kicker"
             style={{
-              color: isDark ? '#C7A36B' : '#8C652E',
+              color: isDark ? '#C7A36B' : 'var(--accent-copper-deep)',
               display: 'block',
               marginBottom: '4px',
             }}
           >
-            PLACA {String((index % displayItems.length) + 1).padStart(2, '0')} · {item.category || 'Archivo'}
+            FOTOGRAFÍA {String((index % displayItems.length) + 1).padStart(2, '0')}
           </span>
           <span
             className="serif-delicate"
@@ -143,6 +158,13 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
 
   return (
     <div style={{ position: 'relative', width: '100%' }}>
+      {videoItems.length > 0 && (
+        <div className="media-video-grid">
+          {videoItems.map((item, i) => (
+            <MediaVideoCard key={item.id} item={item} index={i} />
+          ))}
+        </div>
+      )}
       {useMarquee ? (
         <div style={{ position: 'relative', overflow: 'hidden', padding: '8px 0' }}>
           <div
@@ -220,7 +242,7 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
 
             <div style={{ backgroundColor: '#0A0A0C' }}>
               <img
-                src={selectedItem.image_url}
+                src={selectedItem.image_url ?? ''}
                 alt={selectedItem.title}
                 style={{
                   width: '100%',
@@ -243,10 +265,10 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                <span className="folio-kicker" style={{ color: isDark ? '#C7A36B' : '#8C652E' }}>
-                  {selectedItem.category || 'Galería Oficial'}
+                <span className="folio-kicker" style={{ color: isDark ? '#C7A36B' : 'var(--accent-copper-deep)' }}>
+                  Fotografía
                 </span>
-                <span style={{ fontSize: '0.74rem', color: isDark ? '#8E8679' : '#7F756A' }}>
+                <span style={{ fontSize: '0.74rem', color: isDark ? '#8E8679' : 'var(--ink-muted)' }}>
                   ESC o clic fuera para cerrar
                 </span>
               </div>

@@ -68,7 +68,7 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
                     marginBottom: '16px',
                   }}
                 >
-                  <span className="folio-kicker" style={{ color: '#8C652E' }}>
+                  <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)' }}>
                     {formattedDate}
                   </span>
                   <span className="folio-kicker" style={{ color: '#9C9083' }}>
@@ -92,7 +92,7 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
                 <p
                   className="montserrat-body"
                   style={{
-                    fontSize: '0.96rem',
+                    fontSize: 'var(--fs-body)',
                     color: '#4D453D',
                     lineHeight: 1.75,
                     maxWidth: '52ch',
@@ -180,7 +180,7 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
               )}
 
               <div style={{ padding: '36px 38px 40px' }}>
-                <span className="folio-kicker" style={{ color: '#8C652E', display: 'block', marginBottom: '12px' }}>
+                <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)', display: 'block', marginBottom: '12px' }}>
                   {new Date(selectedNews.published_at).toLocaleDateString('es-ES', {
             timeZone: 'America/Santiago',
                     day: '2-digit',
@@ -205,7 +205,7 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
                 <p
                   className="montserrat-body"
                   style={{
-                    fontSize: '1.02rem',
+                    fontSize: 'var(--fs-body)',
                     color: '#3A332C',
                     lineHeight: 1.88,
                     whiteSpace: 'pre-line',

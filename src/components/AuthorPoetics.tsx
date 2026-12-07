@@ -68,7 +68,7 @@ export default function AuthorPoetics() {
               alignItems: 'baseline',
             }}
           >
-            <span className="folio-kicker" style={{ color: '#8C652E' }}>
+            <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)' }}>
               {axis.num}
             </span>
             <div>
@@ -87,7 +87,7 @@ export default function AuthorPoetics() {
               <p
                 className="montserrat-body"
                 style={{
-                  fontSize: '0.92rem',
+                  fontSize: 'var(--fs-body-sm)',
                   lineHeight: 1.72,
                   color: '#4D453D',
                   margin: 0,
@@ -112,7 +112,7 @@ export default function AuthorPoetics() {
                       key={idx}
                       className="montserrat-body"
                       style={{
-                        fontSize: '0.88rem',
+                        fontSize: 'var(--fs-body-sm)',
                         lineHeight: 1.72,
                         color: '#4D453D',
                         margin: 0,
@@ -134,7 +134,7 @@ export default function AuthorPoetics() {
                   background: 'none',
                   border: 'none',
                   padding: 0,
-                  color: '#8C652E',
+                  color: 'var(--accent-copper-deep)',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',

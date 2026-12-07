@@ -156,7 +156,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
           <p
             className="montserrat-body"
             style={{
-              fontSize: '0.9rem',
+              fontSize: 'var(--fs-body-sm)',
               color: 'var(--text-muted)',
               letterSpacing: '0.04em',
               marginBottom: '26px',
@@ -192,7 +192,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
             className="montserrat-body"
             style={{
               color: 'var(--text-secondary)',
-              fontSize: '1rem',
+              fontSize: 'var(--fs-body)',
               lineHeight: 1.82,
               maxWidth: '52ch',
               marginBottom: '28px',
@@ -207,7 +207,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
               <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                 Edición
               </span>
-              <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+              <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                 Primera · 2026
               </span>
             </div>
@@ -215,7 +215,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
               <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                 Formato
               </span>
-              <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+              <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                 Impreso · Solapas
               </span>
             </div>
@@ -223,7 +223,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
               <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                 Género
               </span>
-              <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+              <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                 Novela psicológica
               </span>
             </div>
@@ -231,7 +231,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
               <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.62rem' }}>
                 Origen
               </span>
-              <span className="montserrat-body" style={{ fontSize: '0.84rem', color: '#F7F3EA' }}>
+              <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
                 Santiago, Chile
               </span>
             </div>
@@ -259,7 +259,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
                 {purchase.price}
               </strong>
             </div>
-            <span className="montserrat-body" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: 'var(--text-secondary)' }}>
               {purchase.helperText}
             </span>
           </div>

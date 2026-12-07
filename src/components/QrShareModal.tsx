@@ -96,7 +96,7 @@ export default function QrShareModal({ variant = 'paper' }: QrShareModalProps) {
 
               <p
                 className="folio-kicker"
-                style={{ color: '#8C652E', marginBottom: '6px' }}
+                style={{ color: 'var(--accent-copper-deep)', marginBottom: '6px' }}
               >
                 Acceso directo · carmenibanez.cl
               </p>

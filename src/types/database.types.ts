@@ -14,6 +14,7 @@ export type Json =
 
 export type BookStatus = 'draft' | 'writing' | 'published';
 export type GaleriaCategory = 'Inspiración' | 'Fanart' | 'Eventos';
+export type GaleriaMediaType = 'image' | 'instagram' | 'youtube';
 export type ClubLecturaStatus = 'active' | 'completed' | 'upcoming' | 'archived';
 export type PedidoPaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'awaiting_gateway' | 'failed';
 export type PedidoFulfillmentStatus = 'nuevo' | 'preparando' | 'despachado' | 'entregado' | 'cancelado';
@@ -174,7 +175,11 @@ export interface Database {
           id: string;
           title: string;
           description: string | null;
-          image_url: string;
+          /** Foto, o miniatura opcional si es video. */
+          image_url: string | null;
+          /** Opcionales en el tipo: pueden no existir si la migración 20261207 aún no se aplicó (tratar como 'image'). */
+          media_type?: GaleriaMediaType;
+          video_url?: string | null;
           category: GaleriaCategory;
           created_at: string;
           updated_at: string;
@@ -183,7 +188,9 @@ export interface Database {
           id?: string;
           title: string;
           description?: string | null;
-          image_url: string;
+          image_url?: string | null;
+          media_type?: GaleriaMediaType;
+          video_url?: string | null;
           category: GaleriaCategory;
           created_at?: string;
           updated_at?: string;
@@ -192,7 +199,9 @@ export interface Database {
           id?: string;
           title?: string;
           description?: string | null;
-          image_url?: string;
+          image_url?: string | null;
+          media_type?: GaleriaMediaType;
+          video_url?: string | null;
           category?: GaleriaCategory;
           created_at?: string;
           updated_at?: string;

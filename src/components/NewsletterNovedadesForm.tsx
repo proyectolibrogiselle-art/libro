@@ -123,7 +123,7 @@ export default function NewsletterNovedadesForm({
         className="montserrat-body"
         style={{
           fontSize: '0.78rem',
-          color: isDark ? '#8E8679' : '#7F756A',
+          color: isDark ? '#8E8679' : 'var(--ink-muted)',
           textAlign: 'center',
           margin: 0,
         }}
