@@ -50,7 +50,7 @@ const AUTHOR_AXES: PoeticAxis[] = [
  * con vista sintética por defecto y despliegue limpio del texto completo al hacer clic.
  */
 export default function AuthorPoetics() {
-  const [openNum, setOpenNum] = useState<string | null>('I');
+  const [openNum, setOpenNum] = useState<string | null>(null);
 
   return (
     <div style={{ borderTop: '1px solid var(--rule-light)' }}>
