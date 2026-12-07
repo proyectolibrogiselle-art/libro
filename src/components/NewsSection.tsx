@@ -50,6 +50,7 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
         {newsList.map((item, idx) => {
           const preview = truncateByWord(item.content, 165);
           const formattedDate = new Date(item.published_at).toLocaleDateString('es-ES', {
+            timeZone: 'America/Santiago',
             day: '2-digit',
             month: 'short',
             year: 'numeric',
@@ -181,6 +182,7 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
               <div style={{ padding: '36px 38px 40px' }}>
                 <span className="folio-kicker" style={{ color: '#8C652E', display: 'block', marginBottom: '12px' }}>
                   {new Date(selectedNews.published_at).toLocaleDateString('es-ES', {
+            timeZone: 'America/Santiago',
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric',

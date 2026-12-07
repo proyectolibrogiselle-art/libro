@@ -725,9 +725,9 @@ export default async function HomePage() {
           <div>
             {displayEvents.map((ev) => {
               const eventDateObj = new Date(ev.event_date);
-              const dayNum = eventDateObj.toLocaleDateString('es-ES', { day: '2-digit' });
-              const monthYear = eventDateObj.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }).toUpperCase();
-              const weekday = eventDateObj.toLocaleDateString('es-ES', { weekday: 'long' });
+              const dayNum = eventDateObj.toLocaleDateString('es-ES', { timeZone: 'America/Santiago', day: '2-digit' });
+              const monthYear = eventDateObj.toLocaleDateString('es-ES', { timeZone: 'America/Santiago', month: 'short', year: 'numeric' }).toUpperCase();
+              const weekday = eventDateObj.toLocaleDateString('es-ES', { timeZone: 'America/Santiago', weekday: 'long' });
 
               return (
                 <article key={ev.id} className="editorial-agenda-row">

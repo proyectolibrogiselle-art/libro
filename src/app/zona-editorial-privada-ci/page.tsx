@@ -1124,7 +1124,7 @@ export default function AntigravityAdminPanel() {
                       {item.slug && <span style={{ fontSize: '0.75rem', color: '#121212', fontWeight: 600 }}>Subdominio: {item.slug}</span>}
                       {item.category && <span className="luxury-badge" style={{ fontSize: '0.65rem', marginLeft: '6px' }}>{item.category}</span>}
                       {item.status && <span style={{ fontSize: '0.75rem', color: item.status === 'published' ? '#10b981' : '#f59e0b', marginLeft: '8px' }}>• {item.status}</span>}
-                      {item.event_date && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{new Date(item.event_date).toLocaleDateString('es-CL')}</span>}
+                      {item.event_date && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{new Date(item.event_date).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })}</span>}
                     </div>
                   </div>
 
