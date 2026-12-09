@@ -861,8 +861,9 @@ export default async function HomePage() {
 
       {/* 8. 06 / MULTIMEDIA (fotos y videos) EN SALA OSCURA */}
       <span id="galeria" aria-hidden="true" />
-      <section id="multimedia" aria-labelledby="multimedia-title" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px' }}>
-        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+      <section id="multimedia" aria-labelledby="multimedia-title" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px', position: 'relative' }}>
+        <NoirAtmosphereCanvas intensity="subtle" />
+        <div style={{ maxWidth: '1220px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="folio-header folio-header-dark">
             <span className="folio-header-index">06 / Multimedia</span>
             <span className="folio-header-meta">Entrevistas, lecturas y fotografías</span>

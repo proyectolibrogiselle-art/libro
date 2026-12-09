@@ -36,7 +36,9 @@ export default function NoirAtmosphereCanvas({ intensity = 'cinema' }: NoirAtmos
     let rafId = 0;
     let inView = true;
     const pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45 };
-    const count = intensity === 'cinema' ? 46 : 28;
+    const baseCount = intensity === 'cinema' ? 46 : 28;
+    // Densidad constante: en secciones más altas que ~820px se agregan puntos proporcionalmente (tope 3x).
+    const countFor = (h: number) => Math.round(baseCount * Math.min(3, Math.max(1, h / 820)));
     const particles: Particle[] = [];
 
     const resize = () => {
@@ -53,6 +55,7 @@ export default function NoirAtmosphereCanvas({ intensity = 'cinema' }: NoirAtmos
 
     const seed = () => {
       particles.length = 0;
+      const count = countFor(height);
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * (width || 1200),
