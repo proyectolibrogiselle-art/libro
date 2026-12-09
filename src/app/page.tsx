@@ -16,7 +16,8 @@ import AuthorPoetics from '@/components/AuthorPoetics';
 import AuthorBio from '@/components/AuthorBio';
 import QrShareModal from '@/components/QrShareModal';
 import AddToCartButton from '@/components/AddToCartButton';
-import { getBookPurchaseInfo } from '@/lib/purchase';
+import ChristmasPriceNote from '@/components/ChristmasPriceNote';
+import LaunchVideo from '@/components/LaunchVideo';
 import { isSafeHttpUrl } from '@/schemas/url';
 import {
   PinIcon,
@@ -86,7 +87,7 @@ export default async function HomePage() {
       id: 'evento-lanzamiento-2026',
       title: 'Lanzamiento oficial de la novela «Giselle»',
       description:
-        'Presentación oficial de la primera novela de Carmen Ibáñez. Horario: 19:00 a 22:00 horas · Capacidad: 50 personas · Modalidad: evento privado con invitación. Valor del libro: $19.990 CLP.',
+        'Presentación oficial de la primera novela de Carmen Ibáñez, realizada de 19:00 a 22:00 horas en una noche íntima con invitación. Gracias a quienes nos acompañaron.',
       event_date: '2026-12-07T19:00:00-03:00',
       location: 'Auditorio Torre 2, nivel -1 · Av. Apoquindo 4800, Las Condes, Santiago',
       registration_url: '#contacto',
@@ -99,10 +100,10 @@ export default async function HomePage() {
   const fallbackNews: News[] = [
     {
       id: 'news-lanzamiento-dic',
-      title: 'Giselle: presentación de mi primera novela este 7 de diciembre',
+      title: 'Giselle ya está disponible: así fue su presentación el 7 de diciembre',
       slug: 'presentacion-giselle-7-diciembre',
       content:
-        'El próximo 7 de diciembre, de 19:00 a 22:00 horas, presentaré Giselle, mi primera novela psicológica en el Auditorio Torre 2 (Av. Apoquindo 4800, Las Condes). Durante la jornada podrán adquirir su ejemplar ($19.990) y llevarlo dedicado.',
+        'El 7 de diciembre, de 19:00 a 22:00 horas, presenté Giselle, mi primera novela psicológica, en el Auditorio Torre 2 (Av. Apoquindo 4800, Las Condes). Gracias a quienes llegaron a compartir esa noche: Giselle ya está disponible en su edición impresa.',
       image_url: null,
       published_at: '2026-11-26T12:00:00Z',
       created_at: '2026-11-26T12:00:00Z',
@@ -140,7 +141,7 @@ export default async function HomePage() {
   const nameParts = authorName.split(/\s+/);
   const authorFirst = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : authorName;
   const authorLast = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
-  const purchase = getBookPurchaseInfo('Giselle');
+  const nowMs = Date.now();
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
@@ -208,16 +209,18 @@ export default async function HomePage() {
               </p>
 
               {/* Acciones alineadas en horizontal con imán sutil */}
-              <div className="cta-row-inline" style={{ marginBottom: '44px' }}>
+              <div className="cta-row-inline" style={{ marginBottom: '22px' }}>
                 <AddToCartButton
                   variant="copper"
-                  label={`Comprar «Giselle» · ${purchase.price}`}
+                  prefix="Comprar «Giselle»"
                 />
                 <Link href="/giselle" className="btn-platinum-outline" data-cursor="EXPLORAR">
                   <span>Explorar la novela</span>
                   <ArrowRightIcon size={15} />
                 </Link>
               </div>
+
+              <ChristmasPriceNote tone="dark" size="compact" className="christmas-note-hero" />
 
               {/* Pie arquitectónico de metadatos */}
               <div
@@ -231,10 +234,10 @@ export default async function HomePage() {
               >
                 <div>
                   <span className="folio-kicker" style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '2px' }}>
-                    Lanzamiento
+                    Ya disponible
                   </span>
                   <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: '#F7F3EA' }}>
-                    07 Dic 2026
+                    Desde el 07 Dic 2026
                   </span>
                 </div>
                 <div>
@@ -274,6 +277,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 2b. VIDEO DEL LANZAMIENTO (destacado, justo bajo el hero) */}
+      <LaunchVideo />
 
       {/* 3. 01 / LA AUTORA — GRILLA SUIZA SOBRE PAPEL ALGODÓN */}
       <section id="la-autora" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
@@ -709,13 +715,18 @@ export default async function HomePage() {
               Eventos y <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>firmas</em>
             </h2>
             <p className="montserrat-body" style={{ color: '#4D453D', fontSize: 'var(--fs-body)', maxWidth: '42ch', margin: 0 }}>
-              Lanzamiento oficial, encuentros con lectoras y firma de ejemplares dedicados.
+              Encuentros con lectoras y firma de ejemplares dedicados.
             </p>
           </div>
 
           <div>
             {displayEvents.map((ev) => {
               const eventDateObj = new Date(ev.event_date);
+              // Evento realizado: pasaron más de 6 h desde su inicio (lógica por fecha, no depende de la BD)
+              const isPast = eventDateObj.getTime() + 6 * 60 * 60 * 1000 < nowMs;
+              const evDescription = isPast
+                ? (ev.description || '').replace(/\s*Valor del libro:[^.]*\.?/i, '').trim()
+                : ev.description;
               const dayNum = eventDateObj.toLocaleDateString('es-ES', { timeZone: 'America/Santiago', day: '2-digit' });
               const monthYear = eventDateObj.toLocaleDateString('es-ES', { timeZone: 'America/Santiago', month: 'short', year: 'numeric' }).toUpperCase();
               const weekday = eventDateObj.toLocaleDateString('es-ES', { timeZone: 'America/Santiago', weekday: 'long' });
@@ -806,12 +817,17 @@ export default async function HomePage() {
                         margin: 0,
                       }}
                     >
-                      {ev.description}
+                      {evDescription}
                     </p>
                   </div>
 
                   <div>
-                    {isSafeHttpUrl(ev.registration_url) ? (
+                    {isPast ? (
+                      <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <span aria-hidden="true" style={{ display: 'inline-block', width: '18px', height: '1px', backgroundColor: 'currentColor' }} />
+                        Realizado
+                      </span>
+                    ) : isSafeHttpUrl(ev.registration_url) ? (
                       <a
                         href={ev.registration_url!}
                         target="_blank"
@@ -831,6 +847,14 @@ export default async function HomePage() {
                 </article>
               );
             })}
+            {!displayEvents.some((ev) => new Date(ev.event_date).getTime() + 6 * 60 * 60 * 1000 >= nowMs) && (
+              <p
+                className="serif-delicate"
+                style={{ fontSize: '1.35rem', fontStyle: 'italic', color: '#4D453D', margin: '28px 0 0', paddingTop: '22px', borderTop: '1px solid var(--rule-light)' }}
+              >
+                Próximas presentaciones y firmas: pronto.
+              </p>
+            )}
           </div>
         </div>
       </section>

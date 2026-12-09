@@ -3,7 +3,7 @@
  * Cuando la clienta defina su Link de Pago (Mercado Pago, Flow o Webpay.cl),
  * basta configurar NEXT_PUBLIC_PAYMENT_LINK_URL en Vercel / .env.local.
  */
-export const BOOK_PRICE_CLP = '$19.990 CLP';
+import { formatClp, getPricing } from '@/lib/shop-config';
 
 const ALLOWED_PAYMENT_DOMAINS = [
   'mercadopago.cl',
@@ -32,7 +32,9 @@ function isApprovedPaymentUrl(rawUrl?: string): boolean {
   }
 }
 
-export function getBookPurchaseInfo(bookTitle = 'Giselle') {
+export function getBookPurchaseInfo(bookTitle = 'Giselle', now: Date = new Date()) {
+  const pricing = getPricing(now);
+  const BOOK_PRICE_CLP = formatClp(pricing.unitPriceClp);
   const paymentUrl = process.env.NEXT_PUBLIC_PAYMENT_LINK_URL?.trim();
   const hasExternalLink = isApprovedPaymentUrl(paymentUrl);
 
@@ -44,6 +46,7 @@ export function getBookPurchaseInfo(bookTitle = 'Giselle') {
 
   return {
     price: BOOK_PRICE_CLP,
+    isChristmas: pricing.isChristmas,
     href: hasExternalLink ? paymentUrl! : fallbackMailto,
     isExternalLink: hasExternalLink,
     buttonLabel: `Comprar libro · ${BOOK_PRICE_CLP}`,

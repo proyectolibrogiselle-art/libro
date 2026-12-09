@@ -16,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Giselle', href: '#publicaciones' },
   { label: 'Antonia', href: '#en-proceso' },
   { label: 'Prensa', href: '#noticias' },
-  { label: 'Lanzamiento', href: '#eventos' },
+  { label: 'Lanzamiento', href: '#lanzamiento' },
   { label: 'Multimedia', href: '#multimedia' },
   { label: 'Sello', href: '#sello-literario' },
   { label: 'Contacto', href: '#contacto' },

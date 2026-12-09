@@ -4,8 +4,12 @@ import ReadingProgress from '@/components/ReadingProgress';
 import SmoothExperienceProvider from '@/components/SmoothExperienceProvider';
 import { CartProvider } from '@/components/CartProvider';
 import CartDrawer from '@/components/CartDrawer';
+import { getPricing } from '@/lib/shop-config';
 
 const SITE_URL = 'https://carmenibanez.cl';
+
+// El JSON-LD depende de la fecha (precio): refrescar cada hora aunque la página sea estática
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
     default: 'Carmen Ibáñez — Escritora chilena · Autora de Giselle',
   },
   description:
-    'Sitio oficial de Carmen Ibáñez, escritora chilena de narrativa psicológica y autora de la novela «Giselle». Lanzamiento oficial 7 de diciembre de 2026.',
+    'Sitio oficial de Carmen Ibáñez, escritora chilena de narrativa psicológica y autora de la novela «Giselle». Novela «Giselle» ya disponible en edición impresa.',
   keywords: [
     'Carmen Ibáñez',
     'Carmen Ibañez',
@@ -32,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Carmen Ibáñez — Escritora chilena · Autora de Giselle',
     description:
-      'Conoce la obra de Carmen Ibáñez, escritora chilena de narrativa psicológica. Novela «Giselle» disponible desde el 7 de diciembre.',
+      'Conoce la obra de Carmen Ibáñez, escritora chilena de narrativa psicológica. Novela «Giselle» ya disponible en edición impresa desde el 7 de diciembre de 2026.',
     url: SITE_URL,
     siteName: 'Carmen Ibáñez — Escritora',
     locale: 'es_CL',
@@ -60,6 +64,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pricing = getPricing();
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -108,17 +113,18 @@ export default function RootLayout({
         datePublished: '2026-12-07',
         offers: {
           '@type': 'Offer',
-          price: '19990',
+          price: String(pricing.unitPriceClp),
           priceCurrency: 'CLP',
-          availability: 'https://schema.org/PreOrder',
+          ...(pricing.isChristmas ? { priceValidUntil: '2026-12-31' } : {}),
+          availability: 'https://schema.org/InStock',
           url: `${SITE_URL}/giselle`,
         },
       },
       {
         '@type': 'Event',
-        name: 'Lanzamiento oficial de la novela «Giselle» — Carmen Ibáñez',
+        name: 'Lanzamiento de la novela «Giselle» — Carmen Ibáñez',
         startDate: '2026-12-07',
-        eventStatus: 'https://schema.org/EventScheduled',
+        eventStatus: 'https://schema.org/EventScheduled', // realizado el 07-12-2026 (fecha pasada)
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         location: {
           '@type': 'Place',

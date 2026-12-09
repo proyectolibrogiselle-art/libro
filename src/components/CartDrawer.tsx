@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/CartProvider';
 import { formatClp, SHOP_CATALOG } from '@/lib/shop-config';
+import ChristmasPriceNote from '@/components/ChristmasPriceNote';
 import { ArrowRightIcon, ShoppingBagIcon } from '@/components/Icons';
 
 export default function CartDrawer() {
@@ -291,6 +292,7 @@ export default function CartDrawer() {
                 {formatClp(subtotalClp)}
               </strong>
             </div>
+            <ChristmasPriceNote tone="dark" size="compact" className="christmas-note-cart" />
             <p className="montserrat-body" style={{ fontSize: '0.76rem', color: '#8F877B', margin: '0 0 16px' }}>
               Despacho: Por pagar al recibir · Pago seguro vía Getnet
             </p>

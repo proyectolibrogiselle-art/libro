@@ -14,6 +14,10 @@ import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
 import { ArrowRightIcon } from '@/components/Icons';
 import { getBookPurchaseInfo } from '@/lib/purchase';
 import AddToCartButton from '@/components/AddToCartButton';
+import ChristmasPriceNote from '@/components/ChristmasPriceNote';
+
+// Revalidación periódica: el precio y los textos dependen de la fecha
+export const revalidate = 60;
 
 interface SubdomainPageProps {
   params: Promise<{
@@ -185,7 +189,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
             </a>
             <AddToCartButton
               variant="nav"
-              label={`Comprar · ${purchase.price}`}
+              prefix="Comprar"
             />
           </div>
         </div>
@@ -250,7 +254,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
                   marginBottom: '28px',
                 }}
               >
-                Carmen Ibáñez · Estreno 7 de diciembre de 2026
+                Carmen Ibáñez · Ya disponible desde el 7 de diciembre de 2026
               </p>
 
               {heroQuote && (
@@ -294,7 +298,7 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               <div className="cta-row-inline" style={{ marginBottom: '18px' }}>
                 <AddToCartButton
                   variant="ivory"
-                  label={`Comprar ejemplar · ${purchase.price}`}
+                  prefix="Comprar ejemplar"
                 />
                 <a href="#sinopsis" className="btn-dark-outline" data-cursor="LEER">
                   <span>Entrar al libreto</span>
@@ -302,8 +306,16 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
                 </a>
               </div>
 
-              <p className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: 'var(--text-muted)', margin: '0 0 24px' }}>
+              <p className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: 'var(--text-muted)', margin: '0 0 18px' }}>
                 {purchase.helperText}
+              </p>
+
+              <ChristmasPriceNote tone="dark" size="full" className="christmas-note-spaced" />
+
+              <p className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', margin: '0 0 24px' }}>
+                <a href="/#lanzamiento" style={{ color: '#E2C694', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+                  Mira cómo fue el lanzamiento de «Giselle»
+                </a>
               </p>
 
               {/* Sello editorial de procedencia */}

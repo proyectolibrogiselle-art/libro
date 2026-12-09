@@ -3,21 +3,25 @@
 import React from 'react';
 import { useCart } from '@/components/CartProvider';
 import { ShoppingBagIcon } from '@/components/Icons';
+import { formatClp } from '@/lib/shop-config';
+import { usePricing } from '@/lib/use-pricing';
 
 interface AddToCartButtonProps {
   variant?: 'copper' | 'ivory' | 'nav';
-  label?: string;
+  /** Texto antes del precio; el precio vigente se agrega solo. */
+  prefix?: string;
   className?: string;
   style?: React.CSSProperties;
 }
 
 export default function AddToCartButton({
   variant = 'copper',
-  label = 'Comprar ejemplar · $19.990 CLP',
+  prefix = 'Comprar ejemplar',
   className = '',
   style,
 }: AddToCartButtonProps) {
   const { addGiselle } = useCart();
+  const { unitPriceClp } = usePricing();
 
   const variantClass =
     variant === 'ivory'
@@ -40,7 +44,7 @@ export default function AddToCartButton({
       data-cursor={variant === 'nav' ? undefined : 'COMPRAR'}
     >
       {variant !== 'nav' && <ShoppingBagIcon size={16} />}
-      <span>{label}</span>
+      <span suppressHydrationWarning>{`${prefix} · ${formatClp(unitPriceClp)}`}</span>
     </button>
   );
 }

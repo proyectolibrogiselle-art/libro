@@ -13,6 +13,7 @@ import {
   SHOP_CATALOG,
 } from '@/lib/shop-config';
 import { isValidChileanRut } from '@/schemas/order.schema';
+import ChristmasPriceNote from '@/components/ChristmasPriceNote';
 import { ArrowLeftIcon, ArrowRightIcon, ShieldCheckIcon } from '@/components/Icons';
 
 interface CheckoutClientProps {
@@ -286,7 +287,7 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
               Pagos en línea en validación bancaria
             </p>
             <p className="montserrat-body" style={{ fontSize: '0.88rem', lineHeight: 1.55, margin: 0 }}>
-              La pasarela Getnet Chile (Banco Santander) está en validación final para el lanzamiento del 7 de diciembre de 2026. Puedes revisar aquí el valor y la modalidad de despacho por pagar; mientras tanto, si quieres asegurar tu ejemplar escríbenos a{' '}
+              La pasarela Getnet Chile (Banco Santander) está en validación final tras el lanzamiento de «Giselle». Puedes revisar aquí el valor y la modalidad de despacho por pagar; mientras tanto, si quieres asegurar tu ejemplar escríbenos a{' '}
               <a
                 href="mailto:contacto@carmenibanez.cl"
                 style={{ color: '#7A5218', fontWeight: 600, textDecoration: 'underline' }}
@@ -602,6 +603,8 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
                 </div>
               </div>
             </div>
+
+            <ChristmasPriceNote tone="dark" size="compact" className="christmas-note-cart" />
 
             <div style={{ padding: '18px 0', borderBottom: '1px solid rgba(226, 198, 148, 0.16)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', color: '#D5CEC0' }}>

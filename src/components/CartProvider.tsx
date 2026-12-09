@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { SHOP_CATALOG } from '@/lib/shop-config';
+import { usePricing } from '@/lib/use-pricing';
 
 const STORAGE_KEY = 'carmenibanez_cart_v1';
 
@@ -23,6 +24,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const product = SHOP_CATALOG.giselle;
+  const { unitPriceClp } = usePricing();
   const [quantity, setQuantityState] = useState<number>(0);
   const [dedicationNote, setDedicationState] = useState<string>('');
   const [isOpen, setIsOpen] = useState(false);
@@ -99,8 +101,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         quantity,
         dedicationNote,
         isOpen,
-        unitPriceClp: product.unitPriceClp,
-        subtotalClp: quantity * product.unitPriceClp,
+        unitPriceClp,
+        subtotalClp: quantity * unitPriceClp,
         openCart,
         closeCart,
         addGiselle,

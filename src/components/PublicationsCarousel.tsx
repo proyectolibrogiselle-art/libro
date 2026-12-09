@@ -7,6 +7,8 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@/components/Icons';
 import Book3DStage from '@/components/Book3DStage';
 import { getBookPurchaseInfo } from '@/lib/purchase';
 import AddToCartButton from '@/components/AddToCartButton';
+import PriceText from '@/components/PriceText';
+import ChristmasPriceNote from '@/components/ChristmasPriceNote';
 
 interface PublicationsCarouselProps {
   books: Book[];
@@ -162,7 +164,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
               marginBottom: '26px',
             }}
           >
-            Carmen Ibáñez · Lanzamiento oficial 7 de diciembre de 2026
+            Carmen Ibáñez · Novela · Ya disponible
           </p>
 
           {currentBook.hero_quote && (
@@ -256,7 +258,7 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
                 Edición impresa
               </span>
               <strong className="serif-delicate" style={{ fontSize: '1.65rem', color: '#E2C694', fontWeight: 500 }}>
-                {purchase.price}
+                <PriceText />
               </strong>
             </div>
             <span className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', color: 'var(--text-secondary)' }}>
@@ -264,10 +266,12 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
             </span>
           </div>
 
+          <ChristmasPriceNote tone="dark" size="full" className="christmas-note-spaced" />
+
           <div className="cta-row-inline">
             <AddToCartButton
               variant="copper"
-              label={`Comprar ejemplar · ${purchase.price}`}
+              prefix="Comprar ejemplar"
             />
 
             <Link
