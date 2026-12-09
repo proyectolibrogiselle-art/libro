@@ -132,6 +132,12 @@ export default function PublicationsCarousel({ books }: PublicationsCarouselProp
           >
             Desliza el cursor sobre el libro
           </span>
+          <span
+            className="folio-kicker mobile-only-hint"
+            style={{ color: 'var(--text-muted)', marginTop: '18px', fontSize: '0.68rem' }}
+          >
+            Arrastra el libro
+          </span>
         </div>
 
         {/* Columna Derecha: Ficha editorial arquitectónica */}

@@ -37,6 +37,7 @@ export default function SmoothExperienceProvider({ children }: { children: React
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.4,
+      syncTouch: false, // táctil: scroll nativo (se siente natural y sin peso extra)
     });
 
     lenis.on('scroll', ScrollTrigger.update);
@@ -225,27 +226,131 @@ export default function SmoothExperienceProvider({ children }: { children: React
         });
       });
 
-      // Móvil / Táctil (< 900px): 100% flujo natural libre sin pin ni blur pesado
+      // Móvil / Táctil (< 900px): portada fija con CSS sticky (sin pin de GSAP, sin blur) y
+      // profundidad entre secciones con scrub liviano (solo opacity/scale/y).
       mm.add('(max-width: 899px)', () => {
+        const undo: Array<() => void> = [];
+        const setWillChange = (el: HTMLElement) => (self: ScrollTrigger) => {
+          el.style.willChange = self.isActive ? 'opacity, transform' : '';
+        };
+
         sections.forEach((section, index) => {
           const target = section.lastElementChild as HTMLElement | null;
-          if (!target || index === 0) return;
-          gsap.fromTo(
-            target,
-            { opacity: 0.82, y: 10 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.65,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: section,
-                start: 'top 92%',
-                once: true,
+          if (!target) return;
+          target.classList.remove('cinema-focus-target');
+
+          const isHero = section.getAttribute('data-cinema-hero') === 'true';
+          const isLast = index === sections.length - 1;
+          const cover = sections[index + 1];
+
+          if (isHero && cover) {
+            section.classList.add('cinema-sticky-hero');
+            section.style.zIndex = '2';
+            cover.classList.add('cinema-sheet-cover');
+            cover.style.zIndex = '3';
+
+            // Alto real del hero: el CSS ancla su borde inferior si supera la pantalla.
+            const syncHeight = () =>
+              section.style.setProperty('--cinema-hero-h', `${section.offsetHeight}px`);
+            syncHeight();
+            const ro = new ResizeObserver(syncHeight);
+            ro.observe(section);
+
+            gsap.fromTo(
+              target,
+              { opacity: 1, scale: 1 },
+              {
+                opacity: 0.6,
+                scale: 0.97,
+                ease: 'none',
+                immediateRender: false,
+                scrollTrigger: {
+                  trigger: cover,
+                  start: 'top bottom',
+                  end: 'top top+=65',
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                  onToggle: setWillChange(target),
+                },
+              }
+            );
+
+            // Una vez cubierta por completo, la portada se oculta (ahorra pintado y evita transparencias).
+            const hideTrigger = ScrollTrigger.create({
+              trigger: cover,
+              start: 'top top+=65',
+              end: 'max',
+              onToggle: (self) => {
+                section.style.visibility = self.isActive ? 'hidden' : '';
               },
-            }
-          );
+            });
+
+            undo.push(() => {
+              ro.disconnect();
+              hideTrigger.kill();
+              section.classList.remove('cinema-sticky-hero');
+              section.style.removeProperty('--cinema-hero-h');
+              section.style.visibility = '';
+              section.style.zIndex = '';
+              cover.classList.remove('cinema-sheet-cover');
+              cover.style.zIndex = '';
+            });
+            return;
+          }
+
+          if (index < 1) return;
+          section.style.zIndex = String(index + 3);
+          undo.push(() => {
+            section.style.zIndex = '';
+            target.style.willChange = '';
+          });
+
+          if (index > 1) {
+            gsap.fromTo(
+              target,
+              { opacity: 0.72, y: 12 },
+              {
+                opacity: 1,
+                y: 0,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: section,
+                  start: 'top 92%',
+                  end: 'top 62%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                  onToggle: setWillChange(target),
+                },
+              }
+            );
+          }
+
+          if (!isLast) {
+            gsap.fromTo(
+              target,
+              { opacity: 1, scale: 1 },
+              {
+                opacity: 0.6,
+                scale: 0.985,
+                ease: 'sine.inOut',
+                immediateRender: false,
+                scrollTrigger: {
+                  trigger: section,
+                  start: () =>
+                    section.offsetHeight < window.innerHeight * 0.45
+                      ? 'bottom 42%'
+                      : 'bottom 52%',
+                  end: 'bottom 4%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                  onToggle: setWillChange(target),
+                },
+              }
+            );
+          }
         });
+
+        return () => undo.forEach((fn) => fn());
       });
 
       // 3B. Revelado tipográfico editorial ([data-type-reveal="true"]) sin recorte de cursivas
@@ -287,10 +392,10 @@ export default function SmoothExperienceProvider({ children }: { children: React
         ? targetEl.parentElement
         : targetEl;
       const navOffset = window.innerWidth <= 900 ? 74 : 82;
-      const targetY = Math.max(
-        0,
-        flowEl.getBoundingClientRect().top + window.scrollY - navOffset
-      );
+      // En móvil la portada es sticky: su rect no refleja su posición en el documento, y es el inicio.
+      const targetY = targetEl.classList.contains('cinema-sticky-hero')
+        ? 0
+        : Math.max(0, flowEl.getBoundingClientRect().top + window.scrollY - navOffset);
       lenis.scrollTo(targetY, { duration: 1.0 });
       if (window.location.hash !== hash) {
         window.history.pushState(null, '', hash);

@@ -32,11 +32,11 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
       window.addEventListener('keydown', onKeyDown);
       document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
     }
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
     };
   }, [selectedNews]);
 

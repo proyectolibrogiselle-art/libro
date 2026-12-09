@@ -154,7 +154,7 @@ export default async function HomePage() {
         data-cinema-section="true"
         data-cinema-hero="true"
         className="editorial-band-dark"
-        style={{ padding: '0 28px', width: '100%', position: 'relative', overflow: 'hidden' }}
+        style={{ padding: '0 28px', width: '100%', overflow: 'hidden' }}
       >
         <NoirAtmosphereCanvas intensity="subtle" />
         <div style={{ maxWidth: '1220px', margin: '0 auto', position: 'relative', zIndex: 2 }}>

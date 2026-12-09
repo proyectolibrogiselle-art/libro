@@ -220,6 +220,12 @@ export default async function BookSubdomainPage({ params }: SubdomainPageProps) 
               >
                 Objeto interactivo · Mueve el cursor
               </span>
+              <span
+                className="folio-kicker mobile-only-hint"
+                style={{ color: 'var(--text-muted)', marginTop: '18px', fontSize: '0.68rem' }}
+              >
+                Objeto interactivo · Arrastra el libro
+              </span>
             </div>
 
             <div>

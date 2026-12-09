@@ -1157,6 +1157,25 @@ a {
   }
 }
 
+/* Móvil (< 900px): portada fija por CSS sticky; la sección siguiente sube encima como lámina.
+   La clase la añade SmoothExperienceProvider (no aplica con prefers-reduced-motion). */
+@media (max-width: 899px) {
+  [data-cinema-section='true'].cinema-sticky-hero {
+    position: sticky;
+    /* Bajo la cabecera fija; si el hero es más alto que la pantalla, se ancla por abajo
+       (top negativo) para leerse completo antes de ser cubierto. svh = barra de direcciones visible. */
+    top: min(65px, calc(100svh - var(--cinema-hero-h, 0px)));
+  }
+
+  .cinema-sheet-cover {
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    box-shadow:
+      0 -18px 48px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(226, 198, 148, 0.4);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cinema-focus-target {
     transform-origin: center top;
@@ -1807,6 +1826,24 @@ html.lenis body {
   .editorial-cursor-dot,
   .desktop-only-hint {
     display: none !important;
+  }
+}
+
+/* Pista de arrastre del libro: solo táctil */
+.mobile-only-hint {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .mobile-only-hint {
+    display: inline;
+  }
+
+  .book3d-scene {
+    touch-action: pan-y;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 

@@ -64,10 +64,108 @@ export default function Book3DStage({
     el.addEventListener('mouseenter', onEnter);
     el.addEventListener('mouseleave', onLeave);
 
+    // Táctil: arrastre con el dedo (touch-action: pan-y deja pasar el scroll vertical)
+    // y balanceo idle lento, en pausa fuera de pantalla o mientras se arrastra.
+    const cleanups: Array<() => void> = [];
+    const scene = el.parentElement;
+    if (scene && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      const idle = { y: 0, x: 0 };
+      const applyIdle = () => gsap.set(el, { rotateY: -9 + idle.y, rotateX: 3 + idle.x });
+      const sway = gsap.fromTo(
+        idle,
+        { y: -5, x: -1 },
+        {
+          y: 5,
+          x: 1.5,
+          duration: 3.4,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1,
+          onUpdate: applyIdle,
+        }
+      );
+      sway.pause();
+
+      let inView = false;
+      let dragging = false;
+      const syncIdle = () => (inView && !dragging ? sway.play() : sway.pause());
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          syncIdle();
+        },
+        { threshold: 0.15 }
+      );
+      io.observe(scene);
+
+      let startX = 0;
+      let startY = 0;
+      let pointerId = -1;
+      const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+
+      const onDown = (e: PointerEvent) => {
+        if (e.pointerType === 'mouse') return;
+        dragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        gsap.killTweensOf(el);
+        syncIdle();
+      };
+      const onDrag = (e: PointerEvent) => {
+        if (!dragging || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        gsap.to(el, {
+          rotateY: clamp(-9 + idle.y + dx * 0.3, 18),
+          rotateX: clamp(3 + idle.x - dy * 0.12, 12),
+          duration: 0.25,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+        if (sheenRef.current) {
+          const rect = el.getBoundingClientRect();
+          const px = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
+          const py = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
+          sheenRef.current.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(226, 198, 148, 0.24) 0%, rgba(226, 198, 148, 0.05) 38%, transparent 70%)`;
+        }
+      };
+      const onUp = (e: PointerEvent) => {
+        if (!dragging || e.pointerId !== pointerId) return;
+        dragging = false;
+        gsap.to(el, {
+          rotateY: -9 + idle.y,
+          rotateX: 3 + idle.x,
+          duration: 0.8,
+          ease: 'power3.out',
+          overwrite: 'auto',
+          onComplete: syncIdle,
+        });
+        if (sheenRef.current) {
+          sheenRef.current.style.background =
+            'radial-gradient(circle at 28% 24%, rgba(226, 198, 148, 0.14) 0%, transparent 65%)';
+        }
+      };
+
+      scene.addEventListener('pointerdown', onDown, { passive: true });
+      scene.addEventListener('pointermove', onDrag, { passive: true });
+      scene.addEventListener('pointerup', onUp);
+      scene.addEventListener('pointercancel', onUp);
+      cleanups.push(() => {
+        io.disconnect();
+        sway.kill();
+        scene.removeEventListener('pointerdown', onDown);
+        scene.removeEventListener('pointermove', onDrag);
+        scene.removeEventListener('pointerup', onUp);
+        scene.removeEventListener('pointercancel', onUp);
+      });
+    }
+
     return () => {
       el.removeEventListener('mousemove', onMove);
       el.removeEventListener('mouseenter', onEnter);
       el.removeEventListener('mouseleave', onLeave);
+      cleanups.forEach((fn) => fn());
     };
   }, []);
 
