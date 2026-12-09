@@ -22,12 +22,53 @@ function attachRobotsHeaderIfPrivate(pathname: string, res: NextResponse): NextR
   return res;
 }
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+function enforceSameOrigin(req: NextRequest): NextResponse | null {
+  const pathname = req.nextUrl.pathname;
+  if (pathname === '/api/checkout/webhook') return null;
+
+  const origin = req.headers.get('origin');
+  const secFetchSite = req.headers.get('sec-fetch-site');
+  const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').toLowerCase();
+
+  const forbidden = () =>
+    NextResponse.json(
+      { success: false, error: 'Origen de la solicitud no permitido.' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } }
+    );
+
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return forbidden();
+  }
+
+  if (!origin) {
+    // Los navegadores modernos siempre envían Origin en POST/PUT/PATCH/DELETE.
+    return pathname.startsWith('/api/admin/') || pathname === '/api/upload' ? forbidden() : null;
+  }
+
+  try {
+    if (new URL(origin).host.toLowerCase() !== host) return forbidden();
+  } catch {
+    return forbidden();
+  }
+  return null;
+}
+
 export default async function middleware(req: NextRequest) {
   const url = req.nextUrl;
 
   // Bloqueo de ruta antigua /admin (independiente de extensión)
   if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
     return NextResponse.redirect(new URL('/', req.url), 302);
+  }
+
+  // Anti-CSRF (defensa en profundidad sobre SameSite=Lax): toda mutación a /api
+  // desde un navegador debe venir del mismo origen. El webhook de Getnet (servidor a
+  // servidor, sin Origin) queda fuera; el panel /api/admin exige Origin explícito.
+  if (url.pathname.startsWith('/api/') && !SAFE_METHODS.has(req.method)) {
+    const csrfBlock = enforceSameOrigin(req);
+    if (csrfBlock) return csrfBlock;
   }
 
   // Las rutas /api y archivos públicos con extensión pasan directo sin reescritura de subdominio

@@ -7,8 +7,8 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 const ALLOWED_HOSTNAMES = new Set([
   'carmenibanez.cl',
   'www.carmenibanez.cl',
-  'localhost',
-  '127.0.0.1',
+  // localhost solo se acepta fuera de producción
+  ...(process.env.NODE_ENV === 'production' ? [] : ['localhost', '127.0.0.1']),
 ]);
 
 /**

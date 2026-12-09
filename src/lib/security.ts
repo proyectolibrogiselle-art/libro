@@ -10,8 +10,8 @@ export const NO_STORE_HEADERS: Record<string, string> = {
 const ALLOWED_TURNSTILE_HOSTNAMES = new Set([
   'carmenibanez.cl',
   'www.carmenibanez.cl',
-  'localhost',
-  '127.0.0.1',
+  // localhost solo se acepta fuera de producción
+  ...(process.env.NODE_ENV === 'production' ? [] : ['localhost', '127.0.0.1']),
 ]);
 
 /**
@@ -189,7 +189,8 @@ export async function verifyTurnstileToken(
       };
     }
 
-    if (data.hostname && !ALLOWED_TURNSTILE_HOSTNAMES.has(data.hostname.toLowerCase())) {
+    const hostname = (data.hostname || '').toLowerCase();
+    if ((isProd && !hostname) || (hostname && !ALLOWED_TURNSTILE_HOSTNAMES.has(hostname))) {
       return {
         ok: false,
         status: 403,

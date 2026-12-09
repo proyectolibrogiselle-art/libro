@@ -86,9 +86,6 @@ export async function GET(req: NextRequest) {
             });
             nextStatus = 'pending';
           }
-        } else if (cancelled && nextStatus === 'pending') {
-          // Mostrar como cancelado en el retorno sin cerrar definitivamente ante eventual webhook
-          nextStatus = 'cancelled';
         }
 
         const { error: updError } = await admin
@@ -107,7 +104,9 @@ export async function GET(req: NextRequest) {
           console.warn('[CheckoutStatus] Advertencia actualizando estado:', updError.message);
         }
 
-        currentPaymentStatus = nextStatus;
+        // El parámetro ?cancelled=1 viene del navegador: solo afecta lo que se muestra,
+        // nunca el estado persistido (que solo cambia según la consulta a Getnet).
+        currentPaymentStatus = cancelled && nextStatus === 'pending' ? 'cancelled' : nextStatus;
         statusMessage = remote.message;
         authorization = remote.authorization;
         paymentMethod = remote.paymentMethod;

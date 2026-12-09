@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z, ZodError } from 'zod';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { requireAdminUser } from '@/lib/supabase/server-auth';
-import { NO_STORE_HEADERS } from '@/lib/security';
+import { NO_STORE_HEADERS, readBoundedJson } from '@/lib/security';
 import { BooksService } from '@/lib/supabase/books.service';
 import {
   AuthorsService,
@@ -119,7 +119,21 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
   const { module } = await params;
 
   try {
-    const body = await req.json();
+    const bounded = await readBoundedJson(req, 65536);
+    if (!bounded.ok) {
+      return NextResponse.json(
+        { success: false, error: bounded.error },
+        { status: bounded.status, headers: NO_STORE_HEADERS }
+      );
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- validado con Zod en cada servicio
+    const body = bounded.data as any;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, error: 'Datos de formulario inválidos.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
     switch (module) {
       case 'books': {
@@ -228,7 +242,21 @@ export async function PUT(req: NextRequest, { params }: RouteProps) {
   const { module } = await params;
 
   try {
-    const body = await req.json();
+    const bounded = await readBoundedJson(req, 65536);
+    if (!bounded.ok) {
+      return NextResponse.json(
+        { success: false, error: bounded.error },
+        { status: bounded.status, headers: NO_STORE_HEADERS }
+      );
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- validado con Zod en cada servicio
+    const body = bounded.data as any;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, error: 'Datos de formulario inválidos.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
     const idParsed = uuidSchema.safeParse(body?.id);
 
     if (!idParsed.success) {

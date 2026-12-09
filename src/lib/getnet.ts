@@ -333,5 +333,12 @@ export function verifyGetnetWebhookSignature(params: {
   const sha1Hex = crypto.createHash('sha1').update(base).digest('hex');
   const sha256Hex = crypto.createHash('sha256').update(base).digest('hex');
 
-  return safeHexEqual(params.signature, sha1Hex) || safeHexEqual(params.signature, sha256Hex);
+  // Placetopay/Getnet puede anteponer el algoritmo ("sha256:<hex>" / "sha1:<hex>").
+  const raw = params.signature.trim();
+  const match = /^(sha1|sha256):(.+)$/i.exec(raw);
+  if (match) {
+    const algo = match[1].toLowerCase();
+    return safeHexEqual(match[2], algo === 'sha256' ? sha256Hex : sha1Hex);
+  }
+  return safeHexEqual(raw, sha1Hex) || safeHexEqual(raw, sha256Hex);
 }
