@@ -22,7 +22,7 @@ export default function LaunchVideo() {
             <video
               controls
               playsInline
-              preload="none"
+              preload="metadata"
               poster="/videos/lanzamiento-giselle-portada.jpg"
               title="Video del lanzamiento de la novela «Giselle» de Carmen Ibáñez"
               aria-label="Video del lanzamiento de la novela «Giselle» de Carmen Ibáñez, 7 de diciembre de 2026"
