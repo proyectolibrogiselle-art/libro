@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { required } from './helpers';
 import { CHILE_REGIONS } from '@/lib/shop-config';
 
 /**
@@ -48,38 +49,36 @@ export function isValidChileanRut(raw: string): boolean {
 const REGION_SET = new Set<string>(CHILE_REGIONS);
 
 export const createCheckoutSchema = z.object({
-  bookSlug: z.literal('giselle', {
-    errorMap: () => ({ message: 'Libro no disponible para compra en línea.' }),
-  }),
+  bookSlug: z.literal('giselle', { error: 'Libro no disponible para compra en línea.' }),
   quantity: z
-    .number({ required_error: 'La cantidad es obligatoria' })
+    .number(required('La cantidad es obligatoria'))
     .int('La cantidad debe ser un número entero')
     .min(1, 'Debes elegir al menos 1 ejemplar')
     .max(10, 'Máximo 10 ejemplares por compra en línea'),
   buyerName: z
-    .string({ required_error: 'El nombre es obligatorio' })
+    .string(required('El nombre es obligatorio'))
     .trim()
     .min(2, 'Ingresa tu nombre')
     .max(80, 'El nombre no puede superar 80 caracteres'),
   buyerSurname: z
-    .string({ required_error: 'El apellido es obligatorio' })
+    .string(required('El apellido es obligatorio'))
     .trim()
     .min(2, 'Ingresa tu apellido')
     .max(80, 'El apellido no puede superar 80 caracteres'),
   buyerRut: z
-    .string({ required_error: 'El RUT es obligatorio' })
+    .string(required('El RUT es obligatorio'))
     .trim()
     .max(20, 'El RUT no puede superar 20 caracteres')
     .refine(isValidChileanRut, 'Ingresa un RUT chileno válido (ej: 12.345.678-9)')
     .transform(normalizeChileanRut),
   buyerEmail: z
-    .string({ required_error: 'El correo electrónico es obligatorio' })
+    .string(required('El correo electrónico es obligatorio'))
     .trim()
     .toLowerCase()
     .email('Ingresa un correo electrónico válido')
     .max(160, 'El correo no puede superar 160 caracteres'),
   buyerPhone: z
-    .string({ required_error: 'El teléfono es obligatorio' })
+    .string(required('El teléfono es obligatorio'))
     .trim()
     .max(25, 'El teléfono no puede superar 25 caracteres')
     .regex(/^[+\d\s()-]+$/, 'El teléfono contiene caracteres inválidos')
@@ -87,20 +86,18 @@ export const createCheckoutSchema = z.object({
       const digits = val.replace(/\D/g, '');
       return digits.length >= 8 && digits.length <= 15;
     }, 'Ingresa un teléfono de contacto válido (ej: +56 9 1234 5678)'),
-  shippingCourier: z.enum(['starken', 'chilexpress'], {
-    errorMap: () => ({ message: 'Selecciona Starken o Chilexpress para el despacho' }),
-  }),
+  shippingCourier: z.enum(['starken', 'chilexpress'], { error: 'Selecciona Starken o Chilexpress para el despacho' }),
   shippingRegion: z
-    .string({ required_error: 'La región es obligatoria' })
+    .string(required('La región es obligatoria'))
     .trim()
     .refine((val) => REGION_SET.has(val), 'Selecciona una región válida de Chile'),
   shippingCommune: z
-    .string({ required_error: 'La comuna es obligatoria' })
+    .string(required('La comuna es obligatoria'))
     .trim()
     .min(2, 'Ingresa tu comuna')
     .max(80, 'La comuna no puede superar 80 caracteres'),
   shippingAddress: z
-    .string({ required_error: 'La dirección de despacho es obligatoria' })
+    .string(required('La dirección de despacho es obligatoria'))
     .trim()
     .min(5, 'Ingresa calle y número de entrega')
     .max(160, 'La dirección no puede superar 160 caracteres'),
@@ -125,9 +122,7 @@ export const createCheckoutSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => (v && v.length > 0 ? v : null)),
-  acceptedTerms: z.literal(true, {
-    errorMap: () => ({ message: 'Debes aceptar los Términos y Condiciones de despacho' }),
-  }),
+  acceptedTerms: z.literal(true, { error: 'Debes aceptar los Términos y Condiciones de despacho' }),
   turnstileToken: z
     .string()
     .trim()

@@ -8,14 +8,10 @@ export const GALLERY_MEDIA_TYPES = ['image', 'instagram', 'youtube'] as const;
 const gallerySchemaBase = z.object({
   title: z.string().trim().min(2, 'El título debe tener al menos 2 caracteres').max(255),
   description: z.string().trim().nullable().optional(),
-  media_type: z.enum(GALLERY_MEDIA_TYPES, {
-    errorMap: () => ({ message: 'Tipo debe ser: image, instagram o youtube' }),
-  }),
+  media_type: z.enum(GALLERY_MEDIA_TYPES, { error: 'Tipo debe ser: image, instagram o youtube' }),
   image_url: optionalSafeImageField('URL o ruta de imagen inválida'),
   video_url: z.string().trim().max(500).nullable().optional().or(z.literal('')),
-  category: z.enum(GALLERY_CATEGORIES, {
-    errorMap: () => ({ message: 'Categoría debe ser: Inspiración, Fanart o Eventos' }),
-  }),
+  category: z.enum(GALLERY_CATEGORIES, { error: 'Categoría debe ser: Inspiración, Fanart o Eventos' }),
 });
 
 type MediaFields = {
@@ -72,7 +68,7 @@ export const gallerySchema = gallerySchemaBase
 
 export const updateGallerySchema = gallerySchemaBase
   .partial()
-  .extend({ id: z.string().uuid('ID inválido') })
+  .extend({ id: z.uuid('ID inválido') })
   .superRefine((data, ctx) => refineMedia(data, ctx, true))
   .transform(normalizeMedia);
 

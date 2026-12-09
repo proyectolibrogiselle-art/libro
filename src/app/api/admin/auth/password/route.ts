@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { required } from '@/schemas/helpers';
 import { createSupabaseServerClient, requireAdminUser } from '@/lib/supabase/server-auth';
 import { checkRateLimit, NO_STORE_HEADERS, readBoundedJson } from '@/lib/security';
 
 const passwordUpdateSchema = z.object({
   currentPassword: z
-    .string({ required_error: 'Debes ingresar tu contraseña actual' })
+    .string(required('Debes ingresar tu contraseña actual'))
     .min(6, 'Contraseña actual inválida')
     .max(128, 'Contraseña actual inválida'),
   newPassword: z

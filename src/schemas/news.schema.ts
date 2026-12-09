@@ -12,11 +12,11 @@ export const newsSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug inválido. Solo minúsculas, números y guiones'),
   content: z.string().trim().min(10, 'El contenido debe tener al menos 10 caracteres'),
   image_url: optionalSafeImageField('URL de imagen inválida (debe ser ruta local o https://)'),
-  published_at: z.string().datetime().optional(),
+  published_at: z.iso.datetime().optional(),
 });
 
 export const updateNewsSchema = newsSchema.partial().extend({
-  id: z.string().uuid('ID inválido'),
+  id: z.uuid('ID inválido'),
 });
 
 export type NewsInput = z.infer<typeof newsSchema>;

@@ -14,7 +14,7 @@ import {
 } from '@/lib/supabase/modules.service';
 import { adminUpdateOrderSchema } from '@/schemas/order.schema';
 
-const uuidSchema = z.string().uuid('ID inválido');
+const uuidSchema = z.uuid('ID inválido');
 
 /** Revalida las rutas públicas y del panel tras cambios editoriales. */
 function revalidateEditorialRoutes(slug?: string) {

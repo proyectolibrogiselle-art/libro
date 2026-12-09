@@ -12,7 +12,7 @@ export const authorSchema = z.object({
 });
 
 export const updateAuthorSchema = authorSchema.partial().extend({
-  id: z.string().uuid('ID inválido'),
+  id: z.uuid('ID inválido'),
 });
 
 export type AuthorInput = z.infer<typeof authorSchema>;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { required } from './helpers';
 import { BOOK_STATUSES } from '../types/book';
 import { optionalSafeImageField } from './url';
 
@@ -36,13 +37,13 @@ export const SUBDOMAIN_SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
  */
 export const bookBaseSchema = z.object({
   title: z
-    .string({ required_error: 'El título es obligatorio' })
+    .string(required('El título es obligatorio'))
     .trim()
     .min(1, 'El título no puede estar vacío')
     .max(255, 'El título no puede exceder 255 caracteres'),
 
   slug: z
-    .string({ required_error: 'El slug es obligatorio' })
+    .string(required('El slug es obligatorio'))
     .trim()
     .toLowerCase()
     .min(2, 'El slug debe tener al menos 2 caracteres')
@@ -59,7 +60,7 @@ export const bookBaseSchema = z.object({
     ),
 
   synopsis: z
-    .string({ required_error: 'La sinopsis es obligatoria' })
+    .string(required('La sinopsis es obligatoria'))
     .trim()
     .min(10, 'La sinopsis debe contener al menos 10 caracteres'),
 
@@ -79,9 +80,7 @@ export const bookBaseSchema = z.object({
     .optional()
     .or(z.literal('')),
 
-  status: z.enum(BOOK_STATUSES, {
-    errorMap: () => ({ message: 'El estado debe ser: draft, writing o published' }),
-  }).default('draft'),
+  status: z.enum(BOOK_STATUSES, { error: 'El estado debe ser: draft, writing o published' }).default('draft'),
 
   cover_url: optionalSafeImageField('La URL de la portada debe ser una URL válida o ruta local'),
 });
@@ -94,8 +93,11 @@ export const createBookSchema = bookBaseSchema;
 /**
  * Esquema para actualización de libro
  */
+// Zod 4 aplica los defaults dentro de campos opcionales: en una actualización parcial
+// `status` NO debe volver a 'draft' si no se envía, por eso se reemplaza por el enum sin default.
 export const updateBookSchema = bookBaseSchema.partial().extend({
-  id: z.string().uuid('El ID debe ser un UUID válido'),
+  status: bookBaseSchema.shape.status.unwrap().optional(),
+  id: z.uuid('El ID debe ser un UUID válido'),
 });
 
 /**

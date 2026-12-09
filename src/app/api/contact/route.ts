@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { z } from 'zod';
 import { contactSchema } from '@/schemas/contact.schema';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
         {
           success: false,
           message: 'Por favor complete todos los campos requeridos con información válida.',
-          errors: parseResult.error.flatten().fieldErrors,
+          errors: z.flattenError(parseResult.error).fieldErrors,
         },
         { status: 400 }
       );
