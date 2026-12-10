@@ -53,6 +53,17 @@ export function isGetnetConfigured(): boolean {
 }
 
 /**
+ * El webhook solo necesita credenciales para verificar la firma y consultar el estado.
+ * No depende de envAllowed: así Getnet puede validar la URL de notificación mientras
+ * el comercio sigue con credenciales de prueba. No abre compras: crear pedidos sigue
+ * exigiendo isGetnetConfigured(), y solo se actualizan pedidos ya existentes con firma válida.
+ */
+export function isGetnetWebhookReady(): boolean {
+  const { login, secretKey } = getGetnetConfig();
+  return Boolean(login && secretKey);
+}
+
+/**
  * Genera el bloque auth con firma SHA-256 oficial de Getnet Chile / Placetopay:
  * tranKey = Base64(SHA-256(rawNonce + seed + secretKey))
  */
@@ -234,7 +245,8 @@ export async function getGetnetSessionStatus(
   requestId: number
 ): Promise<GetnetSessionStatusResult> {
   const config = getGetnetConfig();
-  if (!config.envAllowed || !config.login || !config.secretKey) {
+  // Consulta de solo lectura: basta con credenciales (la usa el webhook aunque el entorno aún sea de prueba).
+  if (!config.login || !config.secretKey) {
     throw new Error('Pasarela Getnet no habilitada para el entorno actual.');
   }
 

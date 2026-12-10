@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
   getGetnetSessionStatus,
-  isGetnetConfigured,
+  isGetnetWebhookReady,
   isVerifiedApprovedPayment,
   verifyGetnetWebhookSignature,
 } from '@/lib/getnet';
@@ -11,7 +11,7 @@ import { NO_STORE_HEADERS, readBoundedJson } from '@/lib/security';
 const MAX_WEBHOOK_AGE_MS = 24 * 60 * 60 * 1000;
 
 export async function POST(req: NextRequest) {
-  if (!isGetnetConfigured()) {
+  if (!isGetnetWebhookReady()) {
     return NextResponse.json(
       { success: false, error: 'Pasarela Getnet no configurada.' },
       { status: 503, headers: NO_STORE_HEADERS }
