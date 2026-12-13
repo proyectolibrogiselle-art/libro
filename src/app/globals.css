@@ -2004,10 +2004,10 @@ html.lenis body {
 }
 .christmas-gift-frame {
   margin: 0;
-  border: 1px solid rgba(226, 198, 148, 0.3);
+  border: 1px solid rgba(138, 100, 32, 0.45);
   border-radius: 2px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 22px 50px rgba(23, 21, 19, 0.28);
   background: #0B0B0D;
 }
 .christmas-gift-frame img {

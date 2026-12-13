@@ -15,11 +15,11 @@ export default function ChristmasGift() {
       id="navidad"
       aria-labelledby="navidad-title"
       data-cinema-section="true"
-      className="editorial-darkroom-band christmas-gift-band"
+      className="editorial-band-cream christmas-gift-band"
       style={{ padding: '72px 28px', scrollMarginTop: '80px' }}
     >
       <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
-        <div className="folio-header folio-header-dark">
+        <div className="folio-header">
           <span className="folio-header-index">Navidad · 2026</span>
           <span className="folio-header-meta">Edición impresa · Despacho a todo Chile</span>
         </div>
@@ -39,24 +39,24 @@ export default function ChristmasGift() {
           </figure>
 
           <div>
-            <span className="folio-kicker" style={{ color: '#E2C694', display: 'block', marginBottom: '14px' }}>
+            <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)', display: 'block', marginBottom: '14px' }}>
               Un regalo especial para estas fiestas
             </span>
             <h2
               id="navidad-title"
               className="serif-delicate"
-              style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.2rem)', fontWeight: 500, lineHeight: 1.08, color: '#F7F3EA', marginBottom: '18px' }}
+              style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.2rem)', fontWeight: 500, lineHeight: 1.08, color: '#171513', marginBottom: '18px' }}
             >
               Esta Navidad, regala{' '}
-              <em style={{ fontStyle: 'italic', color: '#E2C694' }}>«Giselle»</em>
+              <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>«Giselle»</em>
             </h2>
             <p
               className="montserrat-body"
-              style={{ fontSize: 'var(--fs-body)', lineHeight: 1.8, color: 'var(--text-secondary)', maxWidth: '46ch', marginBottom: '26px' }}
+              style={{ fontSize: 'var(--fs-body)', lineHeight: 1.8, color: '#4D453D', maxWidth: '46ch', marginBottom: '26px' }}
             >
               Una historia que deja huella, inspirada en hechos reales. Regala «Giselle» a quien quieras sorprender estas fiestas y recíbela en casa, en cualquier punto de Chile.
             </p>
-            <ChristmasPriceNote tone="dark" size="full" className="christmas-note-spaced" />
+            <ChristmasPriceNote tone="light" size="full" className="christmas-note-spaced" />
             <AddToCartButton variant="copper" prefix="Regalar «Giselle»" />
           </div>
         </div>
