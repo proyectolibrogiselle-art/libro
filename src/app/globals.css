@@ -2218,7 +2218,7 @@ html.lenis body {
 
 /* Noticias con fotografía */
 .editorial-press-media {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   margin-bottom: 22px;
   background: #171513;
@@ -2229,6 +2229,7 @@ html.lenis body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 12%; /* prioriza rostros (fotos verticales) */
   display: block;
   transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
