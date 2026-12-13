@@ -23,6 +23,32 @@ function GoldOrnament() {
   );
 }
 
+/** Sello dorado tipo lacre con texto circular. */
+function GoldSeal() {
+  return (
+    <svg className="christmas-seal" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="sealGold" cx="38%" cy="32%" r="75%">
+          <stop offset="0%" stopColor="#F6E3B4" />
+          <stop offset="45%" stopColor="#D2AE6A" />
+          <stop offset="100%" stopColor="#8A6420" />
+        </radialGradient>
+        <path id="sealRing" d="M50 50 m-33 0 a33 33 0 1 1 66 0 a33 33 0 1 1 -66 0" />
+      </defs>
+      <path
+        d="M50 3 C58 4 62 9 69 9 C76 10 80 16 85 21 C90 27 92 32 94 40 C96 47 97 52 95 60 C93 68 91 73 85 79 C80 85 75 89 68 92 C61 95 56 97 49 96 C41 95 36 94 29 90 C22 86 18 82 13 75 C8 68 5 63 4 55 C3 47 4 42 7 35 C10 28 14 22 20 17 C26 12 31 7 38 5 C42 4 46 3 50 3 Z"
+        fill="url(#sealGold)"
+      />
+      <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(92,64,18,0.45)" strokeWidth="0.8" />
+      <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(92,64,18,0.45)" strokeWidth="0.8" />
+      <text fontFamily="Georgia, serif" fontSize="8.2" fill="#5C4012">
+        <textPath href="#sealRing" textLength="203" lengthAdjust="spacing">EDICIÓN NAVIDAD · 2026 · CARMEN IBÁÑEZ ·</textPath>
+      </text>
+      <path d="M50 38 L52.6 46.4 L61 49 L52.6 51.6 L50 60 L47.4 51.6 L39 49 L47.4 46.4 Z" fill="#5C4012" />
+    </svg>
+  );
+}
+
 /**
  * Bloque navideño «Regala Giselle» (afiche de Navidad de la autora).
  * Solo se muestra mientras rige el precio de Navidad (hasta el 31-12-2026, hora de Chile);
@@ -54,11 +80,10 @@ export default function ChristmasGift() {
           <div>
             <ChristmasPosterFx>
               <div className="christmas-art">
+                <GoldSeal />
                 <figure className="christmas-gift-frame">
                   <img
-                    src="/images/navidad-giselle.webp"
-                    srcSet="/images/navidad-giselle-sm.webp 561w, /images/navidad-giselle.webp 1122w"
-                    sizes="(max-width: 900px) 88vw, 440px"
+                    src="/images/navidad-giselle-hd.webp"
                     width={1122}
                     height={1402}
                     loading="lazy"
@@ -118,7 +143,11 @@ export default function ChristmasGift() {
               Una historia que deja huella, inspirada en hechos reales. Regala «Giselle» a quien quieras sorprender estas fiestas y recíbela en casa, en
               cualquier punto de Chile.
             </p>
-            <ChristmasPriceNote tone="light" size="full" className="christmas-note-spaced" />
+            <figure className="christmas-quote">
+              <blockquote>«Escribo sobre vidas reales.»</blockquote>
+              <figcaption className="christmas-signature">Carmen Ibáñez</figcaption>
+            </figure>
+            <ChristmasPriceNote tone="light" size="full" className="christmas-note-spaced christmas-note-foil" />
             <AddToCartButton variant="copper" prefix="Regalar «Giselle»" />
             <p className="christmas-countdown">{countdown}</p>
           </div>
