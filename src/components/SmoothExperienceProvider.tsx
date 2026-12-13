@@ -353,26 +353,38 @@ export default function SmoothExperienceProvider({ children }: { children: React
         return () => undo.forEach((fn) => fn());
       });
 
-      // 3B. Revelado tipográfico editorial ([data-type-reveal="true"]) sin recorte de cursivas
+      // 3B. Títulos que emergen desde una ranura ([data-type-reveal="true"]): suben desde
+      // detrás de su línea base con una máscara (clip-path). Al terminar se limpian clip y
+      // transform para no recortar cursivas ni descendentes.
       gsap.utils.toArray<HTMLElement>('[data-type-reveal="true"]').forEach((el) => {
         gsap.fromTo(
           el,
+          { yPercent: 62, opacity: 0.001, clipPath: 'inset(0% -6% 100% -6%)' },
           {
-            y: 16,
-            opacity: 0,
-          },
-          {
-            y: 0,
+            yPercent: 0,
             opacity: 1,
-            duration: 0.72,
-            ease: 'power3.out',
+            clipPath: 'inset(-12% -6% -22% -6%)',
+            duration: 1.15,
+            ease: 'expo.out',
+            clearProps: 'clipPath,transform',
             scrollTrigger: {
               trigger: el,
-              start: 'top 95%',
+              start: 'top 92%',
               once: true,
             },
           }
         );
+      });
+
+      // 3C. Líneas doradas de los encabezados de sección: se trazan de izquierda a derecha.
+      gsap.utils.toArray<HTMLElement>('.folio-header').forEach((el) => {
+        el.classList.add('rule-draw');
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 90%',
+          once: true,
+          onEnter: () => el.classList.add('is-drawn'),
+        });
       });
     });
 
@@ -407,6 +419,7 @@ export default function SmoothExperienceProvider({ children }: { children: React
       document.removeEventListener('click', onAnchorClick);
       window.clearTimeout(refreshId);
       cinemaCtx.revert();
+      document.querySelectorAll('.folio-header.rule-draw').forEach((el) => el.classList.remove('rule-draw', 'is-drawn'));
       cleanups.forEach((fn) => fn());
       gsap.ticker.remove(tick);
       lenis.destroy();

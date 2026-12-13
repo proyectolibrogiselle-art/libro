@@ -2044,3 +2044,57 @@ html.lenis body {
   .christmas-gift-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .christmas-poster-fx { max-width: 440px; margin: 0 auto; width: 100%; }
 }
+
+/* ============================================================
+   Detalles premium (13-12-2026)
+   ============================================================ */
+
+/* Líneas doradas de encabezado que se trazan al entrar (clase puesta por SmoothExperienceProvider;
+   sin JS o con movimiento reducido se mantiene la línea normal). */
+.folio-header.rule-draw {
+  position: relative;
+  border-bottom-color: transparent;
+}
+.folio-header.rule-draw::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(138, 100, 32, 0.75) 0%, rgba(138, 100, 32, 0.32) 45%, var(--rule-light) 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.folio-header-dark.rule-draw::after {
+  background: linear-gradient(90deg, rgba(226, 198, 148, 0.75) 0%, rgba(226, 198, 148, 0.3) 45%, var(--rule-dark) 100%);
+}
+.folio-header.rule-draw.is-drawn::after { transform: scaleX(1); }
+
+/* Imágenes que responden al puntero: acercamiento lento y borde dorado (solo mouse). */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-card-img,
+  .media-video-thumb,
+  .christmas-gift-frame img {
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.9s ease;
+  }
+  .gallery-exhibit-card:hover .gallery-card-img { transform: scale(1.045); }
+  .media-video-poster:hover .media-video-thumb {
+    transform: scale(1.045);
+    filter: grayscale(0) brightness(0.84);
+  }
+  .media-video-frame { transition: box-shadow 0.9s ease; }
+  .media-video-card:hover .media-video-frame {
+    box-shadow: 0 0 0 1px rgba(226, 198, 148, 0.5), 0 26px 60px -20px rgba(0, 0, 0, 0.85);
+  }
+  .christmas-gift-frame { transition: border-color 0.9s ease, box-shadow 0.9s ease; }
+  .christmas-gift-frame:hover {
+    border-color: rgba(138, 100, 32, 0.85);
+    box-shadow: 0 26px 60px rgba(23, 21, 19, 0.32);
+  }
+  .christmas-gift-frame:hover img { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card-img, .media-video-thumb, .christmas-gift-frame img { transition: none !important; transform: none !important; }
+}

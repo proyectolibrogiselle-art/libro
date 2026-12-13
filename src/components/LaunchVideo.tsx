@@ -39,6 +39,7 @@ export default function LaunchVideo() {
             </span>
             <h2
               id="lanzamiento-title"
+              data-type-reveal="true"
               className="serif-delicate"
               style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.2rem)', fontWeight: 500, lineHeight: 1.08, color: '#F7F3EA', marginBottom: '18px' }}
             >

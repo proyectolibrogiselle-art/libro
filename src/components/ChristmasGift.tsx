@@ -47,6 +47,7 @@ export default function ChristmasGift() {
             </span>
             <h2
               id="navidad-title"
+              data-type-reveal="true"
               className="serif-delicate"
               style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.2rem)', fontWeight: 500, lineHeight: 1.08, color: '#171513', marginBottom: '18px' }}
             >
