@@ -1,5 +1,6 @@
 import AddToCartButton from '@/components/AddToCartButton';
 import ChristmasPriceNote from '@/components/ChristmasPriceNote';
+import ChristmasPosterFx from '@/components/ChristmasPosterFx';
 import { getPricing } from '@/lib/shop-config';
 
 /**
@@ -25,18 +26,20 @@ export default function ChristmasGift() {
         </div>
 
         <div className="christmas-gift-grid">
-          <figure className="christmas-gift-frame">
-            <img
-              src="/images/navidad-giselle.webp"
-              srcSet="/images/navidad-giselle-sm.webp 561w, /images/navidad-giselle.webp 1122w"
-              sizes="(max-width: 900px) 88vw, 440px"
-              width={1122}
-              height={1402}
-              loading="lazy"
-              decoding="async"
-              alt="Carmen Ibáñez sostiene su novela «Giselle» junto a un regalo navideño. Texto del afiche: «Esta Navidad, regala una historia que deja huella. Giselle, una novela inspirada en hechos reales. Un regalo especial para estas fiestas»."
-            />
-          </figure>
+          <ChristmasPosterFx>
+            <figure className="christmas-gift-frame">
+              <img
+                src="/images/navidad-giselle.webp"
+                srcSet="/images/navidad-giselle-sm.webp 561w, /images/navidad-giselle.webp 1122w"
+                sizes="(max-width: 900px) 88vw, 440px"
+                width={1122}
+                height={1402}
+                loading="lazy"
+                decoding="async"
+                alt="Carmen Ibáñez sostiene su novela «Giselle» junto a un regalo navideño. Texto del afiche: «Esta Navidad, regala una historia que deja huella. Giselle, una novela inspirada en hechos reales. Un regalo especial para estas fiestas»."
+              />
+            </figure>
+          </ChristmasPosterFx>
 
           <div>
             <span className="folio-kicker" style={{ color: 'var(--accent-copper-deep)', display: 'block', marginBottom: '14px' }}>
