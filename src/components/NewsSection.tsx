@@ -59,6 +59,11 @@ export default function NewsSection({ newsList }: NewsSectionProps) {
           return (
             <article key={item.id} className="editorial-press-item" data-cursor="LEER">
               <div>
+                {/* Sin foto propia se usa la portada del lanzamiento, para que todas las tarjetas queden parejas */}
+                <div className="editorial-press-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.image_url || '/videos/lanzamiento-giselle-portada.jpg'} alt="" loading="lazy" decoding="async" />
+                </div>
                 <div
                   style={{
                     display: 'flex',

@@ -5,22 +5,26 @@ import Link from 'next/link';
 import { ArrowRightIcon, InstagramIcon, LinkedInIcon, ShoppingBagIcon, ThreadsIcon } from '@/components/Icons';
 import BrandMonogram from '@/components/BrandMonogram';
 import { useCart } from '@/components/CartProvider';
+import { usePricing } from '@/lib/use-pricing';
 
 interface NavItem {
   label: string;
   href: string;
 }
 
+// En el mismo orden en que aparecen las secciones en la portada.
 const NAV_ITEMS: NavItem[] = [
+  { label: 'Lanzamiento', href: '#lanzamiento' },
   { label: 'La Autora', href: '#la-autora' },
   { label: 'Giselle', href: '#publicaciones' },
   { label: 'Antonia', href: '#en-proceso' },
   { label: 'Prensa', href: '#noticias' },
-  { label: 'Lanzamiento', href: '#lanzamiento' },
   { label: 'Multimedia', href: '#multimedia' },
   { label: 'Sello', href: '#sello-literario' },
   { label: 'Contacto', href: '#contacto' },
 ];
+/** «Navidad» solo mientras rige el precio navideño (la sección desaparece el 01-01-2027). */
+const CHRISTMAS_ITEM: NavItem = { label: 'Navidad', href: '#navidad' };
 
 const SOCIAL_LINKS = [
   {
@@ -48,13 +52,15 @@ const SOCIAL_LINKS = [
 
 export default function HeaderNav() {
   const { quantity, openCart } = useCart();
+  const { isChristmas } = usePricing();
+  const navItems = isChristmas ? [NAV_ITEMS[0], CHRISTMAS_ITEM, ...NAV_ITEMS.slice(1)] : NAV_ITEMS;
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string>('');
 
   // Detectar scroll para compactar la barra y marcar exactamente la sección visible
   useEffect(() => {
-    const sectionIds = NAV_ITEMS.map((item) => item.href.replace('#', ''));
+    const sectionIds = [...NAV_ITEMS, CHRISTMAS_ITEM].map((item) => item.href.replace('#', ''));
 
     const handleScroll = () => {
       const y = window.scrollY;
@@ -72,14 +78,19 @@ export default function HeaderNav() {
         return;
       }
 
+      // La sección activa es la que tiene su borde superior más cerca (por arriba) de la barra,
+      // sin depender del orden de la lista.
       let current = '';
+      let bestTop = -Infinity;
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (!el) continue;
         const flowEl = el.parentElement?.classList.contains('pin-spacer')
           ? el.parentElement
           : el;
-        if (flowEl.getBoundingClientRect().top <= 165) {
+        const top = flowEl.getBoundingClientRect().top;
+        if (top <= 165 && top > bestTop) {
+          bestTop = top;
           current = `#${id}`;
         }
       }
@@ -141,7 +152,7 @@ export default function HeaderNav() {
             aria-label="Navegación principal de escritorio"
             className="nav-desktop-links"
           >
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -216,7 +227,7 @@ export default function HeaderNav() {
           aria-hidden={!isOpen}
           className={`nav-mobile-menu ${isOpen ? 'is-open' : ''}`}
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}

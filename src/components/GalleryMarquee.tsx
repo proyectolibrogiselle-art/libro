@@ -159,7 +159,7 @@ export default function GalleryMarquee({ items, theme = 'dark' }: GalleryMarquee
   return (
     <div style={{ position: 'relative', width: '100%' }}>
       {videoItems.length > 0 && (
-        <div className="media-video-grid">
+        <div className={`media-video-grid${videoItems.length === 1 ? ' media-video-grid--single' : ''}`}>
           {videoItems.map((item, i) => (
             <MediaVideoCard key={item.id} item={item} index={i} />
           ))}

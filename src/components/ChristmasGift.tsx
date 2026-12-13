@@ -49,6 +49,27 @@ function GoldSeal() {
   );
 }
 
+/** Garantías de compra con íconos de línea dorada. */
+function GiftAssurances() {
+  const items = [
+    { label: 'Edición impresa', d: 'M4 5.5C6.5 4.5 9 4.5 12 6c3-1.5 5.5-1.5 8-.5v13c-2.5-1-5-1-8 .5-3-1.5-5.5-1.5-8-.5v-13ZM12 6v13.5' },
+    { label: 'Despacho a todo Chile', d: 'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z' },
+    { label: 'Starken o Chilexpress', d: 'M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9ZM3.5 7.5 12 12l8.5-4.5M12 12v9' },
+  ];
+  return (
+    <ul className="christmas-assurances">
+      {items.map((it) => (
+        <li key={it.label}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
+            <path d={it.d} />
+          </svg>
+          <span>{it.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * Bloque navideño «Regala Giselle» (afiche de Navidad de la autora).
  * Solo se muestra mientras rige el precio de Navidad (hasta el 31-12-2026, hora de Chile);
@@ -150,6 +171,7 @@ export default function ChristmasGift() {
             <ChristmasPriceNote tone="light" size="full" className="christmas-note-spaced christmas-note-foil" />
             <AddToCartButton variant="copper" prefix="Regalar «Giselle»" />
             <p className="christmas-countdown">{countdown}</p>
+            <GiftAssurances />
           </div>
         </div>
       </div>

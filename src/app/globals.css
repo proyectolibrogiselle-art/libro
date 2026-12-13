@@ -2201,3 +2201,58 @@ html.lenis body {
 @media (max-width: 900px) {
   .christmas-seal { width: 76px; height: 76px; top: -14px; right: -10px; }
 }
+
+/* Multimedia con un solo video: formato editorial (video + ficha al lado) en vez de una columna aislada */
+@media (min-width: 900px) {
+  .media-video-grid--single { display: block; max-width: 980px; margin-left: auto; margin-right: auto; }
+  .media-video-grid--single .media-video-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 64px;
+  }
+  .media-video-grid--single .media-video-frame { flex: 0 0 360px; }
+  .media-video-grid--single .media-video-caption { flex: 1 1 auto; max-width: 46ch; padding-top: 0; }
+  .media-video-grid--single .media-video-caption .serif-delicate { font-size: clamp(1.9rem, 2.6vw, 2.5rem) !important; margin-top: 6px; }
+  .media-video-grid--single .media-video-caption .montserrat-body { font-size: var(--fs-body) !important; margin-top: 14px !important; }
+}
+
+/* Noticias con fotografía */
+.editorial-press-media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  margin-bottom: 22px;
+  background: #171513;
+  border: 1px solid var(--rule-light);
+  border-radius: 2px;
+}
+.editorial-press-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .editorial-press-item:hover .editorial-press-media img { transform: scale(1.04); }
+}
+
+/* Garantías de la sección navideña */
+.christmas-assurances {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(138, 100, 32, 0.25);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+}
+.christmas-assurances li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: #4D453D;
+}
+.christmas-assurances svg { color: var(--accent-copper-deep); flex-shrink: 0; }
