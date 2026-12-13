@@ -1994,3 +1994,28 @@ html.lenis body {
 @media (max-width: 900px) {
   .launch-video-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
+
+/* Bloque navideño «Regala Giselle» */
+.christmas-gift-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+.christmas-gift-frame {
+  margin: 0;
+  border: 1px solid rgba(226, 198, 148, 0.3);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: #0B0B0D;
+}
+.christmas-gift-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .christmas-gift-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .christmas-gift-frame { max-width: 440px; margin: 0 auto; width: 100%; }
+}

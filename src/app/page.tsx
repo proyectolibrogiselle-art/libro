@@ -17,6 +17,7 @@ import AuthorBio from '@/components/AuthorBio';
 import QrShareModal from '@/components/QrShareModal';
 import AddToCartButton from '@/components/AddToCartButton';
 import ChristmasPriceNote from '@/components/ChristmasPriceNote';
+import ChristmasGift from '@/components/ChristmasGift';
 import LaunchVideo from '@/components/LaunchVideo';
 import { isSafeHttpUrl } from '@/schemas/url';
 import {
@@ -280,6 +281,7 @@ export default async function HomePage() {
 
       {/* 2b. VIDEO DEL LANZAMIENTO (destacado, justo bajo el hero) */}
       <LaunchVideo />
+      <ChristmasGift />
 
       {/* 3. 01 / LA AUTORA — GRILLA SUIZA SOBRE PAPEL ALGODÓN */}
       <section id="la-autora" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
