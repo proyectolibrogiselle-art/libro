@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { required } from './helpers';
-import { CHILE_REGIONS } from '@/lib/shop-config';
+import { CHILE_REGIONS, PICKUP_LOCATION } from '@/lib/shop-config';
 
 /**
  * Limpia un RUT chileno dejando solo dígitos y K mayúscula (sin puntos ni guión).
@@ -48,6 +48,18 @@ export function isValidChileanRut(raw: string): boolean {
 
 const REGION_SET = new Set<string>(CHILE_REGIONS);
 
+/** Si el comprador elige retiro, la «dirección» del pedido es la oficina de retiro (la fija el servidor). */
+export function applyPickupAddress<T>(body: T): T {
+  if (!body || typeof body !== 'object' || (body as Record<string, unknown>).shippingCourier !== 'retiro') return body;
+  return {
+    ...(body as Record<string, unknown>),
+    shippingRegion: PICKUP_LOCATION.region,
+    shippingCommune: PICKUP_LOCATION.commune,
+    shippingAddress: PICKUP_LOCATION.address,
+    shippingApartment: PICKUP_LOCATION.apartment,
+  } as T;
+}
+
 export const createCheckoutSchema = z.object({
   bookSlug: z.literal('giselle', { error: 'Libro no disponible para compra en línea.' }),
   quantity: z
@@ -86,7 +98,7 @@ export const createCheckoutSchema = z.object({
       const digits = val.replace(/\D/g, '');
       return digits.length >= 8 && digits.length <= 15;
     }, 'Ingresa un teléfono de contacto válido (ej: +56 9 1234 5678)'),
-  shippingCourier: z.enum(['starken', 'chilexpress'], { error: 'Selecciona Starken o Chilexpress para el despacho' }),
+  shippingCourier: z.enum(['starken', 'chilexpress', 'retiro'], { error: 'Selecciona Starken, Chilexpress o retiro en oficina' }),
   shippingRegion: z
     .string(required('La región es obligatoria'))
     .trim()

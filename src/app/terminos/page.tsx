@@ -71,6 +71,9 @@ export default function TerminosPage() {
               <strong>Starken o Chilexpress en modalidad “por pagar”</strong>. Esto significa que el comprador paga el valor del libro en el sitio web y abona el costo exacto del traslado directamente al courier al recibir en su domicilio o al retirar en sucursal.
             </p>
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830' }}>
+              También puedes elegir <strong>retiro sin costo</strong> en Los Ilanes 86 B, Oficina 409, Las Condes. Tras confirmar el pago, te escribiremos para coordinar el día y la hora del retiro.
+            </p>
+            <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830' }}>
               Los despachos se preparan dentro de <strong>2 a 4 días hábiles</strong> posteriores a la confirmación del pago. El código de seguimiento se informa al correo registrado en la compra.
             </p>
           </section>

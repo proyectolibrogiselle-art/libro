@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { createCheckoutSchema } from '@/schemas/order.schema';
+import { createCheckoutSchema, applyPickupAddress } from '@/schemas/order.schema';
 import { calculateOrderTotals } from '@/lib/shop-config';
 import { createGetnetSession, isGetnetConfigured } from '@/lib/getnet';
 import {
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const parsed = createCheckoutSchema.parse(bounded.data);
+    const parsed = createCheckoutSchema.parse(applyPickupAddress(bounded.data));
 
     // Honeypot invisible anti-bots
     if (parsed.website_hp && parsed.website_hp.length > 0) {
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const totals = calculateOrderTotals(parsed.bookSlug, parsed.quantity);
+    const totals = calculateOrderTotals(parsed.bookSlug, parsed.quantity, new Date(), parsed.shippingCourier);
     const statusToken = crypto.randomBytes(24).toString('hex');
     const admin = getSupabaseAdminClient();
 
@@ -168,7 +168,10 @@ export async function POST(req: NextRequest) {
     try {
       session = await createGetnetSession({
         reference: orderNumber,
-        description: `Libro ${totals.product.title} x${totals.quantity} - Despacho por pagar (${parsed.shippingCourier})`,
+        description:
+          parsed.shippingCourier === 'retiro'
+            ? `Libro ${totals.product.title} x${totals.quantity} - Retiro en oficina (sin costo de envio)`
+            : `Libro ${totals.product.title} x${totals.quantity} - Despacho por pagar (${parsed.shippingCourier})`,
         totalClp: totals.totalClp,
         returnUrl: `${siteOrigin}/checkout/retorno?${returnQuery}`,
         cancelUrl: `${siteOrigin}/checkout/retorno?${returnQuery}&cancelled=1`,

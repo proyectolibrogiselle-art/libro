@@ -1117,7 +1117,11 @@ export default function AntigravityAdminPanel() {
                     <div><strong>Comprador:</strong> {selectedOrder.buyer_name} {selectedOrder.buyer_surname} ({selectedOrder.buyer_rut})</div>
                     <div><strong>Contacto:</strong> {selectedOrder.buyer_email} · {selectedOrder.buyer_phone}</div>
                     <div>
-                      <strong>Despacho ({selectedOrder.shipping_courier === 'starken' ? 'Starken' : 'Chilexpress'} · Por pagar):</strong>{' '}
+                      <strong>
+                        {selectedOrder.shipping_courier === 'retiro'
+                          ? 'RETIRO EN OFICINA (sin costo) — coordinar con el comprador:'
+                          : `Despacho (${selectedOrder.shipping_courier === 'starken' ? 'Starken' : 'Chilexpress'} · Por pagar):`}
+                      </strong>{' '}
                       {selectedOrder.shipping_address}{selectedOrder.shipping_apartment ? `, ${selectedOrder.shipping_apartment}` : ''}, {selectedOrder.shipping_commune}, {selectedOrder.shipping_region}
                     </div>
                     {selectedOrder.shipping_notes && <div><strong>Notas entrega:</strong> {selectedOrder.shipping_notes}</div>}
@@ -1133,7 +1137,7 @@ export default function AntigravityAdminPanel() {
                   >
                     <option value="nuevo">Nuevo (por preparar)</option>
                     <option value="preparando">Preparando paquete</option>
-                    <option value="despachado">Despachado en courier</option>
+                    <option value="despachado">{selectedOrder?.shipping_courier === 'retiro' ? 'Listo para retirar' : 'Despachado en courier'}</option>
                     <option value="entregado">Entregado</option>
                     <option value="cancelado">Cancelado</option>
                   </select>
@@ -1150,7 +1154,9 @@ export default function AntigravityAdminPanel() {
 
                   {orderForm.fulfillment_status === 'despachado' && (
                     <p style={{ fontSize: '0.8rem', lineHeight: 1.55, color: '#7A5218', background: '#FBF3E4', border: '1px solid #E2C694', padding: '10px 12px', margin: '4px 0 0' }}>
-                      Al guardar como «Despachado», el comprador recibirá automáticamente un correo avisando que su libro va en camino, con este código de seguimiento. Escribe el código antes de guardar.
+                      {selectedOrder?.shipping_courier === 'retiro'
+                        ? 'Al guardar como «Listo para retirar», el comprador recibirá automáticamente un correo avisando que su libro lo espera en la oficina de Las Condes. No necesitas código de seguimiento.'
+                        : 'Al guardar como «Despachado», el comprador recibirá automáticamente un correo avisando que su libro va en camino, con este código de seguimiento. Escribe el código antes de guardar.'}
                     </p>
                   )}
 
@@ -1260,7 +1266,9 @@ export default function AntigravityAdminPanel() {
                             {item.book_title} × {item.quantity} · <strong>${Number(item.total_clp || 0).toLocaleString('es-CL')} CLP</strong>
                           </span>
                           <span style={{ display: 'block' }}>
-                            {item.shipping_courier === 'starken' ? 'Starken' : 'Chilexpress'} · {item.shipping_commune}, {item.shipping_region}
+                            {item.shipping_courier === 'retiro'
+                              ? 'Retiro en oficina · Las Condes'
+                              : `${item.shipping_courier === 'starken' ? 'Starken' : 'Chilexpress'} · ${item.shipping_commune}, ${item.shipping_region}`}
                           </span>
                           <span style={{
                             display: 'inline-block',

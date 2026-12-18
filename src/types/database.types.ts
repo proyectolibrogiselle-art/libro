@@ -18,7 +18,7 @@ export type GaleriaMediaType = 'image' | 'instagram' | 'youtube';
 export type ClubLecturaStatus = 'active' | 'completed' | 'upcoming' | 'archived';
 export type PedidoPaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'awaiting_gateway' | 'failed';
 export type PedidoFulfillmentStatus = 'nuevo' | 'preparando' | 'despachado' | 'entregado' | 'cancelado';
-export type ShippingCourier = 'starken' | 'chilexpress';
+export type ShippingCourier = 'starken' | 'chilexpress' | 'retiro';
 
 export interface Database {
   public: {

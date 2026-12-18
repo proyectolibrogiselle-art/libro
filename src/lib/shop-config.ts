@@ -89,6 +89,17 @@ export const CHILE_REGIONS = [
   'Región de Magallanes y de la Antártica Chilena',
 ] as const;
 
+/** Retiro sin costo en la oficina de la autora (Las Condes). */
+export const PICKUP_LOCATION = {
+  address: 'Los Ilanes 86 B',
+  apartment: 'Oficina 409',
+  commune: 'Las Condes',
+  region: 'Región Metropolitana de Santiago',
+  label: 'Los Ilanes 86 B, Oficina 409, Las Condes',
+} as const;
+
+export type ShippingCourierId = 'starken' | 'chilexpress' | 'retiro';
+
 export const SHIPPING_COURIERS = [
   {
     id: 'starken' as const,
@@ -102,14 +113,29 @@ export const SHIPPING_COURIERS = [
     badge: 'Por pagar al recibir — pagado por el comprador',
     detail: 'Despacho a domicilio o sucursal Chilexpress en todo Chile. El valor del envío se paga al recibir.',
   },
+  {
+    id: 'retiro' as const,
+    name: 'Retiro en oficina',
+    badge: 'Sin costo de envío',
+    detail: `Retira tu libro en ${PICKUP_LOCATION.label}. Te escribiremos para coordinar el día y la hora.`,
+  },
 ] as const;
+
+export function courierName(id: string): string {
+  return id === 'retiro' ? 'Retiro en oficina' : id === 'chilexpress' ? 'Chilexpress' : id === 'starken' ? 'Starken' : id;
+}
 
 /** Formato fijo es-CL sin depender del ICU del entorno: 19990 -> $19.990 CLP */
 export function formatClp(amount: number): string {
   return `$${String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} CLP`;
 }
 
-export function calculateOrderTotals(bookSlug: 'giselle', quantity: number, now: Date = new Date()) {
+export function calculateOrderTotals(
+  bookSlug: 'giselle',
+  quantity: number,
+  now: Date = new Date(),
+  courier: ShippingCourierId = 'starken'
+) {
   const product = SHOP_CATALOG[bookSlug];
   if (!product) {
     throw new Error('Producto no encontrado en el catálogo.');
@@ -133,6 +159,7 @@ export function calculateOrderTotals(bookSlug: 'giselle', quantity: number, now:
     subtotalClp,
     shippingCostClp,
     totalClp,
-    shippingMode: 'por_pagar' as const,
+    // 'retiro': sin envío; 'por_pagar': el comprador paga el courier al recibir.
+    shippingMode: (courier === 'retiro' ? 'retiro' : 'por_pagar') as 'retiro' | 'por_pagar',
   };
 }

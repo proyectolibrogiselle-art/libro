@@ -10,6 +10,9 @@ import {
   GETNET_MERCHANT_CODE,
   MERCHANT_LEGAL_NAME,
   SHIPPING_COURIERS,
+  PICKUP_LOCATION,
+  courierName,
+  type ShippingCourierId,
   SHOP_CATALOG,
 } from '@/lib/shop-config';
 import { isValidChileanRut } from '@/schemas/order.schema';
@@ -47,7 +50,8 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
   const [buyerRut, setBuyerRut] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
-  const [shippingCourier, setShippingCourier] = useState<'starken' | 'chilexpress'>('starken');
+  const [shippingCourier, setShippingCourier] = useState<ShippingCourierId>('starken');
+  const isPickup = shippingCourier === 'retiro';
   const [shippingRegion, setShippingRegion] = useState<string>('Región Metropolitana de Santiago');
   const [shippingCommune, setShippingCommune] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
@@ -310,7 +314,7 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
             Finalizar compra de <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>Giselle</em>
           </h1>
           <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#5C5348', margin: 0 }}>
-            Completa tus datos de entrega. El despacho se realiza vía courier en modalidad <strong>por pagar</strong> (pagado por el comprador al recibir).
+            Completa tus datos de entrega. Puedes recibirlo por courier en modalidad <strong>por pagar</strong> (pagado al recibir) o <strong>retirarlo sin costo</strong> en Las Condes.
           </p>
         </div>
 
@@ -413,10 +417,10 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
               }}
             >
               <h2 className="serif-delicate" style={{ fontSize: '1.5rem', margin: '0 0 8px', color: '#171513' }}>
-                2. Dirección y courier de despacho
+                2. Forma de entrega
               </h2>
               <p className="montserrat-body" style={{ fontSize: '0.84rem', color: '#6A5F52', margin: '0 0 18px' }}>
-                El valor del traslado lo pagas directamente al courier cuando recibes tu libro en domicilio o sucursal.
+                Con Starken o Chilexpress, el valor del traslado lo pagas directamente al courier cuando recibes tu libro. El retiro en oficina no tiene costo.
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '18px' }}>
@@ -457,6 +461,17 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
                 })}
               </div>
 
+              {isPickup ? (
+                <div
+                  className="montserrat-body"
+                  style={{ padding: '16px 18px', backgroundColor: '#FBF3E4', border: '1px solid #E2C694', borderRadius: '4px', fontSize: '0.88rem', color: '#3E3428', lineHeight: 1.6 }}
+                >
+                  <strong>Retiro sin costo en:</strong> {PICKUP_LOCATION.label}.
+                  <br />
+                  Después de tu compra te escribiremos para coordinar el día y la hora del retiro.
+                </div>
+              ) : (
+              <>
               <div className="checkout-two-col">
                 <div>
                   <label htmlFor="shippingRegion" style={fieldLabelStyle}>Región *</label>
@@ -526,6 +541,8 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
                   style={fieldStyle}
                 />
               </div>
+              </>
+              )}
 
               <div style={{ marginTop: '14px' }}>
                 <label htmlFor="dedicationNote" style={fieldLabelStyle}>Dedicatoria en el ejemplar (opcional)</label>
@@ -612,8 +629,8 @@ export default function CheckoutClient({ gatewayPending = false }: CheckoutClien
                 <span>{formatClp(subtotalClp)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', color: '#B8B0A2' }}>
-                <span>Despacho ({shippingCourier === 'starken' ? 'Starken' : 'Chilexpress'})</span>
-                <span style={{ color: '#E2C694' }}>Por pagar al recibir</span>
+                <span>{isPickup ? 'Retiro en oficina (Las Condes)' : `Despacho (${courierName(shippingCourier)})`}</span>
+                <span style={{ color: '#E2C694' }}>{isPickup ? 'Sin costo' : 'Por pagar al recibir'}</span>
               </div>
             </div>
 

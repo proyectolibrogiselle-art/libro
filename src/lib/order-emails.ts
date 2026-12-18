@@ -1,7 +1,7 @@
 import 'server-only';
 import nodemailer from 'nodemailer';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { formatClp } from '@/lib/shop-config';
+import { formatClp, PICKUP_LOCATION } from '@/lib/shop-config';
 
 /**
  * Correos automáticos de pedido pagado (comprador + aviso a la autora).
@@ -46,8 +46,13 @@ export function esc(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+function isPickup(o: { shipping_courier: string }): boolean {
+  return o.shipping_courier === 'retiro';
+}
+
 function courierLabel(courier: string): string {
   const c = courier.toLowerCase();
+  if (c === 'retiro') return 'Retiro en oficina';
   if (c.includes('chilexpress')) return 'Chilexpress';
   if (c.includes('starken')) return 'Starken';
   return courier;
@@ -55,10 +60,16 @@ function courierLabel(courier: string): string {
 
 function shippingLabel(o: OrderEmailData): string {
   const courier = courierLabel(o.shipping_courier);
+  if (isPickup(o)) return 'Retiro en oficina · sin costo de envío';
   return o.shipping_mode === 'por_pagar' ? `${courier} · por pagar al recibir` : courier;
 }
 
+function addressLabel(o: OrderEmailData): string {
+  return isPickup(o) ? 'Lugar de retiro' : 'Dirección';
+}
+
 function fullAddress(o: OrderEmailData): string {
+  if (isPickup(o)) return PICKUP_LOCATION.label;
   return [o.shipping_address, o.shipping_apartment, o.shipping_commune, o.shipping_region].filter(Boolean).join(', ');
 }
 
@@ -115,7 +126,7 @@ function orderTable(o: OrderEmailData): string {
     ${o.shipping_cost_clp > 0 ? row('Despacho', esc(formatClp(o.shipping_cost_clp))) : ''}
     ${row('Total pagado', `<strong style="color:#8A6420;font-size:16px;">${esc(formatClp(o.total_clp))}</strong>`)}
     ${row('Envío', esc(shippingLabel(o)))}
-    ${row('Dirección', esc(fullAddress(o)))}
+    ${row(addressLabel(o), esc(fullAddress(o)))}
     ${o.shipping_notes ? row('Indicaciones', esc(o.shipping_notes)) : ''}
     ${o.dedication_note ? row('Dedicatoria', `<em>${esc(o.dedication_note)}</em>`) : ''}
   </table>`;
@@ -126,11 +137,16 @@ export function buildBuyerEmail(o: OrderEmailData) {
     preheader: `Recibimos tu pago. Pedido ${o.order_number}.`,
     kicker: 'Pedido confirmado',
     title: `Gracias, ${esc(o.buyer_name)}`,
-    intro:
-      'Recibimos tu pago correctamente. Prepararemos tu ejemplar de «Giselle» con dedicación y te avisaremos cuando sea despachado.',
+    intro: isPickup(o)
+      ? 'Recibimos tu pago correctamente. Prepararemos tu ejemplar de «Giselle» con dedicación y te avisaremos cuando esté listo para retirar.'
+      : 'Recibimos tu pago correctamente. Prepararemos tu ejemplar de «Giselle» con dedicación y te avisaremos cuando sea despachado.',
     body: `${orderTable(o)}
       <p style="margin:26px 0 0;padding:16px 18px;background:#F4ECDC;border-left:2px solid #C7A36B;font:400 13px/1.7 Helvetica,Arial,sans-serif;color:#4D453D;">
-        El envío es <strong>por pagar</strong>: el costo del despacho lo cobra ${esc(courierLabel(o.shipping_courier))} al momento de recibir tu libro.
+        ${
+          isPickup(o)
+            ? `Elegiste <strong>retiro sin costo</strong> en ${esc(PICKUP_LOCATION.label)}. Te escribiremos para coordinar el día y la hora; si quieres, responde este correo con tu disponibilidad.`
+            : `El envío es <strong>por pagar</strong>: el costo del despacho lo cobra ${esc(courierLabel(o.shipping_courier))} al momento de recibir tu libro.`
+        }
       </p>
       <p style="margin:28px 0 0;font:italic 400 17px/1.6 Georgia,'Times New Roman',serif;color:#5C4A2E;">«Escribo sobre vidas reales.»</p>
       <p style="margin:4px 0 0;font:400 13px/1.6 Helvetica,Arial,sans-serif;color:#8C7E6C;">— Carmen Ibáñez</p>`,
@@ -138,13 +154,15 @@ export function buildBuyerEmail(o: OrderEmailData) {
   });
   const text = [
     `Gracias, ${o.buyer_name}.`,
-    'Recibimos tu pago correctamente. Prepararemos tu ejemplar de «Giselle» y te avisaremos cuando sea despachado.',
+    isPickup(o)
+      ? `Recibimos tu pago correctamente. Elegiste retiro sin costo en ${PICKUP_LOCATION.label}; te escribiremos para coordinar el día y la hora.`
+      : 'Recibimos tu pago correctamente. Prepararemos tu ejemplar de «Giselle» y te avisaremos cuando sea despachado.',
     '',
     `N° de pedido: ${o.order_number}`,
     `Libro: «${o.book_title}» x ${o.quantity}`,
     `Total pagado: ${formatClp(o.total_clp)}`,
     `Envío: ${shippingLabel(o)}`,
-    `Dirección: ${fullAddress(o)}`,
+    `${addressLabel(o)}: ${fullAddress(o)}`,
     '',
     'Dudas: angela@carmenibanez.cl',
   ].join('\n');
@@ -154,10 +172,12 @@ export function buildBuyerEmail(o: OrderEmailData) {
 export function buildAdminEmail(o: OrderEmailData) {
   const buyer = `${o.buyer_name} ${o.buyer_surname}`;
   const html = layout({
-    preheader: `${buyer} pagó ${formatClp(o.total_clp)}. Listo para despachar.`,
+    preheader: `${buyer} pagó ${formatClp(o.total_clp)}. ${isPickup(o) ? 'Retira en oficina: coordinar entrega.' : 'Listo para despachar.'}`,
     kicker: 'Nuevo pedido pagado',
     title: `${esc(o.quantity)} × «${esc(o.book_title)}»`,
-    intro: `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at))}. Estos son los datos para el despacho:`,
+    intro: isPickup(o)
+      ? `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at))}. <strong>El comprador eligió retiro en oficina</strong> (${esc(PICKUP_LOCATION.label)}): escríbele para coordinar el día y la hora. Cuando el libro esté listo, márcalo como «Despachado» en el panel y le llegará el aviso de que puede retirarlo.`
+      : `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at))}. Estos son los datos para el despacho:`,
     body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${row('Comprador', `<strong>${esc(buyer)}</strong>`)}
         ${row('RUT', esc(o.buyer_rut))}
@@ -179,7 +199,7 @@ export function buildAdminEmail(o: OrderEmailData) {
     `Correo: ${o.buyer_email} · Teléfono: ${o.buyer_phone}`,
     `Libro: «${o.book_title}» x ${o.quantity} · Total: ${formatClp(o.total_clp)}`,
     `Envío: ${shippingLabel(o)}`,
-    `Dirección: ${fullAddress(o)}`,
+    `${addressLabel(o)}: ${fullAddress(o)}`,
     o.shipping_notes ? `Indicaciones: ${o.shipping_notes}` : '',
     o.dedication_note ? `Dedicatoria: ${o.dedication_note}` : '',
     `Panel: ${SITE_URL}/zona-editorial-privada-ci`,
@@ -190,6 +210,7 @@ export function buildAdminEmail(o: OrderEmailData) {
 }
 
 export function buildShippedEmail(o: OrderEmailData & { tracking_code: string | null }) {
+  if (isPickup(o)) return buildReadyForPickupEmail(o);
   const courier = courierLabel(o.shipping_courier);
   const courierSite = courier === 'Chilexpress' ? 'chilexpress.cl' : courier === 'Starken' ? 'starken.cl' : '';
   const trackingBlock = o.tracking_code
@@ -229,6 +250,35 @@ export function buildShippedEmail(o: OrderEmailData & { tracking_code: string | 
     .filter((l, i, a) => l !== '' || a[i - 1] !== '')
     .join('\n');
   return { subject: `Tu ejemplar de «${o.book_title}» ya va en camino · ${o.order_number}`, html, text };
+}
+
+/** Pedidos con retiro: al marcarlos «despachado» en el panel, avisa que el libro está listo para retirar. */
+export function buildReadyForPickupEmail(o: OrderEmailData) {
+  const html = layout({
+    preheader: `Tu ejemplar de «${o.book_title}» está listo para retirar en ${PICKUP_LOCATION.label}.`,
+    kicker: 'Listo para retirar',
+    title: `Tu ejemplar te espera, ${esc(o.buyer_name)}`,
+    intro: `Tu ejemplar de «${esc(o.book_title)}» ya está listo para retirar, sin costo, en <strong>${esc(PICKUP_LOCATION.label)}</strong>.`,
+    body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${row('N° de pedido', `<strong>${esc(o.order_number)}</strong>`)}
+        ${row('Libro', `«${esc(o.book_title)}» × ${o.quantity}`)}
+        ${row('Lugar de retiro', esc(PICKUP_LOCATION.label))}
+      </table>
+      <p style="margin:26px 0 0;padding:16px 18px;background:#F4ECDC;border-left:2px solid #C7A36B;font:400 13px/1.7 Helvetica,Arial,sans-serif;color:#4D453D;">Si aún no coordinamos el día y la hora, responde este correo con tu disponibilidad. Al retirar, indica tu N° de pedido.</p>
+      <p style="margin:28px 0 0;font:400 15px/1.7 Helvetica,Arial,sans-serif;color:#4D453D;">Gracias por elegir «Giselle». Ojalá disfrutes la lectura tanto como yo disfruté escribirla.</p>
+      <p style="margin:10px 0 0;font:italic 400 17px/1.6 Georgia,'Times New Roman',serif;color:#5C4A2E;">Carmen Ibáñez</p>`,
+    footer: `¿Dudas sobre tu retiro? Responde este correo o escríbenos a <a href="mailto:angela@carmenibanez.cl" style="color:#8A6420;">angela@carmenibanez.cl</a>.<br><a href="${SITE_URL}" style="color:#8A6420;text-decoration:none;">carmenibanez.cl</a>`,
+  });
+  const text = [
+    `Hola ${o.buyer_name}:`,
+    `Tu ejemplar de «${o.book_title}» ya está listo para retirar, sin costo, en ${PICKUP_LOCATION.label}.`,
+    `N° de pedido: ${o.order_number}`,
+    'Si aún no coordinamos el día y la hora, responde este correo con tu disponibilidad.',
+    '',
+    'Gracias por elegir «Giselle».',
+    'Carmen Ibáñez',
+  ].join('\n');
+  return { subject: `Tu ejemplar de «${o.book_title}» está listo para retirar · ${o.order_number}`, html, text };
 }
 
 /* ---------- Envío ---------- */
