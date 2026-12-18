@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { contactSchema } from '@/schemas/contact.schema';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { sendContactEmails } from '@/lib/contact-emails';
+import { sendContactEmails, sendClubEmails } from '@/lib/contact-emails';
 
 // Hostnames autorizados para Cloudflare Turnstile
 const ALLOWED_HOSTNAMES = new Set([
@@ -38,6 +38,15 @@ export async function POST(req: NextRequest) {
         },
         { status: 400 }
       );
+    }
+
+    // 2b. Inscripción al Club de Lectura: mismo flujo de seguridad, el mensaje lo fija el servidor
+    const raw = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+    const isClub = raw.tipo === 'club';
+    const clubLibro =
+      typeof raw.libro === 'string' ? raw.libro.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80) : '';
+    if (isClub) {
+      body = { ...raw, mensaje: `Inscripción al Club de Lectura de «${clubLibro || 'Giselle'}».` };
     }
 
     // 3. Validación Zod en el servidor (SDD)
@@ -221,7 +230,9 @@ export async function POST(req: NextRequest) {
 
     // 8. Envío directo por SMTP (mensaje a la autora + respuesta automática). No se guarda el mensaje.
     //    Si el correo falla, el cliente usa el respaldo mailto (sent: false).
-    const sent = await sendContactEmails({ nombre, correo, mensaje });
+    const sent = isClub
+      ? await sendClubEmails({ nombre, correo, libro: clubLibro || 'Giselle' })
+      : await sendContactEmails({ nombre, correo, mensaje });
     return NextResponse.json(
       {
         success: true,
