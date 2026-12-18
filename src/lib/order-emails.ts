@@ -176,8 +176,8 @@ export function buildAdminEmail(o: OrderEmailData) {
     kicker: 'Nuevo pedido pagado',
     title: `${esc(o.quantity)} × «${esc(o.book_title)}»`,
     intro: isPickup(o)
-      ? `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at))}. <strong>El comprador eligió retiro en oficina</strong> (${esc(PICKUP_LOCATION.label)}): escríbele para coordinar el día y la hora. Cuando el libro esté listo, márcalo como «Despachado» en el panel y le llegará el aviso de que puede retirarlo.`
-      : `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at))}. Estos son los datos para el despacho:`,
+      ? `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at).replace(/\.$/, ''))}. <strong>El comprador eligió retiro en oficina</strong> (${esc(PICKUP_LOCATION.label)}): escríbele para coordinar el día y la hora. Cuando el libro esté listo, márcalo como «Listo para retirar» en el panel y le llegará el aviso de que puede retirarlo.`
+      : `Getnet confirmó el pago del pedido realizado el ${esc(formatDate(o.created_at).replace(/\.$/, ''))}. Estos son los datos para el despacho:`,
     body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${row('Comprador', `<strong>${esc(buyer)}</strong>`)}
         ${row('RUT', esc(o.buyer_rut))}
