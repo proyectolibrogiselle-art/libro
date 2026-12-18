@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { z, ZodError } from 'zod';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { sendOrderShippedEmail } from '@/lib/order-emails';
 import { requireAdminUser } from '@/lib/supabase/server-auth';
 import { NO_STORE_HEADERS, readBoundedJson } from '@/lib/security';
 import { BooksService } from '@/lib/supabase/books.service';
@@ -299,6 +300,12 @@ export async function PUT(req: NextRequest, { params }: RouteProps) {
       case 'pedidos': {
         const orderUpdate = adminUpdateOrderSchema.parse(body);
         const admin = getSupabaseAdminClient();
+        // Estado previo: el correo de despacho solo sale al pasar a 'despachado' por primera vez
+        const { data: before } = await admin
+          .from('pedidos')
+          .select('fulfillment_status, payment_status')
+          .eq('id', id)
+          .single();
         const { data, error } = await admin
           .from('pedidos')
           .update({
@@ -317,6 +324,16 @@ export async function PUT(req: NextRequest, { params }: RouteProps) {
             { success: false, error: 'No se pudo actualizar el estado del pedido.' },
             { status: 500 }
           );
+        }
+
+        if (
+          orderUpdate.fulfillment_status === 'despachado' &&
+          before &&
+          before.payment_status === 'approved' &&
+          before.fulfillment_status !== 'despachado' &&
+          before.fulfillment_status !== 'entregado'
+        ) {
+          await sendOrderShippedEmail(id);
         }
 
         return NextResponse.json({ success: true, data });

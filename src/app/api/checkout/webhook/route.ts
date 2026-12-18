@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { sendOrderApprovedEmails } from '@/lib/order-emails';
 import {
   getGetnetSessionStatus,
   isGetnetWebhookReady,
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { error } = await admin
+    const { data: updatedRows, error } = await admin
       .from('pedidos')
       .update({
         payment_status: nextStatus,
@@ -117,7 +118,8 @@ export async function POST(req: NextRequest) {
         getnet_payment_method: remote.paymentMethod,
       })
       .eq('id', order.id)
-      .neq('payment_status', 'approved');
+      .neq('payment_status', 'approved')
+      .select('id');
 
     if (error) {
       console.error('[GetnetWebhook] Error actualizando pedido:', error.message);
@@ -125,6 +127,11 @@ export async function POST(req: NextRequest) {
         { success: false, error: 'Error interno procesando notificación.' },
         { status: 500, headers: NO_STORE_HEADERS }
       );
+    }
+
+    // Solo quien hizo la transición a 'approved' (filtro neq) recibe la fila: correo único.
+    if (nextStatus === 'approved' && updatedRows && updatedRows.length > 0) {
+      await sendOrderApprovedEmails(order.id);
     }
 
     return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });

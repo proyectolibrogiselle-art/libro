@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { sendOrderApprovedEmails } from '@/lib/order-emails';
 import {
   getGetnetSessionStatus,
   isGetnetConfigured,
@@ -88,7 +89,7 @@ export async function GET(req: NextRequest) {
           }
         }
 
-        const { error: updError } = await admin
+        const { data: updatedRows, error: updError } = await admin
           .from('pedidos')
           .update({
             payment_status: nextStatus,
@@ -98,10 +99,16 @@ export async function GET(req: NextRequest) {
             getnet_payment_method: remote.paymentMethod,
           })
           .eq('id', order.id)
-          .neq('payment_status', 'approved');
+          .neq('payment_status', 'approved')
+          .select('id');
 
         if (updError) {
           console.warn('[CheckoutStatus] Advertencia actualizando estado:', updError.message);
+        }
+
+        // Solo quien hizo la transición a 'approved' (filtro neq) recibe la fila: correo único.
+        if (!updError && nextStatus === 'approved' && updatedRows && updatedRows.length > 0) {
+          await sendOrderApprovedEmails(order.id);
         }
 
         // El parámetro ?cancelled=1 viene del navegador: solo afecta lo que se muestra,

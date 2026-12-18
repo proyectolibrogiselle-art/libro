@@ -1101,6 +1101,12 @@ export default function AntigravityAdminPanel() {
                     style={inputStyle}
                   />
 
+                  {orderForm.fulfillment_status === 'despachado' && (
+                    <p style={{ fontSize: '0.8rem', lineHeight: 1.55, color: '#7A5218', background: '#FBF3E4', border: '1px solid #E2C694', padding: '10px 12px', margin: '4px 0 0' }}>
+                      Al guardar como «Despachado», el comprador recibirá automáticamente un correo avisando que su libro va en camino, con este código de seguimiento. Escribe el código antes de guardar.
+                    </p>
+                  )}
+
                   <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
                     <button type="submit" disabled={loading} className="btn-noir" style={{ flex: 1 }}>
                       {loading ? 'Guardando...' : '✓ Guardar Estado de Despacho'}
