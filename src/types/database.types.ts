@@ -270,6 +270,36 @@ export interface Database {
         };
         Relationships: [];
       };
+      club_inscritos: {
+        Row: {
+          id: string;
+          nombre: string;
+          correo: string;
+          libro: string;
+          estado: 'activo' | 'baja';
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          nombre: string;
+          correo: string;
+          libro?: string;
+          estado?: 'activo' | 'baja';
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          nombre?: string;
+          correo?: string;
+          libro?: string;
+          estado?: 'activo' | 'baja';
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       pedidos: {
         Row: {
           id: string;

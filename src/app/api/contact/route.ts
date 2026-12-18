@@ -230,6 +230,26 @@ export async function POST(req: NextRequest) {
 
     // 8. Envío directo por SMTP (mensaje a la autora + respuesta automática). No se guarda el mensaje.
     //    Si el correo falla, el cliente usa el respaldo mailto (sent: false).
+    // 8a. Club: guardar/reactivar al inscrito en la lista privada (no bloquea si falla)
+    if (isClub) {
+      try {
+        const { error: clubErr } = await getSupabaseAdminClient()
+          .from('club_inscritos')
+          .upsert(
+            {
+              nombre: nombre.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 100),
+              correo: correo.trim().toLowerCase(),
+              libro: clubLibro || 'Giselle',
+              estado: 'activo',
+            },
+            { onConflict: 'correo' }
+          );
+        if (clubErr) console.error('[Contact API] No se pudo guardar inscrito del club:', clubErr.message);
+      } catch (clubDbErr) {
+        console.error('[Contact API] Error guardando inscrito del club:', clubDbErr);
+      }
+    }
+
     const sent = isClub
       ? await sendClubEmails({ nombre, correo, libro: clubLibro || 'Giselle' })
       : await sendContactEmails({ nombre, correo, mensaje });

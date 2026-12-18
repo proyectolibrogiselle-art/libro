@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileUploader } from '@/components/FileUploader';
 
-type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos';
+type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos' | 'club_inscritos';
 
 export default function AntigravityAdminPanel() {
   // 1. Estado de Autenticación real respaldado por cookies HttpOnly en Supabase Auth
@@ -364,6 +364,52 @@ export default function AntigravityAdminPanel() {
     }
   };
 
+  // Inscritos del Club: dar de baja / reactivar
+  const handleToggleInscrito = async (item: any) => {
+    const estado = item.estado === 'baja' ? 'activo' : 'baja';
+    if (estado === 'baja' && !confirm(`¿Dar de baja a ${item.correo}? Dejará de aparecer en la lista de envío.`)) return;
+    try {
+      const res = await fetch('/api/admin/club_inscritos', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, estado }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      setStatusMessage({ type: 'success', text: estado === 'baja' ? 'Inscrito dado de baja.' : 'Inscrito reactivado.' });
+      loadModuleRecords('club_inscritos');
+    } catch (err: any) {
+      setStatusMessage({ type: 'error', text: `Error: ${err.message}` });
+    }
+  };
+
+  // Descarga de la lista en un archivo que abre Excel (CSV con ; y BOM UTF-8)
+  const handleDownloadInscritos = () => {
+    const cell = (v: unknown) => {
+      let t = String(v ?? '');
+      if (/^[=+\-@]/.test(t)) t = `'${t}`; // evita fórmulas al abrir en Excel
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const header = ['Nombre', 'Correo', 'Libro', 'Estado', 'Fecha de inscripción'];
+    const rows = records.map((r: any) => [
+      r.nombre,
+      r.correo,
+      r.libro,
+      r.estado === 'baja' ? 'Dado de baja' : 'Activo',
+      new Date(r.created_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
+    ]);
+    const csv = '\uFEFF' + [header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `inscritos-club-lectura-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const tabs: { id: ModuleTab; label: string; icon: string }[] = [
     { id: 'books', label: 'Libros (Subdominios)', icon: '📖' },
     { id: 'autores', label: 'Biografía', icon: '✍️' },
@@ -371,6 +417,7 @@ export default function AntigravityAdminPanel() {
     { id: 'eventos', label: 'Eventos & Firmas', icon: '🗓️' },
     { id: 'galeria', label: 'Multimedia', icon: '🖼️' },
     { id: 'club_lectura', label: 'Club de Lectura', icon: '👥' },
+    { id: 'club_inscritos', label: 'Inscritos del Club', icon: '💌' },
     { id: 'pedidos', label: 'Pedidos', icon: '📦' },
   ];
 
@@ -1119,6 +1166,31 @@ export default function AntigravityAdminPanel() {
               )}
             </div>
           )}
+
+          {activeTab === 'club_inscritos' && (
+            <div>
+              <h2 style={{ fontSize: '1.4rem', marginBottom: '12px' }}>Inscritos del Club de Lectura</h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '20px' }}>
+                Personas que se inscribieron desde la página para recibir novedades. Esta lista es privada: solo se ve aquí, con tu sesión iniciada.
+              </p>
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ flex: 1, padding: '16px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{records.filter((r: any) => r.estado !== 'baja').length}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Activos</div>
+                </div>
+                <div style={{ flex: 1, padding: '16px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{records.filter((r: any) => r.estado === 'baja').length}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Dados de baja</div>
+                </div>
+              </div>
+              <button type="button" onClick={handleDownloadInscritos} disabled={records.length === 0} className="btn-noir" style={{ width: '100%' }}>
+                ⬇ Descargar lista (Excel)
+              </button>
+              <p style={{ fontSize: '0.8rem', lineHeight: 1.6, color: '#7A5218', background: '#FBF3E4', border: '1px solid #E2C694', padding: '10px 12px', marginTop: '16px' }}>
+                Si alguien responde «BAJA» a un correo, búscalo en la lista y pulsa «Dar de baja». Al enviar novedades, usa solo los activos y ponlos en copia oculta (CCO) para no mostrar los correos entre sí.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* COLUMNA 2: VISUALIZACIÓN DE REGISTROS EN TIEMPO REAL CON BOTÓN EDITAR (MEJORA 1) */}
@@ -1164,8 +1236,19 @@ export default function AntigravityAdminPanel() {
                       <h4 style={{ fontSize: '1rem', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {activeTab === 'pedidos'
                           ? `${item.order_number} · ${item.buyer_name} ${item.buyer_surname}`
-                          : item.title || item.name}
+                          : item.title || item.name || item.nombre}
                       </h4>
+                      {activeTab === 'club_inscritos' && (
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                          <span style={{ display: 'block' }}>{item.correo}</span>
+                          <span>
+                            {new Date(item.created_at).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })} · {item.libro}
+                          </span>
+                          <span style={{ marginLeft: '8px', fontWeight: 600, color: item.estado === 'baja' ? '#ef4444' : '#10b981' }}>
+                            {item.estado === 'baja' ? 'Dado de baja' : 'Activo'}
+                          </span>
+                        </div>
+                      )}
                       {activeTab === 'galeria' && (
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                           {item.media_type === 'instagram' ? 'Video · Instagram' : item.media_type === 'youtube' ? 'Video · YouTube' : 'Foto'}
@@ -1202,6 +1285,16 @@ export default function AntigravityAdminPanel() {
 
                   {/* BOTONES DE ACCIÓN: MODIFICAR / EDITAR */}
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+                    {activeTab === 'club_inscritos' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleInscrito(item)}
+                        className="btn-noir-outline"
+                        style={{ padding: '6px 14px', fontSize: '0.8rem', fontWeight: 600, borderRadius: '4px', cursor: 'pointer' }}
+                      >
+                        {item.estado === 'baja' ? 'Reactivar' : 'Dar de baja'}
+                      </button>
+                    ) : (
                     <button
                       type="button"
                       onClick={() => handleStartEdit(activeTab, item)}
@@ -1216,6 +1309,7 @@ export default function AntigravityAdminPanel() {
                     >
                       {activeTab === 'autores' ? 'Modificar' : activeTab === 'pedidos' ? 'Gestionar' : '✎ Editar'}
                     </button>
+                    )}
                     {activeTab !== 'autores' && activeTab !== 'pedidos' && (
                       <button
                         type="button"

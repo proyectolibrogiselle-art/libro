@@ -32,7 +32,7 @@ function revalidateEditorialRoutes(slug?: string) {
   }
 }
 
-export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos';
+export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos' | 'club_inscritos';
 
 interface RouteProps {
   params: Promise<{
@@ -92,6 +92,13 @@ export async function GET(_req: NextRequest, { params }: RouteProps) {
           )
           .order('created_at', { ascending: false })
           .limit(100);
+        break;
+      case 'club_inscritos':
+        query = admin
+          .from('club_inscritos')
+          .select('id, nombre, correo, libro, estado, created_at, updated_at')
+          .order('created_at', { ascending: false })
+          .limit(5000);
         break;
       default:
         return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404, headers: NO_STORE_HEADERS });
@@ -206,6 +213,7 @@ export async function DELETE(req: NextRequest, { params }: RouteProps) {
       eventos: 'eventos',
       galeria: 'galeria',
       club_lectura: 'club_lectura',
+      club_inscritos: 'club_inscritos',
     };
 
     const tableName = tableMap[module];
@@ -337,6 +345,20 @@ export async function PUT(req: NextRequest, { params }: RouteProps) {
         }
 
         return NextResponse.json({ success: true, data });
+      }
+      case 'club_inscritos': {
+        const estado = z.object({ estado: z.enum(['activo', 'baja']) }).parse(body).estado;
+        const { data, error } = await getSupabaseAdminClient()
+          .from('club_inscritos')
+          .update({ estado })
+          .eq('id', id)
+          .select('id, nombre, correo, libro, estado, created_at, updated_at')
+          .single();
+        if (error || !data) {
+          console.error('[AdminAPI PUT] Error actualizando inscrito del club:', error?.message);
+          return NextResponse.json({ success: false, error: 'No se pudo actualizar el inscrito.' }, { status: 500 });
+        }
+        return NextResponse.json({ success: true, data }, { headers: NO_STORE_HEADERS });
       }
       default:
         return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404 });
