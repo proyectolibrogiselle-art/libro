@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/components/CartProvider';
-import { formatClp } from '@/lib/shop-config';
+import { formatClp, PICKUP_LOCATION, courierName } from '@/lib/shop-config';
 import { ArrowLeftIcon } from '@/components/Icons';
 
 interface OrderReceipt {
@@ -92,7 +92,7 @@ export default function CheckoutReturnClient() {
           bg: '#E5F3EA',
           border: '#9BD2B0',
           title: '¡Tu pedido está confirmado!',
-          subtitle: 'Recibimos tu pago correctamente. Prepararemos tu ejemplar de Giselle para despacho por pagar.',
+          subtitle: 'Recibimos tu pago correctamente. Te enviamos la confirmación a tu correo, con todos los detalles de tu pedido.',
         };
       case 'rejected':
       case 'failed':
@@ -223,16 +223,30 @@ export default function CheckoutReturnClient() {
                   <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Monto pagado</span>
                   <strong className="montserrat-body" style={{ fontSize: '0.95rem', color: 'var(--accent-copper-deep)' }}>{formatClp(order.totalClp)}</strong>
                 </div>
-                <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Despacho</span>
-                  <strong className="montserrat-body" style={{ fontSize: '0.92rem' }}>
-                    {order.shippingCourier === 'starken' ? 'Starken' : 'Chilexpress'} · Por pagar
-                  </strong>
-                </div>
-                <div>
-                  <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Destino</span>
-                  <span className="montserrat-body" style={{ fontSize: '0.88rem' }}>{order.shippingCommune}, {order.shippingRegion}</span>
-                </div>
+                {order.shippingCourier === 'retiro' ? (
+                  <>
+                    <div>
+                      <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Forma de entrega</span>
+                      <strong className="montserrat-body" style={{ fontSize: '0.92rem' }}>Retiro en oficina · sin costo</strong>
+                    </div>
+                    <div>
+                      <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Dónde retirar</span>
+                      <span className="montserrat-body" style={{ fontSize: '0.88rem' }}>{PICKUP_LOCATION.label}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Forma de entrega</span>
+                      <strong className="montserrat-body" style={{ fontSize: '0.92rem' }}>Envío por {courierName(order.shippingCourier)}</strong>
+                      <span className="montserrat-body" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>El envío lo pagas al recibir</span>
+                    </div>
+                    <div>
+                      <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Se envía a</span>
+                      <span className="montserrat-body" style={{ fontSize: '0.88rem' }}>La dirección que ingresaste, en {order.shippingCommune}</span>
+                    </div>
+                  </>
+                )}
                 {order.authorization && (
                   <div>
                     <span className="folio-kicker" style={{ display: 'block', color: 'var(--ink-muted)', fontSize: '0.64rem' }}>Autorización Getnet</span>

@@ -265,10 +265,10 @@ export default function CartDrawer() {
                 }}
               >
                 <p className="folio-kicker" style={{ color: '#E2C694', margin: '0 0 4px', fontSize: '0.65rem' }}>
-                  Despacho a todo Chile
+                  Entrega
                 </p>
                 <p className="montserrat-body" style={{ fontSize: '0.82rem', color: '#D5CEC0', margin: 0, lineHeight: 1.55 }}>
-                  <strong>Envío por pagar (Starken / Chilexpress)</strong> — pagado por el comprador al recibir su encomienda.
+                  <strong>Envío a todo Chile</strong> por Starken o Chilexpress (pagas el envío al recibir), o <strong>retiro sin costo</strong> en Las Condes.
                 </p>
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function CartDrawer() {
             </div>
             <ChristmasPriceNote tone="dark" size="compact" className="christmas-note-cart" />
             <p className="montserrat-body" style={{ fontSize: '0.76rem', color: '#8F877B', margin: '0 0 16px' }}>
-              Despacho: Por pagar al recibir · Pago seguro vía Getnet
+              Envío por pagar o retiro sin costo · Pago seguro vía Getnet
             </p>
 
             <Link
