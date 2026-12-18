@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { contactSchema } from '@/schemas/contact.schema';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { sendContactEmails } from '@/lib/contact-emails';
 
 // Hostnames autorizados para Cloudflare Turnstile
 const ALLOWED_HOSTNAMES = new Set([
@@ -13,8 +14,8 @@ const ALLOWED_HOSTNAMES = new Set([
 ]);
 
 /**
- * Endpoint de validación y control de seguridad para correspondencia (Mailto + Turnstile + Rate Limit 24h)
- * No almacena mensajes ni envía correos por servidor.
+ * Formulario de contacto: Turnstile + honeypot + rate limit 24h y envío directo por SMTP (respaldo mailto)
+ * No almacena mensajes.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
       // No consume cuota de rate limit y simula respuesta positiva para desalentar reintentos
       return NextResponse.json({
         success: true,
+        sent: true,
         message: 'Solicitud procesada.',
       });
     }
@@ -217,11 +219,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 8. Solicitud autorizada con éxito: No se guarda el mensaje ni se envía desde el servidor
+    // 8. Envío directo por SMTP (mensaje a la autora + respuesta automática). No se guarda el mensaje.
+    //    Si el correo falla, el cliente usa el respaldo mailto (sent: false).
+    const sent = await sendContactEmails({ nombre, correo, mensaje });
     return NextResponse.json(
       {
         success: true,
-        message: 'Verificación de seguridad exitosa. Su cliente de correo será abierto para enviar el mensaje.',
+        sent,
+        message: sent
+          ? 'Mensaje enviado correctamente.'
+          : 'Verificación de seguridad exitosa. Su cliente de correo será abierto para enviar el mensaje.',
       },
       { status: 200 }
     );

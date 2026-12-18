@@ -37,7 +37,7 @@ export interface OrderEmailData {
 
 const SITE_URL = 'https://carmenibanez.cl';
 
-function esc(value: unknown): string {
+export function esc(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -82,7 +82,7 @@ function row(label: string, value: string): string {
   </tr>`;
 }
 
-function layout(opts: { preheader: string; kicker: string; title: string; intro: string; body: string; footer: string }): string {
+export function layout(opts: { preheader: string; kicker: string; title: string; intro: string; body: string; footer: string }): string {
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(opts.title)}</title></head>
 <body style="margin:0;padding:0;background:#EFE8DB;">
@@ -233,7 +233,7 @@ export function buildShippedEmail(o: OrderEmailData & { tracking_code: string | 
 
 /* ---------- Envío ---------- */
 
-function getTransport() {
+export function getTransport() {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS;
   if (!user || !pass) return null;

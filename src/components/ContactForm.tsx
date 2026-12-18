@@ -39,6 +39,7 @@ export default function ContactForm() {
   const [message, setMessage] = useState<string>('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [lastMailtoUrl, setLastMailtoUrl] = useState<string>('');
+  const [sentDirect, setSentDirect] = useState<{ nombre: string; correo: string } | null>(null);
 
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -171,7 +172,14 @@ export default function ContactForm() {
         return;
       }
 
-      // Preparación y codificación segura del mailto:
+      // Envío directo por el servidor (respuesta automática incluida)
+      if (data.sent) {
+        setSentDirect({ nombre: formData.nombre.trim().split(/\s+/)[0] || '', correo: formData.correo.trim() });
+        setStatus('success');
+        return;
+      }
+
+      // Respaldo: si el servidor no pudo enviar, se prepara el correo en la app del visitante (mailto)
       const cleanNombre = formData.nombre.trim();
       const cleanCorreo = formData.correo.trim();
       const cleanMensaje = formData.mensaje.trim();
@@ -204,6 +212,7 @@ export default function ContactForm() {
     setStatus('idle');
     setMessage('');
     setFieldErrors({});
+    setSentDirect(null);
     setFormData({
       nombre: '',
       correo: '',
@@ -216,7 +225,68 @@ export default function ContactForm() {
     }
   };
 
-  // Pantalla de confirmación tras generar el correo
+  // Pantalla de confirmación: mensaje enviado directamente
+  if (status === 'success' && sentDirect) {
+    return (
+      <div
+        className="paper-card"
+        style={{
+          padding: '44px 34px',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '18px',
+        }}
+        role="alert"
+        aria-live="polite"
+      >
+        <div
+          style={{
+            width: '56px',
+            height: '56px',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(176, 131, 66, 0.14)',
+            border: '1.5px solid #B48644',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#8C6329',
+          }}
+        >
+          <CheckIcon size={28} />
+        </div>
+        <h3
+          className="serif-delicate"
+          style={{ fontSize: '1.7rem', fontWeight: 600, color: '#1E1B18', margin: 0 }}
+        >
+          {sentDirect.nombre ? `¡Gracias, ${sentDirect.nombre}!` : '¡Gracias por escribir!'}
+        </h3>
+        <p
+          className="montserrat-body"
+          style={{ fontSize: '1rem', color: '#51483E', maxWidth: '540px', lineHeight: 1.8, margin: 0 }}
+        >
+          Tu mensaje llegó a Carmen. Te enviamos una confirmación a <strong>{sentDirect.correo}</strong> y te responderá personalmente a la brevedad.
+        </p>
+        <p
+          className="montserrat-body"
+          style={{ fontSize: 'var(--fs-body-sm)', color: '#7B7064', maxWidth: '540px', lineHeight: 1.6, margin: 0 }}
+        >
+          Si no ves la confirmación en unos minutos, revisa tu carpeta de spam o promociones.
+        </p>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="btn-paper-outline"
+          style={{ marginTop: '10px', fontSize: '0.9rem' }}
+        >
+          <span>Escribir otro mensaje</span>
+        </button>
+      </div>
+    );
+  }
+
+  // Pantalla de confirmación tras generar el correo (respaldo mailto)
   if (status === 'success') {
     return (
       <div
@@ -566,11 +636,11 @@ export default function ContactForm() {
         {isLoading ? (
           <>
             <SpinnerIcon size={16} />
-            <span>Verificando y preparando correo...</span>
+            <span>Enviando mensaje...</span>
           </>
         ) : (
           <>
-            <span>Abrir en mi correo para enviar</span>
+            <span>Enviar mensaje</span>
             <ArrowRightIcon size={16} />
           </>
         )}
@@ -586,7 +656,7 @@ export default function ContactForm() {
           lineHeight: 1.55,
         }}
       >
-        Límite de seguridad: hasta 2 preparaciones de correo cada 24 horas por visitante. El mensaje se envía desde tu aplicación de correo a <em>contacto@carmenibanez.cl</em>.
+        Recibirás una confirmación en tu correo. Por seguridad, se permiten hasta 2 mensajes cada 24 horas por visitante.
       </p>
     </form>
   );
