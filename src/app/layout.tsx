@@ -43,10 +43,10 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/images/giselle-portada.png',
+        url: '/images/og-home.jpg',
         width: 1200,
-        height: 1500,
-        alt: 'Carmen Ibáñez — Escritora chilena, autora de Giselle',
+        height: 630,
+        alt: 'Portada de «Giselle», novela de Carmen Ibáñez',
       },
     ],
   },
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     title: 'Carmen Ibáñez — Escritora chilena · Autora de Giselle',
     description:
       'Sitio oficial de Carmen Ibáñez, escritora chilena de narrativa psicológica y autora de la novela «Giselle».',
-    images: ['/images/giselle-portada.png'],
+    images: ['/images/og-home.jpg'],
   },
 };
 
