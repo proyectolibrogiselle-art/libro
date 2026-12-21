@@ -19,6 +19,7 @@ import AddToCartButton from '@/components/AddToCartButton';
 import ChristmasPriceNote from '@/components/ChristmasPriceNote';
 import ChristmasGift from '@/components/ChristmasGift';
 import LaunchVideo from '@/components/LaunchVideo';
+import InterviewVideo from '@/components/InterviewVideo';
 import { isSafeHttpUrl } from '@/schemas/url';
 import {
   PinIcon,
@@ -356,6 +357,9 @@ export default async function HomePage() {
           </EditorialReveal>
         </div>
       </section>
+
+      {/* 3b. ENTREVISTA A LA AUTORA */}
+      <InterviewVideo />
 
       {/* 4. MANIFIESTO CONTEMPLATIVO CON LOGO TRANSPARENTE REAL */}
       <section id="manifiesto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '64px 28px', width: '100%' }}>
