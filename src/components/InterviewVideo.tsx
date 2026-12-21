@@ -54,60 +54,48 @@ export default function InterviewVideo() {
           </h2>
         </header>
 
-        <div className={s.stage}>
-          <span className={`${s.corner} ${s.tl}`} aria-hidden="true" />
-          <span className={`${s.corner} ${s.tr}`} aria-hidden="true" />
-          <span className={`${s.corner} ${s.bl}`} aria-hidden="true" />
-          <span className={`${s.corner} ${s.br}`} aria-hidden="true" />
-          <div className={s.frame}>
-            <video
-              ref={ref}
-              controls={started}
-              playsInline
-              preload="none"
-              controlsList="nodownload noplaybackrate"
-              disablePictureInPicture
-              onContextMenu={(e) => e.preventDefault()}
-              poster={POSTER}
-              onTimeUpdate={onTime}
-              title="Entrevista a Carmen Ibáñez sobre su novela «Giselle»"
-              aria-label="Entrevista a Carmen Ibáñez sobre su novela «Giselle»"
-            >
-              <source src={SRC} type="video/mp4" />
-              Tu navegador no puede reproducir este video.
-            </video>
-            <button
-              type="button"
-              className={`${s.cover} ${started ? s.hidden : ''}`}
-              onClick={() => play()}
-              aria-label="Reproducir la entrevista (9 minutos)"
-              tabIndex={started ? -1 : 0}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={POSTER} alt="" loading="lazy" />
-              <span className={s.play} aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg>
-              </span>
-              <span className={s.coverText} aria-hidden="true">
-                <span className={`serif-delicate ${s.coverName}`}>Carmen Ibáñez</span>
-                <span className={`montserrat-body ${s.coverMeta}`}>Ver entrevista · 9 min</span>
-              </span>
-            </button>
+        <div className={s.main}>
+          <div className={s.stage}>
+            <span className={`${s.corner} ${s.tl}`} aria-hidden="true" />
+            <span className={`${s.corner} ${s.tr}`} aria-hidden="true" />
+            <span className={`${s.corner} ${s.bl}`} aria-hidden="true" />
+            <span className={`${s.corner} ${s.br}`} aria-hidden="true" />
+            <div className={s.frame}>
+              <video
+                ref={ref}
+                controls={started}
+                playsInline
+                preload="none"
+                controlsList="nodownload noplaybackrate"
+                disablePictureInPicture
+                onContextMenu={(e) => e.preventDefault()}
+                poster={POSTER}
+                onTimeUpdate={onTime}
+                title="Entrevista a Carmen Ibáñez sobre su novela «Giselle»"
+                aria-label="Entrevista a Carmen Ibáñez sobre su novela «Giselle»"
+              >
+                <source src={SRC} type="video/mp4" />
+                Tu navegador no puede reproducir este video.
+              </video>
+              <button
+                type="button"
+                className={`${s.cover} ${started ? s.hidden : ''}`}
+                onClick={() => play()}
+                aria-label="Reproducir la entrevista (9 minutos)"
+                tabIndex={started ? -1 : 0}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={POSTER} alt="" loading="lazy" />
+                <span className={s.play} aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg>
+                </span>
+                <span className={s.coverText} aria-hidden="true">
+                  <span className={`serif-delicate ${s.coverName}`}>Carmen Ibáñez</span>
+                  <span className={`montserrat-body ${s.coverMeta}`}>Ver entrevista · 9 min</span>
+                </span>
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div className={s.below}>
-          <div>
-            <blockquote className={s.quote}>
-              <span className={`serif-delicate ${s.quoteMark}`} aria-hidden="true">“</span>
-              <p className="serif-delicate">La conozco desde niña, porque es parte de mi historia familiar.</p>
-              <footer className="montserrat-body">Carmen Ibáñez, sobre Giselle</footer>
-            </blockquote>
-            <p className={`montserrat-body ${s.intro}`}>
-              En esta conversación cuento cómo apareció Giselle en mi vida, qué hay de real en la novela y lo que espero que sientan quienes la lean.
-            </p>
-          </div>
-
           <nav aria-label="Capítulos de la entrevista">
             <p className={`montserrat-body ${s.chaptersTitle}`}>En esta entrevista</p>
             <ol className={s.chapters}>
@@ -126,6 +114,20 @@ export default function InterviewVideo() {
               ))}
             </ol>
           </nav>
+        </div>
+
+        <div className={s.below}>
+          <div>
+            <blockquote className={s.quote}>
+              <span className={`serif-delicate ${s.quoteMark}`} aria-hidden="true">“</span>
+              <p className="serif-delicate">La conozco desde niña, porque es parte de mi historia familiar.</p>
+              <footer className="montserrat-body">Carmen Ibáñez, sobre Giselle</footer>
+            </blockquote>
+            <p className={`montserrat-body ${s.intro}`}>
+              En esta conversación cuento cómo apareció Giselle en mi vida, qué hay de real en la novela y lo que espero que sientan quienes la lean.
+            </p>
+          </div>
+
         </div>
       </div>
     </section>

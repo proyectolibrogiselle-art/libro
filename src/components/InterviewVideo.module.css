@@ -113,3 +113,26 @@
   .coverText { padding: 16px 18px; }
   .coverMeta { font-size: 0.6rem; letter-spacing: 0.22em; }
 }
+
+/* Diseño compacto: video + capítulos lado a lado, cita debajo */
+.section { padding: 76px 28px 84px; }
+.head { margin-bottom: 34px; }
+.title { font-size: clamp(2.2rem, 4.2vw, 3.6rem); }
+.main {
+  display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 52px; align-items: center; max-width: 1180px; margin: 0 auto;
+}
+.main .stage { max-width: none; margin: 0; }
+.main nav { align-self: center; }
+.below { display: block; max-width: 760px; margin: 52px auto 0; text-align: center; }
+.quote { padding-left: 0; }
+.quoteMark { height: 34px; }
+.quote p { font-size: clamp(1.4rem, 2.2vw, 1.95rem); }
+.intro { margin: 18px auto 0; }
+.coverName { font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
+.chapter { padding: 12px 4px; font-size: 0.97rem; }
+@media (max-width: 900px) {
+  .section { padding: 64px 18px 72px; }
+  .main { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .below { margin-top: 40px; }
+}
