@@ -1,13 +1,27 @@
-.banda { background: #050505; padding: 64px 28px; scroll-margin-top: 72px; }
-.ancho { max-width: 1080px; margin: 0 auto; }
-/* Las columnas siguen la proporción de cada afiche, así ambos quedan a la misma altura */
-.afiches { display: grid; grid-template-columns: 936fr 1280.5fr; gap: 28px; max-width: 900px; margin: 0 auto; }
-.afiches img { display: block; width: 100%; height: auto; }
-.accion { display: flex; justify-content: center; margin-top: 36px; }
+.banda { background: #050505; padding: 28px 28px 32px; scroll-margin-top: 66px; overflow: hidden; }
+.ancho { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr) 196px; gap: 44px; align-items: center; }
 
+/* El retrato se funde con el fondo por los cuatro lados: sin marco ni borde visible */
+.retrato img {
+  display: block; width: 100%; height: auto;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 74%, transparent);
+  mask-composite: intersect;
+}
+.titulo { margin: 0; font-weight: 500; }
+.ano { display: block; font-size: clamp(4.4rem, 7.6vw, 6.6rem); line-height: 0.95; letter-spacing: -0.01em; color: #E2C694; }
+.frase { display: block; margin-top: 20px; font-size: clamp(1.45rem, 2.1vw, 1.85rem); line-height: 1.3; color: #F7F3EA; text-wrap: balance; }
+.frase em { display: block; font-style: italic; color: #D5CEC0; }
+.saludo { margin: 18px 0 28px; font-size: 1.25rem; font-style: italic; color: #E2C694; }
+.afiche { display: block; width: 100%; height: auto; outline: 1px solid rgba(226, 198, 148, 0.45); outline-offset: 8px; }
+
+@media (max-width: 1080px) {
+  .ancho { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .afiche { display: none; }
+}
 @media (max-width: 760px) {
-  .banda { padding: 44px 22px 52px; }
-  .afiches { grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 440px; }
-  .libro { order: -1; }
-  .accion { margin-top: 28px; }
+  .banda { padding: 12px 22px 48px; }
+  .ancho { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .retrato { margin: 0 -22px; }
+  .texto { text-align: center; margin-top: -26px; position: relative; }
+  .saludo { margin: 14px 0 24px; }
 }
