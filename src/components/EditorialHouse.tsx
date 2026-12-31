@@ -82,15 +82,17 @@ export default function EditorialHouse() {
         </Fold>
       </div>
 
-      {/* 2. Qué publica: dos líneas, dos mundos */}
+      {/* 2. Qué publica: dos líneas en una misma escena (cada imagen es una mitad) */}
       <div className={s.lineas}>
-        <article className={`${s.linea} ${s.publica}`}>
-          <div className={s.vitrina}>
-            <span className={`${s.libro} ${s.haciaDerecha}`}>
-              <img src="/images/editorial/libro-giselle.webp" alt="Portada de la novela Giselle" width={640} height={1019} loading="lazy" />
-              <span className={s.hojas} />
-            </span>
-          </div>
+        <article className={s.linea}>
+          <img
+            className={s.escena}
+            src="/images/editorial/escena-publicar.webp"
+            alt="Ejemplares de la novela Giselle sobre una mesa de madera"
+            width={1440}
+            height={800}
+            loading="lazy"
+          />
           <div className={s.texto}>
             <h3 className={`serif-delicate ${s.lineaTitulo}`}>{LINEAS_EDITORIALES[0]}</h3>
             <p className={`serif-delicate ${s.promesa}`}>Tu libro, para todos los lectores.</p>
@@ -101,18 +103,15 @@ export default function EditorialHouse() {
           </div>
         </article>
 
-        <article className={`${s.linea} ${s.privada}`}>
-          <div className={s.vitrina}>
-            <span className={`${s.libro} ${s.haciaIzquierda}`} role="img" aria-label="Libro encuadernado en tela, titulado La historia de mi familia">
-              <span className={s.tela}>
-                <span className={`serif-delicate ${s.tapaTitulo}`}>
-                  La historia de <em>mi familia</em>
-                </span>
-                <span className={s.monograma} />
-              </span>
-              <span className={s.lomo} />
-            </span>
-          </div>
+        <article className={s.linea}>
+          <img
+            className={s.escena}
+            src="/images/editorial/escena-legado.webp"
+            alt="Libros encuadernados en tela burdeos, titulados La historia de mi familia"
+            width={1440}
+            height={800}
+            loading="lazy"
+          />
           <div className={s.texto}>
             <h3 className={`serif-delicate ${s.lineaTitulo}`}>{LINEAS_EDITORIALES[1]}</h3>
             <p className={`serif-delicate ${s.promesa}`}>Tus recuerdos en un libro, solo para los tuyos.</p>
