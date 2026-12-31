@@ -600,7 +600,16 @@ a {
   display: none;
 }
 
-@media (max-width: 900px) {
+/* Entre 1200 y 1330 px el menú completo entra algo más junto */
+@media (min-width: 1200px) and (max-width: 1330px) {
+  .main-header-container { gap: 16px; }
+  .nav-desktop-links { gap: 14px; }
+  .nav-desktop-link { font-size: 0.76rem; letter-spacing: 0.06em; }
+  .nav-desktop-socials { gap: 6px; margin-left: 0; }
+}
+
+/* Bajo 1200 px el menú completo no cabe: se usa el desplegable */
+@media (max-width: 1199px) {
   .main-header-spacer {
     height: 67px;
   }
@@ -665,6 +674,14 @@ a {
     color: var(--text-primary);
     border-bottom: 1px solid var(--rule-dark);
   }
+}
+
+/* Tabletas y ventanas angostas: desplegable compacto a la derecha, con desplazamiento si la pantalla es baja */
+@media (min-width: 601px) and (max-width: 1199px) {
+  .nav-mobile-menu { left: auto; width: 360px; }
+}
+@media (max-width: 1199px) {
+  .nav-mobile-menu { max-height: calc(100dvh - 92px); overflow-y: auto; overscroll-behavior: contain; }
 }
 
 /* ==============================================================================

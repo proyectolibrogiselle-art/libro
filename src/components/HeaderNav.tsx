@@ -117,10 +117,10 @@ export default function HeaderNav() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  // Cerrar menú automáticamente si la ventana se expande a escritorio (> 768px)
+  // Cerrar menú automáticamente si la ventana se expande a escritorio (> 1199px)
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 768 && isOpen) {
+      if (window.innerWidth > 1199 && isOpen) {
         setIsOpen(false);
       }
     };
@@ -224,6 +224,7 @@ export default function HeaderNav() {
           id="mobile-navigation-drawer"
           aria-label="Navegación móvil"
           aria-hidden={!isOpen}
+          data-lenis-prevent
           className={`nav-mobile-menu ${isOpen ? 'is-open' : ''}`}
         >
           {navItems.map((item) => (
