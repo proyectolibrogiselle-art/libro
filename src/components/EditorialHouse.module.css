@@ -3,16 +3,12 @@
 
 .invitacion, .ancla { scroll-margin-top: 66px; }
 
-/* 1. Portada: el retrato se funde con el fondo */
-.portada { display: grid; grid-template-columns: minmax(0, 450px) minmax(0, 1fr); gap: 76px; align-items: center; padding-top: 32px; padding-bottom: 40px; }
-.retrato img {
-  display: block; width: 100%; height: auto; filter: contrast(1.06) brightness(0.96);
-  mask-image: linear-gradient(to right, transparent, #000 16%, #000 66%, transparent 98%), linear-gradient(to bottom, transparent, #000 10%, #000 68%, transparent 98%);
-  mask-composite: intersect;
-}
-.presentacion { display: flex; flex-direction: column; align-items: flex-start; }
-.logo { width: 190px; height: auto; margin-left: -5px; }
-.lema { font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 500; line-height: 0.96; letter-spacing: -0.018em; color: #F7F3EA; margin: 34px 0 24px; }
+/* 1. Portada: el logotipo como firma y el lema al lado */
+.banda { border-top: 1px solid rgba(226, 198, 148, 0.3); }
+.portada { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 88px; align-items: center; justify-content: center; max-width: 1140px; padding-top: 52px; padding-bottom: 52px; }
+.presentacion { display: flex; flex-direction: column; align-items: flex-start; padding-left: 88px; border-left: 1px solid rgba(226, 198, 148, 0.28); }
+.logo { width: 318px; height: auto; }
+.lema { font-size: clamp(2.8rem, 5vw, 4.7rem); font-weight: 500; line-height: 0.96; letter-spacing: -0.018em; color: #F7F3EA; margin: 0 0 20px; }
 .lema em, .titulo em { display: block; font-style: italic; color: var(--oro); }
 .bajada { margin: 0 0 32px; font-size: 1.16rem; line-height: 1.5; color: #D5CEC0; max-width: 34ch; }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
@@ -93,18 +89,18 @@
 .formulario { max-width: 760px; margin: 0 auto; padding: 64px 0 88px; }
 
 @media (max-width: 960px) {
-  .portada { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 32px; }
+  .portada { gap: 36px; }
+  .presentacion { padding-left: 36px; }
+  .logo { width: 210px; }
   .linea { padding: 60px 24px 56px; }
   .lado { padding-left: 32px; }
 }
 /* Teléfono: cada bloque cabe completo en una pantalla */
 @media (max-width: 760px) {
   .ancho { padding-left: 22px; padding-right: 22px; }
-  .portada { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 6px; padding-bottom: 26px; }
-  .retrato { max-width: 244px; margin: 0 auto; }
-  .retrato img { aspect-ratio: 1 / 1.12; object-fit: cover; object-position: 50% 0; }
-  .presentacion { align-items: center; text-align: center; margin-top: -46px; position: relative; }
-  .logo { width: 146px; margin: 0; }
+  .portada { grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; padding-top: 30px; padding-bottom: 28px; }
+  .presentacion { align-items: center; text-align: center; padding: 0; border: 0; }
+  .logo { width: 186px; }
   .lema { margin: 18px 0 12px; font-size: 2.8rem; }
   .bajada { margin-bottom: 18px; font-size: 1.04rem; }
   .acciones { flex-direction: column; gap: 2px; }

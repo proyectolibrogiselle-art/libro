@@ -14,13 +14,13 @@ interface NavItem {
 
 // En el mismo orden en que aparecen las secciones en la portada.
 const NAV_ITEMS: NavItem[] = [
+  { label: 'Editorial', href: '#editorial' },
   { label: 'Lanzamiento', href: '#lanzamiento' },
   { label: 'La Autora', href: '#la-autora' },
   { label: 'Giselle', href: '#publicaciones' },
   { label: 'Antonia', href: '#en-proceso' },
   { label: 'Prensa', href: '#noticias' },
   { label: 'Multimedia', href: '#multimedia' },
-  { label: 'Editorial', href: '#editorial' },
   { label: 'Contacto', href: '#contacto' },
 ];
 /** «Año Nuevo» solo mientras la sección está en la portada (hasta el 31-01-2027). */

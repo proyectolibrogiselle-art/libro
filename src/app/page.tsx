@@ -11,7 +11,6 @@ import NewsSection from '@/components/NewsSection';
 import BrandMonogram from '@/components/BrandMonogram';
 import EditorialReveal from '@/components/EditorialReveal';
 import EditorialHouse from '@/components/EditorialHouse';
-import AuthorTrajectory from '@/components/AuthorTrajectory';
 import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
 import ParallaxFrame from '@/components/ParallaxFrame';
 import AuthorPoetics from '@/components/AuthorPoetics';
@@ -167,7 +166,7 @@ export default async function HomePage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '22px' }}>
                 <span style={{ display: 'inline-block', width: '28px', height: '1px', backgroundColor: 'var(--accent-platinum)' }} />
                 <span className="folio-kicker" style={{ color: 'var(--accent-platinum)' }}>
-                  Autora chilena · Narrativa psicológica
+                  Escritora · Fundadora de Carmen Ibáñez Editorial
                 </span>
               </div>
 
@@ -282,9 +281,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2b. VIDEO DEL LANZAMIENTO (destacado, justo bajo el hero) */}
-      <LaunchVideo />
+      {/* 2a. CARMEN IBÁÑEZ EDITORIAL (protagonista: justo bajo el hero) */}
+      <EditorialHouse />
+
+      {/* 2b. AÑO NUEVO Y VIDEO DEL LANZAMIENTO */}
       <NewYearSection />
+      <LaunchVideo />
 
       {/* 3. 01 / LA AUTORA — GRILLA SUIZA SOBRE PAPEL ALGODÓN */}
       <section id="la-autora" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
@@ -357,8 +359,6 @@ export default async function HomePage() {
             </div>
           </div>
           </EditorialReveal>
-
-          <AuthorTrajectory />
         </div>
       </section>
 
@@ -912,9 +912,6 @@ export default async function HomePage() {
           </EditorialReveal>
         </div>
       </section>
-
-      {/* 8B. CARMEN IBÁÑEZ EDITORIAL */}
-      <EditorialHouse />
 
       {/* 9. 07 / CONTACTO */}
       <section id="contacto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>

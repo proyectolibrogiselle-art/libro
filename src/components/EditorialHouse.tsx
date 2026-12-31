@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import AuthorTrajectory from '@/components/AuthorTrajectory';
 import ContactForm from '@/components/ContactForm';
 import EditorialReveal from '@/components/EditorialReveal';
 import Fold from '@/components/Fold';
@@ -16,6 +17,7 @@ function irA(id: string) {
 /** Carmen Ibáñez Editorial: cada bloque se entiende sin tocar nada; solo el propósito completo y el formulario se despliegan. */
 export default function EditorialHouse() {
   const [proposito, setProposito] = useState(false);
+  const [trayectoria, setTrayectoria] = useState(false);
   const [formulario, setFormulario] = useState(false);
   const [linea, setLinea] = useState<LineaEditorial | ''>('');
 
@@ -25,10 +27,13 @@ export default function EditorialHouse() {
     irA('editorial-escribir');
   };
 
-  const verTrayectoria = () => {
-    window.dispatchEvent(new Event('abrir-trayectoria'));
-    irA('trayectoria');
-  };
+  // Un enlace directo a #trayectoria la muestra ya abierta
+  useEffect(() => {
+    if (window.location.hash === '#trayectoria') {
+      setTrayectoria(true);
+      irA('trayectoria');
+    }
+  }, []);
 
   return (
     <section id="editorial" data-cinema-section="true" aria-labelledby="editorial-lema" className={`editorial-band-dark ${s.banda}`}>
@@ -37,11 +42,8 @@ export default function EditorialHouse() {
 
       {/* 1. Qué es */}
       <div className={`${s.ancho} ${s.portada}`}>
-        <div className={s.retrato}>
-          <img src="/images/editorial/retrato.webp" alt="Retrato en blanco y negro de Carmen Ibáñez" width={690} height={880} loading="lazy" />
-        </div>
+        <img src="/images/editorial/logo-editorial-oscuro.svg" alt="Carmen Ibáñez Editorial" className={s.logo} width={997} height={810} />
         <EditorialReveal className={s.presentacion}>
-          <img src="/images/editorial/logo-editorial-oscuro.svg" alt="Carmen Ibáñez Editorial" className={s.logo} width={997} height={810} />
           <h2 id="editorial-lema" className={`serif-delicate ${s.lema}`}>
             Siéntete libre de <em>crear y creer</em>
           </h2>
@@ -142,10 +144,16 @@ export default function EditorialHouse() {
               Autora de la novela psicológica <em>Giselle</em>, desarrolla su proyecto editorial con el propósito de dar voz a las mujeres y acompañarlas en la materialización de sus historias.
             </p>
           </div>
-          <button type="button" className={s.enlace} onClick={verTrayectoria}>
-            Conoce mi trayectoria y formación <ArrowRightIcon size={15} />
+          <button type="button" className={s.enlace} aria-expanded={trayectoria} aria-controls="trayectoria-detalle" onClick={() => setTrayectoria((v) => !v)}>
+            Trayectoria y formación <span className={`${s.mas} ${trayectoria ? s.menos : ''}`} aria-hidden="true" />
           </button>
         </EditorialReveal>
+      </div>
+
+      <div id="trayectoria" className={`${s.ancho} ${s.ancla}`}>
+        <Fold id="trayectoria-detalle" open={trayectoria}>
+          <AuthorTrajectory />
+        </Fold>
       </div>
 
       {/* 4. Cómo empezar */}
