@@ -15,7 +15,7 @@ function irA(id: string) {
   window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600);
 }
 
-/** Carmen Ibáñez Editorial: portada breve; propósito, líneas, fundadora y formulario se abren con un clic. */
+/** Carmen Ibáñez Editorial: retrato y lema; los libros son las dos líneas. Los textos y el formulario se abren con un clic. */
 export default function EditorialHouse() {
   const [proposito, setProposito] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -33,58 +33,33 @@ export default function EditorialHouse() {
     irA('trayectoria');
   };
 
-  const paneles: { id: Panel; titulo: string; imagen: string; alt: string; contenido: React.ReactNode }[] = [
+  const alternar = (id: Panel) => setPanel((p) => (p === id ? null : id));
+
+  const lineas: { id: Panel; linea: LineaEditorial; libro: React.ReactNode; texto: string }[] = [
     {
       id: 'literarias',
-      titulo: LINEAS_EDITORIALES[0],
-      imagen: '/images/editorial/publicaciones-literarias.webp',
-      alt: 'Ejemplares de la novela Giselle',
-      contenido: (
-        <>
-          <p>Novelas, cuentos, poesía y autobiografías de mujeres que deseen compartir sus obras con el público.</p>
-          <button type="button" className={s.enlace} onClick={() => abrirFormulario(LINEAS_EDITORIALES[0])}>
-            Cuéntanos tu historia <ArrowRightIcon size={15} />
-          </button>
-        </>
+      linea: LINEAS_EDITORIALES[0],
+      libro: (
+        <span className={`${s.libro} ${s.haciaDerecha}`}>
+          <img src="/images/editorial/libro-giselle.webp" alt="Portada de la novela Giselle" width={640} height={1019} loading="lazy" />
+          <span className={s.hojas} />
+        </span>
       ),
+      texto: 'Novelas, cuentos, poesía y autobiografías de mujeres que deseen compartir sus obras con el público.',
     },
     {
       id: 'legados',
-      titulo: LINEAS_EDITORIALES[1],
-      imagen: '/images/editorial/legados-familiares.webp',
-      alt: 'Manos de Carmen Ibáñez escribiendo una dedicatoria',
-      contenido: (
-        <>
-          <p>
-            Publicaciones privadas para mujeres que deseen plasmar sus historias, recuerdos o memorias en libros destinados a sus propias familias, con tirajes personalizados.
-          </p>
-          <button type="button" className={s.enlace} onClick={() => abrirFormulario(LINEAS_EDITORIALES[1])}>
-            Cuéntanos tu historia <ArrowRightIcon size={15} />
-          </button>
-        </>
+      linea: LINEAS_EDITORIALES[1],
+      libro: (
+        <span className={`${s.libro} ${s.haciaIzquierda}`} role="img" aria-label="Libro encuadernado en tela con el monograma de la editorial en dorado">
+          <span className={s.tela}>
+            <span className={s.monograma} />
+          </span>
+          <span className={s.lomo} />
+        </span>
       ),
-    },
-    {
-      id: 'fundadora',
-      titulo: 'La fundadora',
-      imagen: '/images/editorial/fundadora.webp',
-      alt: 'Carmen Ibáñez firmando ejemplares',
-      contenido: (
-        <>
-          <p>
-            <strong>Carmen Ibáñez.</strong> Escritora, empresaria y fundadora de Carmen Ibáñez Editorial.
-          </p>
-          <p>
-            Cuenta con formación teatral en la Escuela de Teatro de Patricio Achurra y formación literaria en Cursiva, escuela de Penguin Random House Grupo Editorial.
-          </p>
-          <p>
-            Autora de la novela psicológica <em>Giselle</em>, desarrolla su proyecto editorial con el propósito de dar voz a las mujeres y acompañarlas en la materialización de sus historias.
-          </p>
-          <button type="button" className={s.enlace} onClick={verTrayectoria}>
-            Conoce mi trayectoria y formación <ArrowRightIcon size={15} />
-          </button>
-        </>
-      ),
+      texto:
+        'Publicaciones privadas para mujeres que deseen plasmar sus historias, recuerdos o memorias en libros destinados a sus propias familias, con tirajes personalizados.',
     },
   ];
 
@@ -94,28 +69,47 @@ export default function EditorialHouse() {
       <span id="sello-literario" aria-hidden="true" />
 
       <div className={s.ancho}>
-        <EditorialReveal>
-          <div className={s.portada}>
+        <div className={s.portada}>
+          <div className={s.retrato}>
+            <img src="/images/editorial/retrato.webp" alt="Retrato en blanco y negro de Carmen Ibáñez" width={690} height={880} loading="lazy" />
+          </div>
+          <EditorialReveal className={s.presentacion}>
             <img src="/images/editorial/logo-editorial-oscuro.svg" alt="Carmen Ibáñez Editorial" className={s.logo} width={997} height={810} />
             <h2 id="editorial-lema" className={`serif-delicate ${s.lema}`}>
               Siéntete libre de <em>crear y creer</em>
             </h2>
-            <div className={s.acciones}>
-              <button type="button" className="btn-copper" onClick={() => abrirFormulario()}>
-                Cuéntanos tu historia
+            <button type="button" className="btn-copper" onClick={() => abrirFormulario()}>
+              Cuéntanos tu historia
+            </button>
+            <div className={s.enlaces}>
+              <button type="button" className={s.enlace} aria-expanded={proposito} aria-controls="editorial-proposito" onClick={() => setProposito((v) => !v)}>
+                Por qué nace esta editorial <span className={`${s.mas} ${proposito ? s.menos : ''}`} aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                className={s.enlace}
-                aria-expanded={proposito}
-                aria-controls="editorial-proposito"
-                onClick={() => setProposito((v) => !v)}
-              >
-                {proposito ? 'Cerrar' : 'Por qué nace esta editorial'} <span className={`${s.mas} ${proposito ? s.menos : ''}`} aria-hidden="true" />
+              <button type="button" className={s.enlace} aria-expanded={panel === 'fundadora'} aria-controls="editorial-fundadora" onClick={() => alternar('fundadora')}>
+                La fundadora <span className={`${s.mas} ${panel === 'fundadora' ? s.menos : ''}`} aria-hidden="true" />
+              </button>
+            </div>
+          </EditorialReveal>
+        </div>
+
+        <Fold id="editorial-fundadora" open={panel === 'fundadora'}>
+          <div className={s.fundadora}>
+            <img src="/images/editorial/fundadora.webp" alt="Carmen Ibáñez firmando ejemplares" width={880} height={1100} loading="lazy" />
+            <div className={`montserrat-body ${s.detalle}`}>
+              <h3 className={`serif-delicate ${s.fundadoraNombre}`}>Carmen Ibáñez</h3>
+              <p>Escritora, empresaria y fundadora de Carmen Ibáñez Editorial.</p>
+              <p>
+                Cuenta con formación teatral en la Escuela de Teatro de Patricio Achurra y formación literaria en Cursiva, escuela de Penguin Random House Grupo Editorial.
+              </p>
+              <p>
+                Autora de la novela psicológica <em>Giselle</em>, desarrolla su proyecto editorial con el propósito de dar voz a las mujeres y acompañarlas en la materialización de sus historias.
+              </p>
+              <button type="button" className={s.enlace} onClick={verTrayectoria}>
+                Conoce mi trayectoria y formación <ArrowRightIcon size={15} />
               </button>
             </div>
           </div>
-        </EditorialReveal>
+        </Fold>
 
         <Fold id="editorial-proposito" open={proposito}>
           <div className={`montserrat-body ${s.proposito}`}>
@@ -138,30 +132,27 @@ export default function EditorialHouse() {
           </div>
         </Fold>
 
-        <div className={s.triptico}>
-          {paneles.map((p) => {
-            const abierto = panel === p.id;
+        <div className={s.lineas}>
+          {lineas.map((l) => {
+            const abierto = panel === l.id;
             return (
-              <article key={p.id} className={`${s.pieza} ${abierto ? s.activa : ''}`}>
-                <h3 className={s.piezaTitulo}>
-                  <button
-                    type="button"
-                    className={s.piezaBoton}
-                    aria-expanded={abierto}
-                    aria-controls={`editorial-${p.id}`}
-                    onClick={() => setPanel(abierto ? null : p.id)}
-                  >
-                    <span className={s.marco}>
-                      <img src={p.imagen} alt={p.alt} loading="lazy" />
-                    </span>
+              <article key={l.id} className={s.linea}>
+                <h3 className={s.lineaTitulo}>
+                  <button type="button" className={s.lineaBoton} aria-expanded={abierto} aria-controls={`editorial-${l.id}`} onClick={() => alternar(l.id)}>
+                    <span className={s.vitrina}>{l.libro}</span>
                     <span className={`serif-delicate ${s.rotulo}`}>
-                      {p.titulo}
+                      {l.linea}
                       <span className={`${s.mas} ${abierto ? s.menos : ''}`} aria-hidden="true" />
                     </span>
                   </button>
                 </h3>
-                <Fold id={`editorial-${p.id}`} open={abierto}>
-                  <div className={`montserrat-body ${s.detalle}`}>{p.contenido}</div>
+                <Fold id={`editorial-${l.id}`} open={abierto}>
+                  <div className={`montserrat-body ${s.detalle} ${s.detalleLinea}`}>
+                    <p>{l.texto}</p>
+                    <button type="button" className={s.enlace} onClick={() => abrirFormulario(l.linea)}>
+                      Cuéntanos tu historia <ArrowRightIcon size={15} />
+                    </button>
+                  </div>
                 </Fold>
               </article>
             );
@@ -171,9 +162,12 @@ export default function EditorialHouse() {
         <div id="cuentanos-tu-historia" className={s.ancla}>
           <Fold id="editorial-formulario" open={formulario}>
             <div className={s.formulario}>
-              <h3 className={`serif-delicate ${s.formularioTitulo}`}>
-                Cuéntanos <em>tu historia</em>
-              </h3>
+              <div className={s.invitacion}>
+                <h3 className={`serif-delicate ${s.formularioTitulo}`}>
+                  Cuéntanos <em>tu historia</em>
+                </h3>
+                <img src="/images/editorial/legados-familiares.webp" alt="Manos de Carmen Ibáñez escribiendo una dedicatoria" width={880} height={1100} loading="lazy" />
+              </div>
               {formulario && <ContactForm variant="editorial" linea={linea} onLineaChange={setLinea} />}
             </div>
           </Fold>
