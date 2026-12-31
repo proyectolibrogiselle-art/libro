@@ -16,7 +16,7 @@
 
 @media (max-width: 1080px) {
   .ancho { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .afiche { display: none; }
+  .afiche { grid-column: 1 / -1; justify-self: center; width: 230px; margin: 4px 0 20px; }
 }
 @media (max-width: 760px) {
   .banda { padding: 12px 22px 48px; }
@@ -24,4 +24,5 @@
   .retrato { margin: 0 -22px; }
   .texto { text-align: center; margin-top: -26px; position: relative; }
   .saludo { margin: 14px 0 24px; }
+  .afiche { width: 212px; margin: 52px 0 12px; }
 }
