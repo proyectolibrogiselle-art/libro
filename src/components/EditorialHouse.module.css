@@ -1,105 +1,126 @@
-.banda { padding: 40px 28px 96px; background-color: #0C0C0D; background-image: none; }
-.ancho { max-width: 1180px; margin: 0 auto; }
-.ancla { scroll-margin-top: 80px; }
+.banda { --oro: #E2C694; --marfil: #F1EADD; --tinta: #0C0C0D; padding: 0; background-color: var(--tinta); background-image: none; }
+.ancho { max-width: 1240px; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
 
-/* Portada: el retrato se funde con el fondo; a su lado, logotipo y lema */
-.portada { display: grid; grid-template-columns: minmax(0, 450px) minmax(0, 1fr); gap: 72px; align-items: center; }
+.invitacion, .ancla { scroll-margin-top: 66px; }
+
+/* 1. Portada: el retrato se funde con el fondo */
+.portada { display: grid; grid-template-columns: minmax(0, 450px) minmax(0, 1fr); gap: 76px; align-items: center; padding-top: 44px; padding-bottom: 60px; }
 .retrato img {
   display: block; width: 100%; height: auto; filter: contrast(1.06) brightness(0.96);
   mask-image: linear-gradient(to right, transparent, #000 16%, #000 66%, transparent 98%), linear-gradient(to bottom, transparent, #000 10%, #000 68%, transparent 98%);
   mask-composite: intersect;
 }
 .presentacion { display: flex; flex-direction: column; align-items: flex-start; }
-.logo { width: 218px; height: auto; margin-left: -6px; }
-.lema { font-size: clamp(3rem, 5.9vw, 5.3rem); font-weight: 500; line-height: 0.98; letter-spacing: -0.015em; color: #F7F3EA; margin: 40px 0 38px; }
-.lema em { display: block; font-style: italic; color: #E2C694; }
-.enlaces { display: flex; flex-wrap: wrap; gap: 4px 36px; margin-top: 18px; }
+.logo { width: 190px; height: auto; margin-left: -5px; }
+.lema { font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 500; line-height: 0.96; letter-spacing: -0.018em; color: #F7F3EA; margin: 34px 0 24px; }
+.lema em, .titulo em { display: block; font-style: italic; color: var(--oro); }
+.bajada { margin: 0 0 32px; font-size: 1.16rem; line-height: 1.5; color: #D5CEC0; max-width: 34ch; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
 
 .enlace {
   display: inline-flex; align-items: center; gap: 12px; padding: 12px 0; background: none; border: 0; cursor: pointer;
-  color: #E2C694; font-family: var(--font-body); font-size: 0.95rem; font-weight: 500; text-align: left;
+  color: var(--oro); font-family: var(--font-body); font-size: 0.97rem; font-weight: 500; text-align: left;
 }
-.enlace:hover { color: #F7E3BB; }
-.enlace:focus-visible, .lineaBoton:focus-visible { outline: 2px solid #E2C694; outline-offset: 5px; }
-
-/* Signo + que pasa a − al abrir */
-.mas { position: relative; display: inline-block; width: 13px; height: 13px; flex: none; color: #E2C694; }
+.enlace svg { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.enlace:hover svg { transform: translateX(5px); }
+.enlace:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.mas { position: relative; display: inline-block; width: 13px; height: 13px; flex: none; }
 .mas::before, .mas::after { content: ''; position: absolute; left: 0; top: 6px; width: 13px; height: 1px; background: currentColor; transition: transform 0.35s ease; }
 .mas::after { transform: rotate(90deg); }
 .menos::after { transform: rotate(0deg); }
 
-.detalle { font-size: var(--fs-body-sm); line-height: 1.8; color: #CFC8BB; }
-.detalle p { margin: 0 0 12px; }
-.fundadora { display: grid; grid-template-columns: 250px minmax(0, 58ch); gap: 48px; align-items: center; justify-content: center; padding: 44px 0 8px; }
-.fundadora img { display: block; width: 100%; height: auto; }
-.fundadoraNombre { font-size: 2.1rem; font-weight: 500; line-height: 1.1; color: #F7F3EA; margin: 0 0 14px; }
-
-.proposito { columns: 2; column-gap: 64px; padding-top: 48px; font-size: var(--fs-body-sm); line-height: 1.85; color: #CFC8BB; }
+.proposito { columns: 2; column-gap: 64px; padding: 8px 0 64px; font-size: var(--fs-body-sm); line-height: 1.85; color: #CFC8BB; }
 .proposito p { margin: 0 0 16px; break-inside: avoid; }
 .proposito strong { color: #F7F3EA; font-weight: 600; }
 
-/* Las dos líneas, como dos libros enfrentados */
-.lineas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; border-top: 1px solid rgba(226, 198, 148, 0.28); }
-.linea { padding: 56px 56px 0; }
-.linea + .linea { border-left: 1px solid rgba(226, 198, 148, 0.28); }
-.lineaTitulo { margin: 0; font-weight: 400; }
-.lineaBoton { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; text-align: center; color: inherit; }
-.vitrina { display: flex; justify-content: center; padding: 6px 0 46px; perspective: 1500px; background: radial-gradient(ellipse 46% 52% at 50% 48%, rgba(226, 198, 148, 0.13), transparent); }
-.libro { position: relative; display: block; width: 228px; aspect-ratio: 640 / 1019; transform-style: preserve-3d; transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
-.libro::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: -16px; height: 26px; background: rgba(0, 0, 0, 0.85); filter: blur(13px); transform: translateZ(-20px); }
-.haciaDerecha { transform: rotateY(-27deg); }
-.haciaIzquierda { transform: rotateY(27deg); }
-.lineaBoton:hover .haciaDerecha, .lineaBoton[aria-expanded='true'] .haciaDerecha { transform: rotateY(-12deg); }
-.lineaBoton:hover .haciaIzquierda, .lineaBoton[aria-expanded='true'] .haciaIzquierda { transform: rotateY(12deg); }
+/* 2. Dos mundos de borde a borde: negro para publicar, marfil para el legado */
+.lineas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.linea { display: flex; flex-direction: column; align-items: center; padding: 76px 40px 72px; text-align: center; }
+.publica { background: radial-gradient(ellipse 62% 44% at 50% 32%, #3A2A17, transparent), #15110D; color: #F7F3EA; }
+.privada { background: radial-gradient(ellipse 60% 44% at 50% 32%, #FBF7EF, transparent), var(--marfil); color: #241A17; }
+.vitrina { display: flex; justify-content: center; perspective: 1600px; margin-bottom: 58px; }
+.libro { position: relative; display: block; width: 244px; aspect-ratio: 640 / 1019; transform-style: preserve-3d; transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
+.libro::before { content: ''; position: absolute; left: 3%; right: 3%; bottom: -20px; height: 30px; background: rgba(0, 0, 0, 0.8); filter: blur(15px); transform: translateZ(-20px); }
+.privada .libro::before { background: rgba(60, 30, 25, 0.5); }
+.haciaDerecha { transform: rotateY(-26deg); }
+.haciaIzquierda { transform: rotateY(26deg); }
+.linea:hover .haciaDerecha { transform: rotateY(-12deg); }
+.linea:hover .haciaIzquierda { transform: rotateY(12deg); }
 .libro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 1px 2px 2px 1px; }
 .hojas {
-  position: absolute; top: 3px; bottom: 3px; left: 100%; width: 34px; transform-origin: left; transform: rotateY(90deg);
+  position: absolute; top: 3px; bottom: 3px; left: 100%; width: 36px; transform-origin: left; transform: rotateY(90deg);
   background: repeating-linear-gradient(to right, #D9CFBB 0 1px, #B9AD96 1px 2px, #E6DECD 2px 3px);
 }
 .tela, .lomo {
-  background-color: #4A1722;
-  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.17) 0 1px, transparent 1px 3px);
+  background-color: #541A27;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.15) 0 1px, transparent 1px 3px);
 }
-.tela { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 2px; box-shadow: inset 9px 0 9px -7px rgba(0, 0, 0, 0.6), inset -30px 0 60px -30px rgba(255, 226, 190, 0.16); }
-.tela::after { content: ''; position: absolute; inset: 13px 13px 13px 20px; border: 1px solid rgba(226, 198, 148, 0.6); }
+.tela {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 62px 26px 40px 32px;
+  border-radius: 2px; box-shadow: inset 9px 0 9px -7px rgba(0, 0, 0, 0.6), inset -30px 0 60px -30px rgba(255, 226, 190, 0.2);
+}
+.tela::after { content: ''; position: absolute; inset: 14px 14px 14px 21px; border: 1px solid rgba(226, 198, 148, 0.65); }
+.tapaTitulo { font-size: 1.95rem; font-weight: 500; line-height: 1.08; color: #E9CF9F; }
+.tapaTitulo em { display: block; font-style: italic; }
 /* Solo el monograma: la parte superior del logotipo */
-.monograma { width: 104px; height: 136px; background: url('/images/editorial/logo-editorial-oscuro.svg') 50% 0 / 218px auto no-repeat; }
-.lomo { position: absolute; top: 0; bottom: 0; right: 100%; width: 36px; transform-origin: right; transform: rotateY(-90deg); filter: brightness(0.62); border-radius: 2px 0 0 2px; }
+.monograma { width: 74px; height: 95px; background: url('/images/editorial/logo-editorial-oscuro.svg') 50% 0 / 153px auto no-repeat; }
+.lomo { position: absolute; top: 0; bottom: 0; right: 100%; width: 38px; transform-origin: right; transform: rotateY(-90deg); filter: brightness(0.62); border-radius: 2px 0 0 2px; }
 
-.rotulo { display: inline-flex; align-items: center; gap: 18px; font-size: clamp(1.8rem, 2.7vw, 2.4rem); line-height: 1.1; color: #F7F3EA; transition: color 0.4s ease; }
-.lineaBoton:hover .rotulo { color: #E2C694; }
-.detalleLinea { max-width: 44ch; margin: 0 auto; padding-top: 18px; text-align: center; }
+.texto { display: flex; flex-direction: column; align-items: center; max-width: 580px; }
+.texto .detalle { max-width: 46ch; text-wrap: balance; }
+.lineaTitulo { margin: 0; font-size: clamp(2.3rem, 3.7vw, 3.3rem); font-weight: 500; line-height: 1.03; letter-spacing: -0.01em; }
+.promesa { margin: 12px 0 18px; font-size: 1.5rem; font-style: italic; line-height: 1.25; color: var(--oro); text-wrap: balance; }
+.detalle { margin: 0; font-size: var(--fs-body-sm); line-height: 1.75; color: #CFC8BB; }
+.texto .enlace { margin-top: 14px; }
+.privada .promesa, .privada .enlace { color: #7A2436; }
+.privada .detalle { color: #4E433C; }
 
-.formulario { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 56px; align-items: center; max-width: 1080px; margin: 0 auto; padding-top: 88px; }
-.formularioTitulo { font-size: clamp(2.6rem, 4.4vw, 3.8rem); font-weight: 500; line-height: 1; color: #F7F3EA; margin: 0 0 32px; }
-.formularioTitulo em { display: block; font-style: italic; color: #E2C694; }
-.invitacion img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 22%; filter: brightness(0.9); }
+/* 3 y 4. Pliegos: foto de borde a borde y texto al lado */
+.pliego { display: grid; align-items: stretch; }
+.fundadora { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.invitacion { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid rgba(226, 198, 148, 0.2); }
+.foto { position: relative; overflow: hidden; min-height: 580px; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fundadora .foto img { object-position: 30% 22%; }
+.invitacion .foto img { object-position: 40% 50%; }
+.fundadora .foto::after, .invitacion .foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, var(--tinta), transparent 26%); }
+.invitacion .foto::after { background: linear-gradient(to right, var(--tinta), transparent 26%); }
+.lado { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 64px 28px 64px 60px; max-width: 620px; }
+.invitacion .lado { justify-self: end; width: 100%; padding: 64px 48px 64px 28px; }
+.titulo { margin: 0 0 26px; font-size: clamp(2.6rem, 4.6vw, 4.2rem); font-weight: 500; line-height: 1; letter-spacing: -0.012em; color: #F7F3EA; }
+.detalle p { margin: 0 0 12px; }
+.cita { margin: 0 0 32px; font-size: 1.6rem; line-height: 1.3; color: #D5CEC0; max-width: 24ch; }
+.formulario { max-width: 760px; margin: 0 auto; padding: 64px 0 88px; }
 
-@media (max-width: 900px) {
-  .portada { gap: 28px; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
-  .linea { padding: 44px 20px 0; }
-  .formulario { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 720px; }
-  .formularioTitulo { text-align: center; margin-bottom: 28px; }
-  .invitacion img { display: none; }
+@media (max-width: 960px) {
+  .portada { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 32px; }
+  .linea { padding: 60px 24px 56px; }
+  .lado { padding-left: 32px; }
 }
 @media (max-width: 760px) {
-  .banda { padding: 0 22px 64px; }
-  .portada { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .retrato { max-width: 320px; margin: 0 auto; padding-top: 14px; }
+  .ancho { padding-left: 22px; padding-right: 22px; }
+  .portada { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 14px; padding-bottom: 48px; }
+  .retrato { max-width: 300px; margin: 0 auto; }
   .retrato img { aspect-ratio: 1 / 1.14; object-fit: cover; object-position: 50% 0; }
-  .presentacion { align-items: center; text-align: center; margin-top: -58px; position: relative; }
-  .logo { width: 176px; margin: 0; }
-  .lema { margin: 28px 0 28px; }
-  .enlaces { flex-direction: column; align-items: center; gap: 0; margin-top: 14px; }
-  .fundadora { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 28px; }
-  .fundadora img { width: 190px; margin: 0 auto; }
-  .proposito { columns: 1; padding-top: 28px; }
-  .lineas { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
-  .linea { padding: 40px 0; }
-  .linea + .linea { border-left: 0; border-top: 1px solid rgba(226, 198, 148, 0.28); }
-  .vitrina { padding-bottom: 38px; }
-  .libro { width: 176px; }
-  .monograma { width: 84px; height: 107px; background-size: 174px auto; }
-  .formulario { padding-top: 24px; }
+  .presentacion { align-items: center; text-align: center; margin-top: -52px; position: relative; }
+  .logo { width: 164px; margin: 0; }
+  .lema { margin: 26px 0 18px; }
+  .bajada { margin-bottom: 26px; font-size: 1.08rem; }
+  .acciones { flex-direction: column; gap: 8px; }
+  .proposito { columns: 1; padding-bottom: 40px; }
+  .lineas, .fundadora, .invitacion { grid-template-columns: minmax(0, 1fr); }
+  .linea { padding: 56px 26px 48px; }
+  .vitrina { margin-bottom: 46px; }
+  .libro { width: 196px; }
+  .tela { padding: 46px 20px 30px 26px; }
+  .tapaTitulo { font-size: 1.6rem; }
+  .monograma { width: 64px; height: 82px; background-size: 132px auto; }
+  .foto { min-height: 0; aspect-ratio: 1 / 1; }
+  .invitacion .foto { aspect-ratio: 4 / 3; order: -1; }
+  .fundadora .foto::after, .invitacion .foto::after { background: linear-gradient(to top, var(--tinta), transparent 24%); }
+  .lado, .invitacion .lado { padding: 14px 22px 52px; }
+  .titulo { margin-bottom: 18px; }
+  .cita { font-size: 1.4rem; margin-bottom: 26px; }
+  .formulario { padding: 8px 0 56px; }
 }
-@media (prefers-reduced-motion: reduce) { .libro { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .libro, .enlace svg { transition: none; } }
