@@ -270,6 +270,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      historias_editorial: {
+        Row: {
+          id: string;
+          nombre: string;
+          correo: string;
+          linea: string | null;
+          mensaje: string;
+          estado: 'nueva' | 'respondida';
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          nombre: string;
+          correo: string;
+          linea?: string | null;
+          mensaje: string;
+          estado?: 'nueva' | 'respondida';
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          nombre?: string;
+          correo?: string;
+          linea?: string | null;
+          mensaje?: string;
+          estado?: 'nueva' | 'respondida';
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       club_inscritos: {
         Row: {
           id: string;

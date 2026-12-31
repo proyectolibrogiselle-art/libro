@@ -3,7 +3,8 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { contactSchema } from '@/schemas/contact.schema';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { sendContactEmails, sendClubEmails } from '@/lib/contact-emails';
+import { sendContactEmails, sendClubEmails, sendEditorialEmails } from '@/lib/contact-emails';
+import { LINEAS_EDITORIALES } from '@/lib/editorial';
 
 // Hostnames autorizados para Cloudflare Turnstile
 const ALLOWED_HOSTNAMES = new Set([
@@ -15,7 +16,7 @@ const ALLOWED_HOSTNAMES = new Set([
 
 /**
  * Formulario de contacto: Turnstile + honeypot + rate limit 24h y envío directo por SMTP (respaldo mailto)
- * No almacena mensajes.
+ * No almacena mensajes, salvo las historias de la editorial (tabla privada historias_editorial).
  */
 export async function POST(req: NextRequest) {
   try {
@@ -48,6 +49,10 @@ export async function POST(req: NextRequest) {
     if (isClub) {
       body = { ...raw, mensaje: `Inscripción al Club de Lectura de «${clubLibro || 'Giselle'}».` };
     }
+
+    // 2c. «Cuéntanos tu historia»: la línea editorial solo se acepta si está en la lista
+    const isEditorial = raw.tipo === 'editorial';
+    const linea = LINEAS_EDITORIALES.find((l) => l === raw.linea) ?? null;
 
     // 3. Validación Zod en el servidor (SDD)
     const parseResult = contactSchema.safeParse(body);
@@ -250,9 +255,28 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // 8b. Editorial: guardar la historia en la lista privada (no bloquea si falla; el correo sale igual)
+    if (isEditorial) {
+      try {
+        const { error: historiaErr } = await getSupabaseAdminClient()
+          .from('historias_editorial')
+          .insert({
+            nombre: nombre.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 100),
+            correo: correo.trim().toLowerCase(),
+            linea,
+            mensaje: mensaje.trim(),
+          });
+        if (historiaErr) console.error('[Contact API] No se pudo guardar la historia:', historiaErr.message);
+      } catch (historiaDbErr) {
+        console.error('[Contact API] Error guardando la historia:', historiaDbErr);
+      }
+    }
+
     const sent = isClub
       ? await sendClubEmails({ nombre, correo, libro: clubLibro || 'Giselle' })
-      : await sendContactEmails({ nombre, correo, mensaje });
+      : isEditorial
+        ? await sendEditorialEmails({ nombre, correo, mensaje, linea })
+        : await sendContactEmails({ nombre, correo, mensaje });
     return NextResponse.json(
       {
         success: true,

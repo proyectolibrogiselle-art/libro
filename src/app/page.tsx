@@ -10,6 +10,8 @@ import GalleryMarquee from '@/components/GalleryMarquee';
 import NewsSection from '@/components/NewsSection';
 import BrandMonogram from '@/components/BrandMonogram';
 import EditorialReveal from '@/components/EditorialReveal';
+import EditorialHouse from '@/components/EditorialHouse';
+import AuthorTrajectory from '@/components/AuthorTrajectory';
 import NoirAtmosphereCanvas from '@/components/NoirAtmosphereCanvas';
 import ParallaxFrame from '@/components/ParallaxFrame';
 import AuthorPoetics from '@/components/AuthorPoetics';
@@ -355,6 +357,8 @@ export default async function HomePage() {
             </div>
           </div>
           </EditorialReveal>
+
+          <AuthorTrajectory />
         </div>
       </section>
 
@@ -909,80 +913,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8B. SELLO LITERARIO CARMEN IBÁÑEZ */}
-      <section id="sello-literario" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '72px 28px', width: '100%' }}>
-        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
-          <div className="folio-header">
-            <span className="folio-header-index">07 / Proyecto independiente</span>
-            <span className="folio-header-meta">Identidad editorial</span>
-          </div>
+      {/* 8B. CARMEN IBÁÑEZ EDITORIAL */}
+      <EditorialHouse />
 
-          <EditorialReveal>
-            <div className="sello-colophon-grid">
-              <div>
-                <BrandMonogram size={82} variant="raw" />
-                <h2
-                  data-type-reveal="true"
-                  className="serif-delicate"
-                  style={{
-                    fontSize: 'clamp(2.2rem, 3.8vw, 3.1rem)',
-                    fontWeight: 500,
-                    lineHeight: 1.1,
-                    color: '#171513',
-                    marginTop: '18px',
-                    marginBottom: '10px',
-                  }}
-                >
-                  Sello literario <em style={{ fontStyle: 'italic', color: 'var(--accent-copper-deep)' }}>Carmen Ibáñez</em>
-                </h2>
-                <p className="folio-kicker" style={{ color: 'var(--ink-muted)', margin: 0 }}>
-                  Independencia creativa · Chile
-                </p>
-              </div>
-
-              <div
-                className="montserrat-body"
-                style={{
-                  fontSize: 'var(--fs-body)',
-                  color: '#2E2822',
-                  lineHeight: 1.88,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '16px',
-                  maxWidth: '58ch',
-                }}
-              >
-                <p style={{ margin: 0 }}>
-                  Carmen Ibáñez nace de mi deseo de construir un proyecto literario con identidad propia, que me permita conservar mi independencia creativa y tener el control sobre el proceso de publicación de mis obras.
-                </p>
-                <p style={{ margin: 0 }}>
-                  Crear mi propio sello literario significa asumir el desafío de desarrollar este oficio desde una perspectiva profesional, respetando mi manera de entender y hacer literatura.
-                </p>
-                <p style={{ margin: 0 }}>
-                  Aspiro a consolidar un proyecto que crezca junto conmigo como escritora y que, en un futuro, pueda abrir un espacio para otras mujeres que deseen encontrar en la literatura una forma de expresión y libertad.
-                </p>
-                <p style={{ margin: 0 }}>
-                  Carmen Ibáñez es más que mi seudónimo. Es una identidad, un proyecto literario y una apuesta por la independencia creativa.
-                </p>
-                <div style={{ paddingTop: '12px', borderTop: '1px solid var(--rule-light)' }}>
-                  <p className="serif-delicate" style={{ fontSize: '1.35rem', fontStyle: 'italic', color: '#6E4E21', margin: '0 0 2px' }}>
-                    Carmen Ibáñez
-                  </p>
-                  <p className="folio-kicker" style={{ color: 'var(--ink-muted)', margin: 0 }}>
-                    Escritora y fundadora del sello literario Carmen Ibáñez.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </EditorialReveal>
-        </div>
-      </section>
-
-      {/* 9. 08 / CONTACTO */}
+      {/* 9. 07 / CONTACTO */}
       <section id="contacto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header">
-            <span className="folio-header-index">08 / Correspondencia</span>
+            <span className="folio-header-index">07 / Correspondencia</span>
             <span className="folio-header-meta">contacto@carmenibanez.cl</span>
           </div>
 
@@ -1058,20 +996,14 @@ export default async function HomePage() {
             textAlign: 'center',
           }}
         >
-          <BrandMonogram size={92} variant="raw" />
-
-          <p
-            className="serif-delicate"
-            style={{
-              fontSize: '1.85rem',
-              fontWeight: 500,
-              marginTop: '14px',
-              marginBottom: '4px',
-              color: '#F7F3EA',
-            }}
-          >
-            Carmen Ibáñez
-          </p>
+          <img
+            src="/images/editorial/logo-editorial-oscuro.svg"
+            alt="Carmen Ibáñez Editorial"
+            width={997}
+            height={810}
+            loading="lazy"
+            style={{ width: '230px', height: 'auto', marginBottom: '22px' }}
+          />
 
           <p
             className="serif-delicate"

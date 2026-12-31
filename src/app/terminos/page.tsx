@@ -95,6 +95,9 @@ export default function TerminosPage() {
             <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830', margin: 0 }}>
               Los datos personales ingresados (nombre, RUT, correo, teléfono y dirección de despacho) se utilizan exclusivamente para emitir comprobantes tributarios, coordinar la entrega de tu ejemplar y validar la transacción con el proveedor de pagos. No cedemos ni comercializamos bases de datos a terceros ajenos a la entrega.
             </p>
+            <p className="montserrat-body" style={{ fontSize: '0.94rem', color: '#3E3830', margin: '12px 0 0' }}>
+              Lo que nos cuentas en «Cuéntanos tu historia» (nombre, correo, línea editorial y mensaje) se guarda en una lista privada y se usa solo para responderte. Puedes pedir que lo borremos escribiendo a contacto@carmenibanez.cl.
+            </p>
           </section>
         </article>
       </div>

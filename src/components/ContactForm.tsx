@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRightIcon, CheckIcon, SpinnerIcon } from '@/components/Icons';
+import { LINEAS_EDITORIALES, type LineaEditorial } from '@/lib/editorial';
 
 declare global {
   interface Window {
@@ -26,7 +27,17 @@ declare global {
 const DEST_EMAIL = 'contacto@carmenibanez.cl';
 const MAX_MESSAGE_LENGTH = 500;
 
-export default function ContactForm() {
+interface ContactFormProps {
+  /** 'editorial': formulario «Cuéntanos tu historia», con la línea editorial de interés. */
+  variant?: 'contacto' | 'editorial';
+  linea?: LineaEditorial | '';
+  onLineaChange?: (linea: LineaEditorial | '') => void;
+}
+
+export default function ContactForm({ variant = 'contacto', linea = '', onLineaChange }: ContactFormProps) {
+  const isEditorial = variant === 'editorial';
+  // Los dos formularios conviven en la portada: cada uno necesita ids propios
+  const fid = (campo: string) => (isEditorial ? `editorial-${campo}` : campo);
   const [formData, setFormData] = useState({
     nombre: '',
     correo: '',
@@ -92,15 +103,16 @@ export default function ContactForm() {
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true;
       script.defer = true;
-      script.onload = () => {
-        renderWidget();
-      };
+      script.addEventListener('load', renderWidget);
       document.body.appendChild(script);
     } else if (window.turnstile) {
       renderWidget();
+    } else {
+      script.addEventListener('load', renderWidget);
     }
 
     return () => {
+      script?.removeEventListener('load', renderWidget);
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
@@ -150,6 +162,7 @@ export default function ContactForm() {
         body: JSON.stringify({
           ...formData,
           turnstileToken: effectiveToken,
+          ...(isEditorial ? { tipo: 'editorial', linea } : {}),
         }),
       });
 
@@ -184,8 +197,8 @@ export default function ContactForm() {
       const cleanCorreo = formData.correo.trim();
       const cleanMensaje = formData.mensaje.trim();
 
-      const mailSubject = `[carmenibanez.cl] Contacto de ${cleanNombre}`;
-      const mailBody = `Nombre: ${cleanNombre}\nCorreo: ${cleanCorreo}\n\nMensaje:\n${cleanMensaje}\n\n---\nCorrespondencia enviada desde carmenibanez.cl`;
+      const mailSubject = `[carmenibanez.cl] ${isEditorial ? 'Historia para la editorial' : 'Contacto'} de ${cleanNombre}`;
+      const mailBody = `Nombre: ${cleanNombre}\nCorreo: ${cleanCorreo}\n${isEditorial && linea ? `Línea editorial: ${linea}\n` : ''}\nMensaje:\n${cleanMensaje}\n\n---\nCorrespondencia enviada desde carmenibanez.cl`;
 
       const mailtoUrl = `mailto:${DEST_EMAIL}?subject=${encodeURIComponent(
         mailSubject
@@ -419,10 +432,10 @@ export default function ContactForm() {
         }}
         aria-hidden="true"
       >
-        <label htmlFor="website_hp">No complete este campo</label>
+        <label htmlFor={fid('website_hp')}>No complete este campo</label>
         <input
           type="text"
-          id="website_hp"
+          id={fid('website_hp')}
           name="website_hp"
           value={formData.website_hp}
           onChange={handleChange}
@@ -454,7 +467,7 @@ export default function ContactForm() {
       <div className="editorial-form-grid">
         <div>
           <label
-            htmlFor="nombre"
+            htmlFor={fid('nombre')}
             className="montserrat-body"
             style={{
               fontSize: 'var(--fs-body-sm)',
@@ -468,7 +481,7 @@ export default function ContactForm() {
           </label>
           <input
             type="text"
-            id="nombre"
+            id={fid('nombre')}
             name="nombre"
             required
             disabled={isLoading}
@@ -497,7 +510,7 @@ export default function ContactForm() {
 
         <div>
           <label
-            htmlFor="correo"
+            htmlFor={fid('correo')}
             className="montserrat-body"
             style={{
               fontSize: 'var(--fs-body-sm)',
@@ -511,7 +524,7 @@ export default function ContactForm() {
           </label>
           <input
             type="email"
-            id="correo"
+            id={fid('correo')}
             name="correo"
             required
             disabled={isLoading}
@@ -539,6 +552,32 @@ export default function ContactForm() {
         </div>
       </div>
 
+      {isEditorial && (
+        <div>
+          <label
+            htmlFor={fid('linea')}
+            className="montserrat-body"
+            style={{ fontSize: 'var(--fs-body-sm)', fontWeight: 600, color: '#1E1B18', display: 'block', marginBottom: '8px' }}
+          >
+            ¿Qué te gustaría publicar?
+          </label>
+          <select
+            id={fid('linea')}
+            value={linea}
+            onChange={(e) => onLineaChange?.(e.target.value as LineaEditorial | '')}
+            disabled={isLoading}
+            className="paper-input"
+          >
+            <option value="">Aún no lo sé</option>
+            {LINEAS_EDITORIALES.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {/* Mensaje con Contador de Caracteres (Hasta 500) */}
       <div>
         <div
@@ -550,7 +589,7 @@ export default function ContactForm() {
           }}
         >
           <label
-            htmlFor="mensaje"
+            htmlFor={fid('mensaje')}
             className="montserrat-body"
             style={{
               fontSize: 'var(--fs-body-sm)',
@@ -558,7 +597,7 @@ export default function ContactForm() {
               color: '#1E1B18',
             }}
           >
-            Mensaje
+            {isEditorial ? 'Tu historia' : 'Mensaje'}
           </label>
           <span
             className="montserrat-body"
@@ -571,7 +610,7 @@ export default function ContactForm() {
           </span>
         </div>
         <textarea
-          id="mensaje"
+          id={fid('mensaje')}
           name="mensaje"
           rows={5}
           required
@@ -579,7 +618,7 @@ export default function ContactForm() {
           disabled={isLoading}
           value={formData.mensaje}
           onChange={handleChange}
-          placeholder="Escribe tu mensaje aquí (hasta 500 caracteres)..."
+          placeholder={isEditorial ? '¿De qué trata tu historia? ¿Para quién la quieres escribir?' : 'Escribe tu mensaje aquí (hasta 500 caracteres)...'}
           className="paper-input"
           style={{
             borderColor: fieldErrors.mensaje ? '#B48644' : undefined,
@@ -640,7 +679,7 @@ export default function ContactForm() {
           </>
         ) : (
           <>
-            <span>Enviar mensaje</span>
+            <span>{isEditorial ? 'Enviar mi historia' : 'Enviar mensaje'}</span>
             <ArrowRightIcon size={16} />
           </>
         )}
@@ -657,6 +696,7 @@ export default function ContactForm() {
         }}
       >
         Recibirás una confirmación en tu correo. Por seguridad, se permiten hasta 2 mensajes cada 24 horas por visitante.
+        {variant === 'editorial' && ' Tu historia es privada: se guarda solo para responderte.'}
       </p>
     </form>
   );

@@ -32,7 +32,7 @@ function revalidateEditorialRoutes(slug?: string) {
   }
 }
 
-export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos' | 'club_inscritos';
+export type ValidTableName = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos' | 'club_inscritos' | 'historias_editorial';
 
 interface RouteProps {
   params: Promise<{
@@ -99,6 +99,13 @@ export async function GET(_req: NextRequest, { params }: RouteProps) {
           .select('id, nombre, correo, libro, estado, created_at, updated_at')
           .order('created_at', { ascending: false })
           .limit(5000);
+        break;
+      case 'historias_editorial':
+        query = admin
+          .from('historias_editorial')
+          .select('id, nombre, correo, linea, mensaje, estado, created_at, updated_at')
+          .order('created_at', { ascending: false })
+          .limit(2000);
         break;
       default:
         return NextResponse.json({ success: false, error: 'Módulo no válido' }, { status: 404, headers: NO_STORE_HEADERS });
@@ -214,6 +221,7 @@ export async function DELETE(req: NextRequest, { params }: RouteProps) {
       galeria: 'galeria',
       club_lectura: 'club_lectura',
       club_inscritos: 'club_inscritos',
+      historias_editorial: 'historias_editorial',
     };
 
     const tableName = tableMap[module];
@@ -357,6 +365,20 @@ export async function PUT(req: NextRequest, { params }: RouteProps) {
         if (error || !data) {
           console.error('[AdminAPI PUT] Error actualizando inscrito del club:', error?.message);
           return NextResponse.json({ success: false, error: 'No se pudo actualizar el inscrito.' }, { status: 500 });
+        }
+        return NextResponse.json({ success: true, data }, { headers: NO_STORE_HEADERS });
+      }
+      case 'historias_editorial': {
+        const estado = z.object({ estado: z.enum(['nueva', 'respondida']) }).parse(body).estado;
+        const { data, error } = await getSupabaseAdminClient()
+          .from('historias_editorial')
+          .update({ estado })
+          .eq('id', id)
+          .select('id, nombre, correo, linea, mensaje, estado, created_at, updated_at')
+          .single();
+        if (error || !data) {
+          console.error('[AdminAPI PUT] Error actualizando historia:', error?.message);
+          return NextResponse.json({ success: false, error: 'No se pudo actualizar la historia.' }, { status: 500 });
         }
         return NextResponse.json({ success: true, data }, { headers: NO_STORE_HEADERS });
       }

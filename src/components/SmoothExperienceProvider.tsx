@@ -389,6 +389,10 @@ export default function SmoothExperienceProvider({ children }: { children: React
     });
 
     const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 260);
+    // Al abrir o cerrar un contenido plegable cambian las alturas: se recalculan las transiciones
+    const onLayoutChange = () => ScrollTrigger.refresh();
+    window.addEventListener('contenido-plegado', onLayoutChange);
+    cleanups.push(() => window.removeEventListener('contenido-plegado', onLayoutChange));
 
     // 4. Navegación suave y exacta hacia anclas (#seccion) aunque estén ancladas en .pin-spacer
     const onAnchorClick = (e: MouseEvent) => {

@@ -230,3 +230,76 @@ export async function sendClubEmails(m: ClubSignup): Promise<boolean> {
     return false;
   }
 }
+
+/* ---------- Editorial: «Cuéntanos tu historia» ---------- */
+
+export interface EditorialMessage extends ContactMessage {
+  linea: string | null;
+}
+
+export function buildEditorialAutoReply(m: EditorialMessage) {
+  const name = firstName(m.nombre);
+  const hello = name ? `Hola, ${name}:` : 'Hola:';
+  const parrafos = [
+    'Recibí tu mensaje y lo leeré con calma. Te responderé personalmente a la brevedad.',
+    'No necesitas ser escritora para comenzar a escribir, ni tener miles de lectores para que tu historia merezca convertirse en un libro.',
+  ];
+  const html = layout({
+    preheader: 'Recibí tu historia y te responderé personalmente a la brevedad.',
+    kicker: 'Carmen Ibáñez Editorial',
+    title: esc(hello),
+    intro: 'Gracias por confiarme tu historia.',
+    body: `
+      ${parrafos.map((t) => `<p style="margin:0 0 16px;font:400 15px/1.75 Helvetica,Arial,sans-serif;color:#4D453D;">${t}</p>`).join('')}
+      <p style="margin:26px 0 0;font:400 15px/1.6 Helvetica,Arial,sans-serif;color:#4D453D;">Siéntete libre de crear y creer.</p>
+      <p style="margin:6px 0 0;font:400 22px/1.3 Georgia,'Times New Roman',serif;color:#1E1A16;">Carmen Ibáñez</p>
+      <p style="margin:4px 0 0;font:400 13px/1.5 Helvetica,Arial,sans-serif;color:#8A6420;">Fundadora de Carmen Ibáñez Editorial · <a href="https://carmenibanez.cl" style="color:#8A6420;">carmenibanez.cl</a></p>`,
+    footer: 'Este es un mensaje automático de confirmación. Si quieres agregar algo, simplemente responde este correo.',
+  });
+  const text = [
+    hello,
+    'Gracias por confiarme tu historia.',
+    ...parrafos,
+    'Siéntete libre de crear y creer.',
+    'Carmen Ibáñez\nFundadora de Carmen Ibáñez Editorial · carmenibanez.cl',
+  ].join('\n\n');
+  return { subject: name ? `Gracias por contarme tu historia, ${name}` : 'Gracias por contarme tu historia', html, text };
+}
+
+/** Aviso a la editorial + respuesta automática. true si el aviso salió. Nunca lanza. */
+export async function sendEditorialEmails(m: EditorialMessage): Promise<boolean> {
+  try {
+    const smtp = getTransport();
+    if (!smtp) {
+      console.warn('[EditorialEmails] SMTP no configurado; se usará el respaldo mailto.');
+      return false;
+    }
+    const to = process.env.CONTACT_NOTIFY_TO?.trim() || CONTACT_TO_DEFAULT;
+    const visitor = { name: oneLine(m.nombre), address: oneLine(m.correo, 254) };
+    const linea = m.linea ?? 'Aún no lo sabe';
+    const aviso = buildContactNotification({ ...m, mensaje: `Línea editorial: ${linea}\n\n${m.mensaje.trim()}` });
+
+    await smtp.transport.sendMail({
+      from: `"Editorial carmenibanez.cl" <${smtp.user}>`,
+      to,
+      replyTo: visitor,
+      ...aviso,
+      subject: `Historia para la editorial: ${oneLine(m.nombre)} · ${linea}`,
+    });
+    try {
+      await smtp.transport.sendMail({
+        from: `"Carmen Ibáñez Editorial" <${smtp.user}>`,
+        to: visitor,
+        replyTo: CONTACT_TO_DEFAULT,
+        headers: { 'Auto-Submitted': 'auto-replied', 'X-Auto-Response-Suppress': 'All' },
+        ...buildEditorialAutoReply(m),
+      });
+    } catch (err) {
+      console.error('[EditorialEmails] Falló la respuesta automática:', err);
+    }
+    return true;
+  } catch (err) {
+    console.error('[EditorialEmails] No se pudo enviar el aviso:', err);
+    return false;
+  }
+}

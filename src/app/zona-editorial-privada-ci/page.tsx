@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileUploader } from '@/components/FileUploader';
 
-type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos' | 'club_inscritos';
+type ModuleTab = 'books' | 'autores' | 'noticias' | 'eventos' | 'galeria' | 'club_lectura' | 'pedidos' | 'club_inscritos' | 'historias_editorial';
 
 export default function AntigravityAdminPanel() {
   // 1. Estado de Autenticación real respaldado por cookies HttpOnly en Supabase Auth
@@ -384,31 +384,64 @@ export default function AntigravityAdminPanel() {
     }
   };
 
-  // Descarga de la lista en un archivo que abre Excel (CSV con ; y BOM UTF-8)
-  const handleDownloadInscritos = () => {
+  // Historias de la editorial: marcar como respondida / volver a nueva
+  const handleToggleHistoria = async (item: any) => {
+    const estado = item.estado === 'respondida' ? 'nueva' : 'respondida';
+    try {
+      const res = await fetch('/api/admin/historias_editorial', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, estado }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      setStatusMessage({ type: 'success', text: estado === 'respondida' ? 'Historia marcada como respondida.' : 'Historia marcada como nueva.' });
+      loadModuleRecords('historias_editorial');
+    } catch (err: any) {
+      setStatusMessage({ type: 'error', text: `Error: ${err.message}` });
+    }
+  };
+
+  // Descarga una lista en un archivo que abre Excel (CSV con ; y BOM UTF-8)
+  const downloadCsv = (nombreArchivo: string, header: string[], rows: unknown[][]) => {
     const cell = (v: unknown) => {
       let t = String(v ?? '');
       if (/^[=+\-@]/.test(t)) t = `'${t}`; // evita fórmulas al abrir en Excel
       return `"${t.replace(/"/g, '""')}"`;
     };
-    const header = ['Nombre', 'Correo', 'Libro', 'Estado', 'Fecha de inscripción'];
-    const rows = records.map((r: any) => [
-      r.nombre,
-      r.correo,
-      r.libro,
-      r.estado === 'baja' ? 'Dado de baja' : 'Activo',
-      new Date(r.created_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
-    ]);
     const csv = '\uFEFF' + [header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `inscritos-club-lectura-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${nombreArchivo}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
   };
+  const fechaChile = (iso: string) => new Date(iso).toLocaleString('es-CL', { timeZone: 'America/Santiago' });
+
+  const handleDownloadInscritos = () =>
+    downloadCsv(
+      'inscritos-club-lectura',
+      ['Nombre', 'Correo', 'Libro', 'Estado', 'Fecha de inscripción'],
+      records.map((r: any) => [r.nombre, r.correo, r.libro, r.estado === 'baja' ? 'Dado de baja' : 'Activo', fechaChile(r.created_at)])
+    );
+
+  const handleDownloadHistorias = () =>
+    downloadCsv(
+      'historias-editorial',
+      ['Nombre', 'Correo', 'Línea editorial', 'Historia', 'Estado', 'Fecha'],
+      records.map((r: any) => [
+        r.nombre,
+        r.correo,
+        r.linea || 'Aún no lo sabe',
+        r.mensaje,
+        r.estado === 'respondida' ? 'Respondida' : 'Nueva',
+        fechaChile(r.created_at),
+      ])
+    );
 
   const tabs: { id: ModuleTab; label: string; icon: string }[] = [
     { id: 'books', label: 'Libros (Subdominios)', icon: '📖' },
@@ -418,6 +451,7 @@ export default function AntigravityAdminPanel() {
     { id: 'galeria', label: 'Multimedia', icon: '🖼️' },
     { id: 'club_lectura', label: 'Club de Lectura', icon: '👥' },
     { id: 'club_inscritos', label: 'Inscritos del Club', icon: '💌' },
+    { id: 'historias_editorial', label: 'Historias recibidas', icon: '🖋️' },
     { id: 'pedidos', label: 'Pedidos', icon: '📦' },
   ];
 
@@ -656,7 +690,7 @@ export default function AntigravityAdminPanel() {
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 1fr) 1.2fr', gap: '32px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: '32px', alignItems: 'start' }}>
         {/* COLUMNA 1: FORMULARIO DE ENTRADA CON UPLOADER */}
         <div className="glass-panel" style={{ padding: '32px' }}>
           {/* TAB 1: LIBROS */}
@@ -1173,6 +1207,31 @@ export default function AntigravityAdminPanel() {
             </div>
           )}
 
+          {activeTab === 'historias_editorial' && (
+            <div>
+              <h2 style={{ fontSize: '1.4rem', marginBottom: '12px' }}>Historias recibidas</h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '20px' }}>
+                Personas que escribieron en «Cuéntanos tu historia». Cada mensaje te llega también por correo. Esta lista es privada: solo se ve aquí, con tu sesión iniciada.
+              </p>
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ flex: 1, padding: '16px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{records.filter((r: any) => r.estado === 'nueva').length}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Por responder</div>
+                </div>
+                <div style={{ flex: 1, padding: '16px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{records.filter((r: any) => r.estado === 'respondida').length}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Respondidas</div>
+                </div>
+              </div>
+              <button type="button" onClick={handleDownloadHistorias} disabled={records.length === 0} className="btn-noir" style={{ width: '100%' }}>
+                ⬇ Descargar lista (Excel)
+              </button>
+              <p style={{ fontSize: '0.8rem', lineHeight: 1.6, color: '#7A5218', background: '#FBF3E4', border: '1px solid #E2C694', padding: '10px 12px', marginTop: '16px' }}>
+                Cuando le contestes a alguien, pulsa «Marcar respondida» para saber quién falta.
+              </p>
+            </div>
+          )}
+
           {activeTab === 'club_inscritos' && (
             <div>
               <h2 style={{ fontSize: '1.4rem', marginBottom: '12px' }}>Inscritos del Club de Lectura</h2>
@@ -1212,7 +1271,9 @@ export default function AntigravityAdminPanel() {
             <p style={{ color: '#121212', fontWeight: 500 }}>Cargando registros de Supabase...</p>
           ) : records.length === 0 ? (
             <div style={{ padding: '30px', textAlign: 'center', backgroundColor: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)' }}>
-              No hay registros creados aún en este módulo. Usa el formulario de la izquierda para ingresar el primero.
+              {activeTab === 'historias_editorial'
+                ? 'Aún no llegan historias. Aparecerán aquí cuando alguien escriba desde la página.'
+                : 'No hay registros creados aún en este módulo. Usa el formulario de la izquierda para ingresar el primero.'}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '650px', overflowY: 'auto' }}>
@@ -1227,10 +1288,11 @@ export default function AntigravityAdminPanel() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
                     gap: '12px',
                   }}
                 >
-                  <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flex: '1 1 200px', minWidth: 0 }}>
                     {(item.cover_url || item.image_url || item.profile_image_url) && (
                       <img
                         src={item.cover_url || item.image_url || item.profile_image_url}
@@ -1253,6 +1315,23 @@ export default function AntigravityAdminPanel() {
                           <span style={{ marginLeft: '8px', fontWeight: 600, color: item.estado === 'baja' ? '#ef4444' : '#10b981' }}>
                             {item.estado === 'baja' ? 'Dado de baja' : 'Activo'}
                           </span>
+                        </div>
+                      )}
+                      {activeTab === 'historias_editorial' && (
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                          <a href={`mailto:${item.correo}?subject=${encodeURIComponent('Tu historia · Carmen Ibáñez Editorial')}`} style={{ textDecoration: 'underline', overflowWrap: 'anywhere' }}>
+                            {item.correo}
+                          </a>
+                          <span style={{ display: 'block' }}>
+                            {new Date(item.created_at).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })} · {item.linea || 'Aún no sabe la línea'}
+                            <span style={{ marginLeft: '8px', whiteSpace: 'nowrap', fontWeight: 600, color: item.estado === 'respondida' ? '#10b981' : '#f59e0b' }}>
+                              {item.estado === 'respondida' ? 'Respondida' : 'Por responder'}
+                            </span>
+                          </span>
+                          <details style={{ marginTop: '6px' }}>
+                            <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Leer la historia</summary>
+                            <p style={{ margin: '8px 0 0', fontSize: '0.88rem', lineHeight: 1.65, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.mensaje}</p>
+                          </details>
                         </div>
                       )}
                       {activeTab === 'galeria' && (
@@ -1293,7 +1372,16 @@ export default function AntigravityAdminPanel() {
 
                   {/* BOTONES DE ACCIÓN: MODIFICAR / EDITAR */}
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
-                    {activeTab === 'club_inscritos' ? (
+                    {activeTab === 'historias_editorial' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleHistoria(item)}
+                        className="btn-noir-outline"
+                        style={{ padding: '6px 14px', fontSize: '0.8rem', fontWeight: 600, borderRadius: '4px', cursor: 'pointer' }}
+                      >
+                        {item.estado === 'respondida' ? 'Volver a nueva' : 'Marcar respondida'}
+                      </button>
+                    ) : activeTab === 'club_inscritos' ? (
                       <button
                         type="button"
                         onClick={() => handleToggleInscrito(item)}

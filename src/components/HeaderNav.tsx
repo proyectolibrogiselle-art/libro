@@ -20,7 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Antonia', href: '#en-proceso' },
   { label: 'Prensa', href: '#noticias' },
   { label: 'Multimedia', href: '#multimedia' },
-  { label: 'Sello', href: '#sello-literario' },
+  { label: 'Editorial', href: '#editorial' },
   { label: 'Contacto', href: '#contacto' },
 ];
 /** «Año Nuevo» solo mientras la sección está en la portada (hasta el 31-01-2027). */
