@@ -46,7 +46,7 @@
 
 /* Pantallas bajas (notebooks): el bloque entra completo, con sus botones */
 @media (min-width: 761px) and (max-height: 720px) {
-  .escena { aspect-ratio: 2.42; }
+  .escena { aspect-ratio: 2.2; object-position: 50% 24%; mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 80%, transparent); }
   .lineas { padding-bottom: 28px; }
   .lineaTitulo { font-size: 2.2rem; }
   .promesa { margin: 4px 0 8px; font-size: 1.3rem; }
