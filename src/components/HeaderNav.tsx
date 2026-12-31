@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRightIcon, InstagramIcon, LinkedInIcon, ShoppingBagIcon, ThreadsIcon } from '@/components/Icons';
 import BrandMonogram from '@/components/BrandMonogram';
 import { useCart } from '@/components/CartProvider';
-import { usePricing } from '@/lib/use-pricing';
+import { isNewYearSeason } from '@/lib/shop-config';
 
 interface NavItem {
   label: string;
@@ -23,8 +23,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Sello', href: '#sello-literario' },
   { label: 'Contacto', href: '#contacto' },
 ];
-/** «Navidad» solo mientras rige el precio navideño (la sección desaparece el 01-01-2027). */
-const CHRISTMAS_ITEM: NavItem = { label: 'Navidad', href: '#navidad' };
+/** «Año Nuevo» solo mientras la sección está en la portada (hasta el 31-01-2027). */
+const NEW_YEAR_ITEM: NavItem = { label: 'Año Nuevo', href: '#ano-nuevo' };
 
 const SOCIAL_LINKS = [
   {
@@ -52,15 +52,14 @@ const SOCIAL_LINKS = [
 
 export default function HeaderNav() {
   const { quantity, openCart } = useCart();
-  const { isChristmas } = usePricing();
-  const navItems = isChristmas ? [NAV_ITEMS[0], CHRISTMAS_ITEM, ...NAV_ITEMS.slice(1)] : NAV_ITEMS;
+  const navItems = isNewYearSeason() ? [NAV_ITEMS[0], NEW_YEAR_ITEM, ...NAV_ITEMS.slice(1)] : NAV_ITEMS;
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string>('');
 
   // Detectar scroll para compactar la barra y marcar exactamente la sección visible
   useEffect(() => {
-    const sectionIds = [...NAV_ITEMS, CHRISTMAS_ITEM].map((item) => item.href.replace('#', ''));
+    const sectionIds = [...NAV_ITEMS, NEW_YEAR_ITEM].map((item) => item.href.replace('#', ''));
 
     const handleScroll = () => {
       const y = window.scrollY;

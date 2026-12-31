@@ -26,6 +26,13 @@ function chileLocalDate(now: Date): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+/** Último día (fecha local de Chile) del saludo de Año Nuevo en la portada. */
+export const NEW_YEAR_UNTIL = '2027-01-31';
+
+export function isNewYearSeason(now: Date = new Date()): boolean {
+  return chileLocalDate(now) <= NEW_YEAR_UNTIL;
+}
+
 export interface Pricing {
   phase: 'christmas' | 'regular';
   unitPriceClp: number;

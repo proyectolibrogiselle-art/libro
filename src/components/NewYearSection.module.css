@@ -1,0 +1,13 @@
+.banda { background: #050505; padding: 64px 28px; scroll-margin-top: 72px; }
+.ancho { max-width: 1080px; margin: 0 auto; }
+/* Las columnas siguen la proporción de cada afiche, así ambos quedan a la misma altura */
+.afiches { display: grid; grid-template-columns: 936fr 1280.5fr; gap: 28px; max-width: 900px; margin: 0 auto; }
+.afiches img { display: block; width: 100%; height: auto; }
+.accion { display: flex; justify-content: center; margin-top: 36px; }
+
+@media (max-width: 760px) {
+  .banda { padding: 44px 22px 52px; }
+  .afiches { grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 440px; }
+  .libro { order: -1; }
+  .accion { margin-top: 28px; }
+}

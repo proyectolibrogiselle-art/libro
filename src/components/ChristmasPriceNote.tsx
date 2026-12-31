@@ -21,7 +21,7 @@ function SprigIcon({ color }: { color: string }) {
 }
 
 /**
- * Mensaje de precio especial de Navidad. Desaparece solo desde el 1 de enero
+ * Mensaje de precio especial de diciembre. Desaparece solo desde el 1 de enero
  * de 2027 (hora de Chile) porque depende de getPricing().
  */
 export default function ChristmasPriceNote({ tone = 'dark', size = 'full', className = '' }: ChristmasPriceNoteProps) {
@@ -38,7 +38,7 @@ export default function ChristmasPriceNote({ tone = 'dark', size = 'full', class
     <div
       className={className}
       role="note"
-      aria-label={`Precio especial de Navidad: ${price} durante diciembre; desde el 1 de enero ${regular}`}
+      aria-label={`Precio especial de diciembre: ${price} durante diciembre; desde el 1 de enero ${regular}`}
       style={{
         display: 'flex',
         alignItems: 'flex-start',
@@ -52,14 +52,14 @@ export default function ChristmasPriceNote({ tone = 'dark', size = 'full', class
       <SprigIcon color={gold} />
       <div className="montserrat-body" style={{ fontSize: 'var(--fs-body-sm)', lineHeight: 1.55, color: text }}>
         <span className="folio-kicker" style={{ display: 'block', color: gold, marginBottom: '3px' }}>
-          Precio especial de Navidad
+          Precio especial de diciembre
         </span>
         <span suppressHydrationWarning>
           <strong style={{ color: gold, fontWeight: 600 }}>{price}</strong> durante diciembre · desde el 1 de enero {regular}.
         </span>
         {size === 'full' && (
           <em className="serif-delicate" style={{ display: 'block', marginTop: '4px', fontSize: '1.02rem', color: text }}>
-            Regala «Giselle» esta Navidad.
+            Empieza el año con «Giselle».
           </em>
         )}
       </div>
