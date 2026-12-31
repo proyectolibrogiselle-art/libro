@@ -83,19 +83,8 @@ export default function AuthorBio({ text, highlight = 'Escribo sobre vidas reale
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls={panelId}
-            className="folio-kicker"
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: '12px 0',
-              minHeight: '44px',
-              color: 'var(--accent-copper-deep)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '0.78rem',
-            }}
+            className="btn-paper-outline"
+            style={{ minHeight: '46px', margin: '4px 0 28px' }}
           >
             <span>{open ? 'Contraer biografía' : 'Leer biografía completa'}</span>
             <ArrowRightIcon
