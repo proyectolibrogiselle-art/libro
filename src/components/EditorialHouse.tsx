@@ -36,7 +36,7 @@ export default function EditorialHouse() {
   }, []);
 
   return (
-    <section id="editorial" data-cinema-section="true" aria-labelledby="editorial-lema" className={`editorial-band-dark ${s.banda}`}>
+    <section id="editorial" data-cinema-section="true" data-cinema-exit="none" aria-labelledby="editorial-lema" className={`editorial-band-dark ${s.banda}`}>
       {/* Ancla antigua, para no romper enlaces ya compartidos */}
       <span id="sello-literario" aria-hidden="true" />
 

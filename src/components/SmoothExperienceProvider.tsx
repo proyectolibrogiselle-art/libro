@@ -199,7 +199,8 @@ export default function SmoothExperienceProvider({ children }: { children: React
               );
             }
 
-            if (!isLast) {
+            // Las secciones que terminan en un formulario no se desenfocan al salir: debe leerse siempre nítido
+            if (!isLast && section.getAttribute('data-cinema-exit') !== 'none') {
               gsap.fromTo(
                 target,
                 { opacity: 1, scale: 1, filter: 'blur(0px)' },
