@@ -168,7 +168,7 @@ export default async function HomePage() {
         <div style={{ maxWidth: '1220px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="hero-editorial-container">
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '22px' }}>
+              <div data-portada="extra" style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '22px' }}>
                 <span style={{ display: 'inline-block', width: '28px', height: '1px', backgroundColor: 'var(--accent-platinum)' }} />
                 <span className="folio-kicker" style={{ color: 'var(--accent-platinum)' }}>
                   Escritora · Fundadora de Carmen Ibáñez Editorial
@@ -185,11 +185,12 @@ export default async function HomePage() {
                   color: '#F7F3EA',
                 }}
               >
-                {authorFirst}{' '}
-                {authorLast && <em style={{ fontStyle: 'italic', color: '#E2C694' }}>{authorLast}</em>}
+                <span data-portada="nombre" style={{ display: 'inline-block' }}>{authorFirst}</span>{' '}
+                {authorLast && <em data-portada="apellido" style={{ display: 'inline-block', fontStyle: 'italic', color: '#E2C694' }}>{authorLast}</em>}
               </h1>
 
               <p
+                data-portada="cita"
                 className="serif-delicate"
                 style={{
                   fontSize: 'clamp(1.4rem, 2.2vw, 1.95rem)',
@@ -204,6 +205,7 @@ export default async function HomePage() {
               </p>
 
               <p
+                data-portada="extra"
                 className="montserrat-body"
                 style={{
                   fontSize: 'var(--fs-body)',
@@ -217,7 +219,7 @@ export default async function HomePage() {
               </p>
 
               {/* Acciones alineadas en horizontal con imán sutil */}
-              <div className="cta-row-inline" style={{ marginBottom: '22px' }}>
+              <div data-portada="extra" className="cta-row-inline" style={{ marginBottom: '22px' }}>
                 <AddToCartButton
                   variant="copper"
                   prefix="Comprar «Giselle»"
@@ -232,6 +234,7 @@ export default async function HomePage() {
 
               {/* Pie arquitectónico de metadatos */}
               <div
+                data-portada="extra"
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
@@ -268,7 +271,7 @@ export default async function HomePage() {
             </div>
 
             {/* Fotografía artística B/N con parallax GSAP y marginalia vertical */}
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px' }}>
+            <div data-portada="retrato" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px' }}>
               <div className="portrait-editorial-wrap" data-cursor="CARMEN">
                 <ParallaxFrame speed={5} className="portrait-editorial-frame">
                   <img

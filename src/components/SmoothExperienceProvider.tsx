@@ -133,6 +133,7 @@ export default function SmoothExperienceProvider({ children }: { children: React
 
       // Escritorio (>= 900px): el Hero usa lámina apilada sobre la segunda sección; el resto fluye natural
       mm.add('(min-width: 900px)', () => {
+        const undoDesktop: Array<() => void> = [];
         sections.forEach((section, index) => {
           const target = section.lastElementChild as HTMLElement | null;
           if (!target) return;
@@ -152,7 +153,7 @@ export default function SmoothExperienceProvider({ children }: { children: React
               scrollTrigger: {
                 trigger: section,
                 start: () => (isShort() ? 'top top+=67' : 'bottom bottom'),
-                end: () => `+=${Math.round(window.innerHeight * 1.05)}`,
+                end: () => `+=${Math.round(window.innerHeight * 1.4)}`,
                 pin: true,
                 pinSpacing: false,
                 anticipatePin: 1,
@@ -161,18 +162,23 @@ export default function SmoothExperienceProvider({ children }: { children: React
               },
             });
 
-            tl.to({}, { duration: 0.28 }).fromTo(
-              target,
-              { opacity: 1, scale: 1 },
-              {
-                opacity: 0.42,
-                scale: 0.965,
-                duration: 0.72,
-                ease: 'sine.inOut',
-                immediateRender: false,
-              },
-              0.28
-            );
+            // La portada se abre: queda solo el nombre, el retrato pierde luz (sin agrandarse) y la
+            // oscuridad de la editorial sube y lo absorbe todo. El margen le da tiempo a la escena.
+            coverSheet.style.marginTop = '35vh';
+            const part = (name: string) => section.querySelectorAll(`[data-portada="${name}"]`);
+            const nameEl = section.querySelector<HTMLElement>('[data-portada="nombre"]');
+            const grow = 1.42;
+            const shift = () => Math.round((nameEl?.offsetWidth ?? 0) * (grow - 1 + 0.2));
+            tl.to(part('extra'), { opacity: 0, y: -14, duration: 0.2, stagger: 0.02, ease: 'sine.in' }, 0)
+              .to(part('nombre'), { scale: grow, transformOrigin: 'left bottom', duration: 0.5, ease: 'sine.inOut' }, 0)
+              .to(part('apellido'), { x: shift, scale: grow, transformOrigin: 'left bottom', duration: 0.5, ease: 'sine.inOut' }, 0)
+              .to([...part('nombre'), ...part('apellido')], { y: 52, duration: 0.34, ease: 'sine.inOut' }, 0.17)
+              .to(part('cita'), { y: 84, scale: 1.12, transformOrigin: 'left top', duration: 0.34, ease: 'sine.inOut' }, 0.17)
+              .to(part('retrato'), { opacity: 0.16, scale: 0.94, duration: 0.42, ease: 'sine.inOut' }, 0.04)
+              .to(coverSheet.querySelectorAll('[data-velo]'), { opacity: 1, duration: 0.2, ease: 'none' }, 0.06)
+              .to(target, { opacity: 0, duration: 0.2, ease: 'sine.in' }, 0.54)
+              .to({}, { duration: 0.28 }, 0.72);
+            undoDesktop.push(() => { coverSheet.style.marginTop = ''; });
             return;
           }
 
@@ -224,6 +230,7 @@ export default function SmoothExperienceProvider({ children }: { children: React
             }
           }
         });
+        return () => undoDesktop.forEach((fn) => fn());
       });
 
       // Móvil / Táctil (< 900px): portada fija con CSS sticky (sin pin de GSAP, sin blur) y
@@ -274,6 +281,11 @@ export default function SmoothExperienceProvider({ children }: { children: React
                 },
               }
             );
+            gsap.to(cover.querySelectorAll('[data-velo]'), {
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: cover, start: 'top 99%', end: 'top 72%', scrub: true },
+            });
 
             // Una vez cubierta por completo, la portada se oculta (ahorra pintado y evita transparencias).
             const hideTrigger = ScrollTrigger.create({
@@ -436,6 +448,23 @@ export default function SmoothExperienceProvider({ children }: { children: React
             scale: 1 + (travel * 2.2) / 100,
             ease: 'none',
             scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+          }
+        );
+      });
+
+      // Penumbra: la sombra se retira y descubre la escena (de izquierda a derecha; en teléfono, hacia abajo).
+      gsap.utils.toArray<HTMLElement>('[data-penumbra]').forEach((el) => {
+        const scene = el.dataset.penumbra === 'escena';
+        const down = scene && window.matchMedia('(max-width: 760px)').matches;
+        const axis = down ? 'yPercent' : 'xPercent';
+        gsap.fromTo(
+          el,
+          { [axis]: -50, autoAlpha: 1 },
+          {
+            [axis]: 25,
+            autoAlpha: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: el.parentElement, start: scene ? 'top 82%' : 'top 88%', end: down ? 'top 20%' : scene ? 'top 14%' : 'top 30%', scrub: 0.6 },
           }
         );
       });

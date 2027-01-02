@@ -4,7 +4,13 @@
 .invitacion, .ancla { scroll-margin-top: 66px; }
 
 /* 1. Portada: el logotipo como firma y el lema al lado */
-.banda { border-top: 1px solid rgba(226, 198, 148, 0.3); }
+.banda { border-radius: 0 !important; box-shadow: none !important; }
+/* La portada se funde en la editorial: la oscuridad sube desde abajo, sin borde (la enciende el scroll) */
+.velo { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 40vh; opacity: 0; pointer-events: none; background: linear-gradient(to top, var(--tinta) 4%, rgba(12, 12, 13, 0.86) 34%, rgba(12, 12, 13, 0.42) 66%, transparent); }
+/* Penumbra: un borde de sombra que se retira y va dejando ver lo que ilumina (la mueve el scroll) */
+.penumbra { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.penumbra i { position: absolute; top: 0; bottom: 0; left: 0; width: 200%; visibility: hidden; background: linear-gradient(90deg, transparent 25%, rgba(12, 12, 13, 0.5) 36%, var(--tinta) 50%); }
+.espejo { transform: scaleX(-1); }
 .portada { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 88px; align-items: center; justify-content: center; max-width: 1140px; padding-top: 52px; padding-bottom: 52px; }
 .presentacion { display: flex; flex-direction: column; align-items: flex-start; padding-left: 88px; border-left: 1px solid rgba(226, 198, 148, 0.28); }
 .logo { width: 318px; height: auto; }
@@ -30,7 +36,7 @@
 .proposito strong { color: #F7F3EA; font-weight: 600; }
 
 /* 2. Una sola escena de borde a borde: las dos mitades de la imagen se unen al centro */
-.lineas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 40px; }
+.lineas { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 40px; }
 .linea { text-align: center; }
 .escena {
   display: block; width: 100%; height: auto; aspect-ratio: 1.96; object-fit: cover; object-position: 50% 46%;
@@ -103,6 +109,7 @@
   .acciones { flex-direction: column; gap: 2px; }
   .proposito { columns: 1; padding-bottom: 28px; }
   .lineas, .fundadora, .invitacion { grid-template-columns: minmax(0, 1fr); }
+  .barrido i { bottom: auto; width: 100%; height: 200%; background: linear-gradient(180deg, transparent 25%, rgba(12, 12, 13, 0.5) 36%, var(--tinta) 50%); }
 
   /* Cada línea: su foto y su texto; las dos caben en una pantalla */
   .lineas { padding-bottom: 24px; }

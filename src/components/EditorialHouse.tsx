@@ -37,6 +37,7 @@ export default function EditorialHouse() {
 
   return (
     <section id="editorial" data-cinema-section="true" data-cinema-exit="none" aria-labelledby="editorial-lema" className={`editorial-band-dark ${s.banda}`}>
+      <div className={s.velo} data-velo="true" aria-hidden="true" />
       {/* Ancla antigua, para no romper enlaces ya compartidos */}
       <span id="sello-literario" aria-hidden="true" />
 
@@ -84,6 +85,7 @@ export default function EditorialHouse() {
 
       {/* 2. Qué publica: dos líneas en una misma escena (cada imagen es una mitad) */}
       <div className={s.lineas}>
+        <div className={`${s.penumbra} ${s.barrido}`} aria-hidden="true"><i data-penumbra="escena" /></div>
         <article className={s.linea}>
           <img
             className={s.escena}
@@ -129,6 +131,7 @@ export default function EditorialHouse() {
       <div className={`${s.pliego} ${s.fundadora}`}>
         <div className={s.foto}>
           <img data-deriva="4" src="/images/editorial/firma.webp" alt="Carmen Ibáñez firma un ejemplar en el lanzamiento de Giselle" width={1290} height={1322} loading="lazy" />
+          <div className={`${s.penumbra}`} aria-hidden="true"><i data-penumbra="foto" /></div>
         </div>
         <EditorialReveal className={s.lado}>
           <h3 className={`serif-delicate ${s.titulo}`}>
@@ -168,6 +171,7 @@ export default function EditorialHouse() {
         </EditorialReveal>
         <div className={s.foto}>
           <img data-deriva="4" src="/images/editorial/dedicatoria.webp" alt="Manos de Carmen Ibáñez escribiendo una dedicatoria" width={1170} height={875} loading="lazy" />
+          <div className={`${s.penumbra} ${s.espejo}`} aria-hidden="true"><i data-penumbra="foto" /></div>
         </div>
       </div>
 
