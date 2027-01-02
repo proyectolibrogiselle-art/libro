@@ -270,8 +270,10 @@ export default function GiselleFlipbook() {
     setIndex(i);
     setSettled(false);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) sonarHoja(i > from, Boolean(list[i].closed || list[from].closed), narratingRef.current);
-    if (bookRef.current) bookRef.current.goTo(i, still);
+    if (bookRef.current) {
+      const giro = bookRef.current.goTo(i, still);
+      if (giro) sonarHoja(giro, i > from, narratingRef.current);
+    }
     else setSettled(true);
   }, [stopAudio]);
 

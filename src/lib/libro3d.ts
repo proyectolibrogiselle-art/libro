@@ -155,6 +155,9 @@ function rest(t: number, z0: number, open: number): Curve {
   return { th, x: xs, z: zs };
 }
 
+/** Lo que se mueve al pasar: una hoja, varias seguidas, o la tapa que abre o cierra. */
+export type Giro = 'una' | 'varias' | 'abre' | 'cierra';
+
 export class Libro3D {
   private gl: WebGL2RenderingContext;
   private prog!: WebGLProgram; private dep!: WebGLProgram;
@@ -233,15 +236,18 @@ export class Libro3D {
   setSlides(s: Slide[], index: number) { this.slides = s; this.k = clamp(index, 0, s.length - 1); this.anim = null; this.preload(); this.wake(); }
   private preload() { for (let i = this.k - 1; i <= this.k + 2; i++) { const s = this.slides[i]; if (s) { this.get(s.l); this.get(s.r); } } }
 
-  /** Pasa a la diapositiva vecina con la hoja en movimiento. */
-  goTo(i: number, still = false) {
-    if (i === this.k || !this.slides[i]) return;
+  /** Pasa a la diapositiva vecina con la hoja en movimiento. Devuelve qué se mueve, para que suene lo mismo que se ve. */
+  goTo(i: number, still = false): Giro | null {
+    if (i === this.k || !this.slides[i]) return null;
+    const closes = Boolean(this.slides[i].closed);
     const back = i < this.k, a = Math.min(i, this.k), b = Math.max(i, this.k);
     this.k = i; this.preload();
-    const jump = this.slides[b].f - this.slides[a].f > 0.15 && !this.slides[b].closed;
+    const jump = this.slides[b].f - this.slides[a].f > 0.15 && (!this.slides[b].closed || Boolean(this.slides[a].closed));
     this.anim = still ? null : { a, b, back, t0: performance.now(), dur: jump ? 1700 : this.slides[a].closed || this.slides[b].closed ? 1350 : 1150 };
     if (still) this.onSettle();
     this.wake();
+    if (still) return null;
+    return jump ? 'varias' : closes ? 'cierra' : this.slides[a].closed || this.slides[b].closed ? 'abre' : 'una';
   }
 
   /** Ilumina un renglón de una página (fracciones de la hoja). Sin renglón, apaga la luz. */
