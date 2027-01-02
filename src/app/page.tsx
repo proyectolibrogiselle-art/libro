@@ -21,6 +21,8 @@ import ChristmasPriceNote from '@/components/ChristmasPriceNote';
 import NewYearSection from '@/components/NewYearSection';
 import LaunchVideo from '@/components/LaunchVideo';
 import InterviewVideo from '@/components/InterviewVideo';
+import GiselleFlipbook from '@/components/GiselleFlipbook';
+import GiselleEdition from '@/components/GiselleEdition';
 import { isSafeHttpUrl } from '@/schemas/url';
 import {
   PinIcon,
@@ -84,6 +86,9 @@ export default async function HomePage() {
       updated_at: new Date().toISOString(),
     },
   ];
+
+  const giselle = displayBooks.find((b) => b.slug === 'giselle') ?? displayBooks[0];
+  const otherBooks = displayBooks.filter((b) => b !== giselle);
 
   const displayEvents: EventItem[] = eventsList.length > 0 ? eventsList : [
     {
@@ -418,17 +423,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. 02 / PUBLICACIONES (VITRINA OSCURA DE ALTA EDICIÓN) */}
-      <section id="publicaciones" data-cinema-section="true" className="editorial-band-dark" style={{ padding: '68px 28px 60px', width: '100%' }}>
-        <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
-          <div className="folio-header folio-header-dark">
-            <span className="folio-header-index">02 / Publicaciones</span>
-            <span className="folio-header-meta">Primera edición · 2026</span>
-          </div>
-
+      {/* 5. 02 / PUBLICACIONES: hojear el libro, conocer la historia y comprarlo */}
+      <section id="publicaciones" data-cinema-section="true" data-cinema-exit="none" style={{ width: '100%' }} aria-label="Publicaciones: Giselle">
+        <GiselleFlipbook />
+        <div className="giselle-edition-band">
           <EditorialReveal>
-            <PublicationsCarousel books={displayBooks} />
+            <GiselleEdition book={giselle} />
           </EditorialReveal>
+          {otherBooks.length > 0 && (
+            <div className="giselle-edition-others">
+              <PublicationsCarousel books={otherBooks} />
+            </div>
+          )}
         </div>
       </section>
 
