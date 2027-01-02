@@ -45,7 +45,7 @@ export default function InterviewVideo() {
   };
 
   return (
-    <section id="entrevista" aria-labelledby="entrevista-title" data-cinema-section="true" className={s.section}>
+    <section id="entrevista" data-hoja="true" aria-labelledby="entrevista-title" data-cinema-section="true" className={s.section}>
       <div className={s.inner}>
         <header className={s.head}>
           <span className={`montserrat-body ${s.kicker}`}>Entrevista a la autora</span>
@@ -55,7 +55,7 @@ export default function InterviewVideo() {
         </header>
 
         <div className={s.main}>
-          <div className={s.stage}>
+          <div className={s.stage} data-pantalla="true">
             <span className={`${s.corner} ${s.tl}`} aria-hidden="true" />
             <span className={`${s.corner} ${s.tr}`} aria-hidden="true" />
             <span className={`${s.corner} ${s.bl}`} aria-hidden="true" />

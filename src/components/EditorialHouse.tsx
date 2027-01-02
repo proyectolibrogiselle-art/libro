@@ -128,7 +128,7 @@ export default function EditorialHouse() {
       {/* 3. Quién está detrás */}
       <div className={`${s.pliego} ${s.fundadora}`}>
         <div className={s.foto}>
-          <img src="/images/editorial/firma.webp" alt="Carmen Ibáñez firma un ejemplar en el lanzamiento de Giselle" width={1290} height={1322} loading="lazy" />
+          <img data-deriva="4" src="/images/editorial/firma.webp" alt="Carmen Ibáñez firma un ejemplar en el lanzamiento de Giselle" width={1290} height={1322} loading="lazy" />
         </div>
         <EditorialReveal className={s.lado}>
           <h3 className={`serif-delicate ${s.titulo}`}>
@@ -167,7 +167,7 @@ export default function EditorialHouse() {
           </button>
         </EditorialReveal>
         <div className={s.foto}>
-          <img src="/images/editorial/dedicatoria.webp" alt="Manos de Carmen Ibáñez escribiendo una dedicatoria" width={1170} height={875} loading="lazy" />
+          <img data-deriva="4" src="/images/editorial/dedicatoria.webp" alt="Manos de Carmen Ibáñez escribiendo una dedicatoria" width={1170} height={875} loading="lazy" />
         </div>
       </div>
 

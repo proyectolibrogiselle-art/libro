@@ -1010,9 +1010,15 @@ a {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 8, 10, 0.92) 0%, rgba(8, 8, 10, 0.68) 48%, rgba(8, 8, 10, 0.85) 100%),
+    linear-gradient(90deg, rgba(8, 8, 10, 0.9) 0%, rgba(8, 8, 10, 0.66) 46%, rgba(8, 8, 10, 0.12) 74%, rgba(8, 8, 10, 0.4) 100%),
     linear-gradient(180deg, #0E0E10 0%, transparent 20%, transparent 80%, #0E0E10 100%);
   pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .cinema-widescreen-scrim {
+    background: linear-gradient(180deg, #0E0E10 0%, rgba(8, 8, 10, 0.62) 20%, rgba(8, 8, 10, 0.62) 80%, #0E0E10 100%);
+  }
 }
 
 /* Sala Oscura para Galería de Exposición */
@@ -1196,8 +1202,18 @@ a {
 @media (prefers-reduced-motion: no-preference) {
   .cinema-focus-target {
     transform-origin: center top;
-    will-change: opacity, transform, filter;
   }
+}
+
+/* Cambio de tono entre secciones: la nueva se posa como una hoja sobre la anterior */
+[data-hoja='true'] {
+  margin-top: -18px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -22px 60px rgba(0, 0, 0, 0.26);
+}
+#publicaciones[data-hoja='true'] { overflow: clip; }
+@media (max-width: 899px) {
+  [data-hoja='true'] { margin-top: -14px; border-radius: 14px 14px 0 0; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.24); }
 }
 
 /* Sello de procedencia editorial (4 columnas sutiles sobre 1px) */

@@ -294,7 +294,7 @@ export default async function HomePage() {
       <LaunchVideo />
 
       {/* 3. 01 / LA AUTORA — GRILLA SUIZA SOBRE PAPEL ALGODÓN */}
-      <section id="la-autora" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
+      <section id="la-autora" data-hoja="true" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header">
             <span className="folio-header-index">01 / Semblanza literaria</span>
@@ -371,7 +371,7 @@ export default async function HomePage() {
       <InterviewVideo />
 
       {/* 4. MANIFIESTO CONTEMPLATIVO CON LOGO TRANSPARENTE REAL */}
-      <section id="manifiesto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '64px 28px', width: '100%' }}>
+      <section id="manifiesto" data-hoja="true" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '64px 28px', width: '100%' }}>
         <div
           style={{
             maxWidth: '880px',
@@ -389,7 +389,7 @@ export default async function HomePage() {
           </span>
 
           <blockquote
-            data-type-reveal="true"
+            data-tinta="true"
             className="serif-delicate"
             style={{
               fontSize: 'clamp(1.65rem, 3vw, 2.35rem)',
@@ -424,7 +424,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5. 02 / PUBLICACIONES: hojear el libro, conocer la historia y comprarlo */}
-      <section id="publicaciones" data-cinema-section="true" data-cinema-exit="none" style={{ width: '100%' }} aria-label="Publicaciones: Giselle">
+      <section id="publicaciones" data-hoja="true" data-cinema-section="true" data-cinema-exit="none" style={{ width: '100%' }} aria-label="Publicaciones: Giselle">
         <GiselleFlipbook />
         <div className="giselle-edition-band">
           <EditorialReveal>
@@ -443,6 +443,7 @@ export default async function HomePage() {
         <img
           src="/images/atmosfera-espejo-hd.jpg"
           alt="Atmósfera nocturna de Giselle — Capítulo VII"
+          data-luz="true"
           className="cinema-widescreen-media"
         />
         <div className="cinema-widescreen-scrim" aria-hidden="true" />
@@ -493,6 +494,7 @@ export default async function HomePage() {
               <div>
                 <div style={{ overflow: 'hidden', borderRadius: '4px', border: '1px solid rgba(247, 243, 234, 0.16)', boxShadow: '0 26px 64px rgba(0, 0, 0, 0.55)' }}>
                   <img
+                    data-deriva="4"
                     src="/images/antonia-casona.jpg"
                     alt="Atmósfera de Antonia — Antigua casona bajo tarde lluviosa"
                     style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover', display: 'block' }}
@@ -626,7 +628,7 @@ export default async function HomePage() {
       </section>
 
       {/* 6. 04 / NOTICIAS, PRENSA Y REFLEXIONES */}
-      <section id="noticias" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
+      <section id="noticias" data-hoja="true" data-cinema-section="true" className="editorial-band-ivory" style={{ padding: '68px 28px' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header">
             <span className="folio-header-index">04 / Prensa y reflexiones</span>
@@ -877,7 +879,7 @@ export default async function HomePage() {
 
       {/* 8. 06 / MULTIMEDIA (fotos y videos) EN SALA OSCURA */}
       <span id="galeria" aria-hidden="true" />
-      <section id="multimedia" aria-labelledby="multimedia-title" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px', position: 'relative' }}>
+      <section id="multimedia" data-hoja="true" aria-labelledby="multimedia-title" data-cinema-section="true" className="editorial-darkroom-band" style={{ padding: '72px 28px', position: 'relative' }}>
         <NoirAtmosphereCanvas intensity="subtle" />
         <div style={{ maxWidth: '1220px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="folio-header folio-header-dark">
@@ -920,7 +922,7 @@ export default async function HomePage() {
       </section>
 
       {/* 9. 07 / CONTACTO */}
-      <section id="contacto" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>
+      <section id="contacto" data-hoja="true" data-cinema-section="true" className="editorial-band-cream" style={{ padding: '68px 28px', width: '100%' }}>
         <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
           <div className="folio-header">
             <span className="folio-header-index">07 / Correspondencia</span>

@@ -11,6 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { cargarHojas, cerrarHojas, sonarHoja } from '@/lib/sonidoHoja';
 import { FILM, Libro3D, filmPoint, type FilmKind, type Slide } from '@/lib/libro3d';
 import { GUIA } from '@/lib/giselleGuia';
 
@@ -264,10 +265,12 @@ export default function GiselleFlipbook() {
     const list = listRef.current;
     if (i < 0 || i >= list.length || i === indexRef.current) return;
     stopAudio();
+    const from = indexRef.current;
     indexRef.current = i;
     setIndex(i);
     setSettled(false);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) sonarHoja(i > from, Boolean(list[i].closed || list[from].closed), narratingRef.current);
     if (bookRef.current) bookRef.current.goTo(i, still);
     else setSettled(true);
   }, [stopAudio]);
@@ -367,13 +370,13 @@ export default function GiselleFlipbook() {
   useEffect(() => {
     const trip = tripRef.current;
     if (!trip) return;
-    const io = new IntersectionObserver((es) => { nearRef.current = es[es.length - 1].isIntersecting; level(1.5); }, { rootMargin: '-25% 0px' });
+    const io = new IntersectionObserver((es) => { nearRef.current = es[es.length - 1].isIntersecting; if (nearRef.current) cargarHojas(); level(1.5); }, { rootMargin: '-25% 0px' });
     io.observe(trip);
     const onHide = () => level(0.4);
     document.addEventListener('visibilitychange', onHide);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', onHide); };
   }, [level]);
-  useEffect(() => () => { mixRef.current?.ctx.close(); mixRef.current = null; }, []);
+  useEffect(() => () => { mixRef.current?.ctx.close(); mixRef.current = null; cerrarHojas(); }, []);
 
   const toggleMusic = () => {
     const on = !music;

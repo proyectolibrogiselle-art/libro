@@ -33,7 +33,7 @@ export default function SmoothExperienceProvider({ children }: { children: React
 
     // 1. Scroll inercial Lenis + sincronización GSAP ScrollTrigger
     const lenis = new Lenis({
-      duration: 1.25,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.4,
@@ -163,11 +163,10 @@ export default function SmoothExperienceProvider({ children }: { children: React
 
             tl.to({}, { duration: 0.28 }).fromTo(
               target,
-              { opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' },
+              { opacity: 1, scale: 1 },
               {
-                opacity: 0.6,
-                scale: 0.972,
-                filter: 'blur(4px) brightness(0.9)',
+                opacity: 0.42,
+                scale: 0.965,
                 duration: 0.72,
                 ease: 'sine.inOut',
                 immediateRender: false,
@@ -199,16 +198,16 @@ export default function SmoothExperienceProvider({ children }: { children: React
               );
             }
 
-            // Las secciones que terminan en un formulario no se desenfocan al salir: debe leerse siempre nítido
+            // Salida: la sección se queda atrás (baja más lento) y se atenúa mientras la siguiente la cubre.
+            // Nunca se desenfoca: lo que se está leyendo queda nítido. Con formulario o libro, no se mueve.
             if (!isLast && section.getAttribute('data-cinema-exit') !== 'none') {
               gsap.fromTo(
                 target,
-                { opacity: 1, scale: 1, filter: 'blur(0px)' },
+                { opacity: 1, y: 0 },
                 {
-                  opacity: 0.56,
-                  scale: 0.985,
-                  filter: 'blur(2.5px)',
-                  ease: 'sine.inOut',
+                  opacity: 0.38,
+                  y: () => Math.round(window.innerHeight * 0.14),
+                  ease: 'sine.in',
                   immediateRender: false,
                   scrollTrigger: {
                     trigger: section,
@@ -326,14 +325,14 @@ export default function SmoothExperienceProvider({ children }: { children: React
             );
           }
 
-          if (!isLast) {
+          if (!isLast && section.getAttribute('data-cinema-exit') !== 'none') {
             gsap.fromTo(
               target,
-              { opacity: 1, scale: 1 },
+              { opacity: 1, y: 0 },
               {
-                opacity: 0.6,
-                scale: 0.985,
-                ease: 'sine.inOut',
+                opacity: 0.45,
+                y: () => Math.round(window.innerHeight * 0.09),
+                ease: 'sine.in',
                 immediateRender: false,
                 scrollTrigger: {
                   trigger: section,
@@ -386,6 +385,72 @@ export default function SmoothExperienceProvider({ children }: { children: React
           once: true,
           onEnter: () => el.classList.add('is-drawn'),
         });
+      });
+
+      // 3D. Un gesto propio por escena, siempre atado al scroll y reversible.
+      // Tinta: la cita se escribe palabra por palabra al ritmo de la lectura.
+      gsap.utils.toArray<HTMLElement>('[data-tinta="true"]').forEach((el) => {
+        const text = el.textContent ?? '';
+        const words = text.split(/\s+/).filter(Boolean).map((word) => {
+          const span = document.createElement('span');
+          span.textContent = word;
+          return span;
+        });
+        el.replaceChildren(...words.flatMap((span, i) => (i ? [' ', span] : [span])));
+        cleanups.push(() => { el.textContent = text; });
+        gsap.fromTo(
+          words,
+          { opacity: 0.16 },
+          {
+            opacity: 1,
+            ease: 'none',
+            duration: 1,
+            stagger: 0.45,
+            scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 62%', scrub: 0.5 },
+          }
+        );
+      });
+
+      // Pantalla: los videos llegan desde atrás hasta su tamaño final.
+      gsap.utils.toArray<HTMLElement>('[data-pantalla="true"]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { scale: 0.9, opacity: 0.5 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: 'power1.out',
+            scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 48%', scrub: 0.5 },
+          }
+        );
+      });
+
+      // Deriva: la foto se mueve despacio dentro de su marco (el valor es el recorrido en %).
+      gsap.utils.toArray<HTMLElement>('[data-deriva]').forEach((el) => {
+        const travel = Number(el.dataset.deriva) || 4;
+        gsap.fromTo(
+          el,
+          { yPercent: -travel, scale: 1 + (travel * 2.2) / 100 },
+          {
+            yPercent: travel,
+            scale: 1 + (travel * 2.2) / 100,
+            ease: 'none',
+            scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+          }
+        );
+      });
+
+      // Luz: la escena del bar se enciende al entrar.
+      gsap.utils.toArray<HTMLElement>('[data-luz="true"]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.04 },
+          {
+            opacity: 0.95,
+            ease: 'power1.inOut',
+            scrollTrigger: { trigger: el.parentElement, start: 'top 85%', end: 'center 50%', scrub: 0.6 },
+          }
+        );
       });
     });
 

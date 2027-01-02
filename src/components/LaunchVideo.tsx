@@ -18,7 +18,7 @@ export default function LaunchVideo() {
         </div>
 
         <div className="launch-video-grid">
-          <div className="launch-video-frame">
+          <div className="launch-video-frame" data-pantalla="true">
             <video
               controls
               playsInline
